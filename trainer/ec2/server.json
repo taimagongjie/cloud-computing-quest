@@ -1,0 +1,11 @@
+{
+  "port": 80,
+  "maxConcurrency": 5,
+  "queueSize": 3,
+  "workDelayMs": 1500,
+  "cacheDelayMs": 40,
+  "mysqlDsn": "gameday:GameDay@2026@tcp(gameday-rds:3306)/test?timeout=3s&readTimeout=5s&writeTimeout=5s",
+  "logPath": "/var/log/efs/access.jsonl",
+  "instanceId": "i-local0001",
+  "availabilityZone": "us-east-1a"
+}

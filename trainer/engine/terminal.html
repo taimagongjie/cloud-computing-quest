@@ -1,0 +1,79 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>真实终端 · 网页里直接操作真实环境</title><style>
+:root{--bg:#0b0e14;--panel:#141a24;--line:#2a3444;--text:#e7ebf2;--muted:#8b96a8;--orange:#ff9900;--green:#3fb950}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+.top{display:flex;align-items:center;gap:12px;padding:12px 20px;background:#0f141d;border-bottom:1px solid var(--line);flex-wrap:wrap}.top b{font-size:18px;color:var(--orange)}.sp{flex:1}.btn{border:1px solid var(--line);background:#1b2330;color:var(--text);border-radius:8px;padding:8px 13px;cursor:pointer;text-decoration:none;display:inline-block;font:inherit;font-size:13.5px}.btn:hover{border-color:var(--orange);color:var(--orange)}.btn.primary{background:var(--orange);color:#191006;border-color:var(--orange);font-weight:700}.btn.small{padding:6px 11px;font-size:12.5px}
+.wrap{max-width:1240px;margin:auto;padding:16px 18px 40px}
+.note{border-left:3px solid var(--green);background:#3fb95010;padding:10px 14px;border-radius:0 8px 8px 0;color:var(--muted);font-size:13.5px;margin-bottom:14px}.note b{color:var(--green)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tab{border:1px solid var(--line);background:#141a24;color:var(--text);border-radius:9px 9px 0 0;padding:10px 16px;cursor:pointer;font:inherit;font-size:14px;border-bottom:none}
+.tab.active{background:#05080d;color:var(--c);border-color:var(--line);font-weight:700;box-shadow:inset 0 3px 0 var(--c)}
+.desc{color:var(--muted);font-size:13px;margin:0 0 10px}.desc code{color:#ffbd62}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:#111722;color:#c3ccda;border-radius:20px;padding:5px 12px;cursor:pointer;font:12.5px/1.4 Consolas,monospace;white-space:pre-wrap;text-align:left}.chip:hover{border-color:var(--orange);color:var(--orange)}
+.term{background:#05080d;border:1px solid var(--line);border-radius:0 12px 12px 12px;padding:14px;height:58vh;min-height:340px;overflow:auto;font:13.5px/1.65 Consolas,"Courier New",monospace}
+.entry{margin-bottom:12px}.cmdline{color:#d6e2ef;white-space:pre-wrap;word-break:break-all}.prompt{color:var(--c);font-weight:700}
+pre.out{margin:4px 0 0;padding:0 0 0 2px;white-space:pre-wrap;word-break:break-word;font:inherit;color:#cfd9e6}
+pre.out.err{color:#ff9d96}
+.inputrow{display:flex;align-items:center;gap:8px;background:#05080d;border:1px solid var(--line);border-top:none;border-radius:0 0 12px 12px;padding:10px 12px;margin-top:-1px}
+.inputrow .prompt{white-space:nowrap;font:13.5px Consolas,monospace;color:var(--c)}
+#cmd{flex:1;background:transparent;border:none;outline:none;color:#e7ebf2;font:13.5px Consolas,monospace;min-width:0}
+.foot{margin-top:12px;color:var(--muted);font-size:12.5px}
+@media(max-width:700px){.wrap{padding:10px}.term{height:52vh}}
+</style></head><body>
+<header class="top"><b>⚡ 真实终端</b><span style="color:var(--muted)">不用开黑窗口，在网页里直接对真实环境敲命令</span><div class="sp"></div><a class="btn" href="/coach">手把手带学</a><a class="btn" href="/portal">闯关首页</a><a class="btn" href="/study">学习中心</a></header>
+<div class="wrap">
+<div class="note"><b>这里不是模拟动画：</b>你敲的每一条命令都会真的在下面的环境里执行并返回真实结果——Linux 是 gameday-ec2-a1 真实服务器容器（默认目录 /opt/lab），Docker 是本机 Docker 引擎，SQL 是 RDS 上的真实 MySQL（gameday 账号 / sql_lab 库），Python 是真的 python3，AWS 是本机 us-east-1 的 AWS API。命令行不支持 <code>cd</code> 跨条保持，请用 <code>cd 目录 &amp;&amp; 命令</code>；Docker/AWS 页支持管道 <code>|</code>。</div>
+<div class="tabs" id="tabs"></div>
+<p class="desc" id="desc"></p>
+<div class="chips" id="chips"></div>
+<div class="term" id="term"></div>
+<div class="inputrow"><span class="prompt" id="promptLabel"></span><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="在这里敲命令，按回车执行"><button class="btn primary small" id="runBtn">运行</button><button class="btn small" id="clearBtn">清屏</button></div>
+<p class="foot">快捷键：↑ / ↓ 翻历史命令。需要交互式进入容器（<code>-it</code>）时请用「手把手带学」里的“打开窗口”按钮。</p>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const SHELLS={
+ linux:{name:'🐧 Linux',color:'#3fb950',prompt:'root@gameday-ec2-a1:/opt/lab#',desc:'真实环境：服务器容器 gameday-ec2-a1（Ubuntu）。默认目录 /opt/lab，可以随便建文件做实验；想清空去 /linux 实训页点“重置实验”。',chips:['ls -l','cat /etc/os-release','df -h','free -m','systemctl is-active gameday','curl -s http://127.0.0.1/health','tail -n 5 /var/log/efs/access.jsonl','grep -c 503 /var/log/efs/access.jsonl']},
+ docker:{name:'🐳 Docker',color:'#4da3ff',prompt:'PS Docker>',desc:'真实环境：本机 Docker 引擎（Docker Desktop）。先试 docker ps / docker images 看现状；不要乱删不是 dl- 开头的容器。',chips:['docker ps','docker images','docker ps -a','docker stats --no-stream','docker system df',"docker logs --tail 5 gameday-ec2-a1",'docker inspect -f "{{.State.Status}}" gameday-ec2-a1']},
+ sql:{name:'🗄 SQL (MySQL)',color:'#e3b341',prompt:'mysql sql_lab>',desc:'真实环境：RDS 容器 gameday-rds 上的 MySQL，库 sql_lab，账号 gameday。语句结尾要分号；先 SHOW TABLES 看看有什么表。',chips:['SHOW TABLES;','SELECT * FROM servers;','SELECT * FROM requests LIMIT 5;','SELECT status, COUNT(*) AS cnt FROM requests GROUP BY status;','SELECT COUNT(*) FROM test.RdsKillsTest;','SELECT VERSION();']},
+ python:{name:'🐍 Python 3',color:'#bc8cff',prompt:'>>>',desc:'真实环境：WSL 里的 python3，工作目录是 python_lab。直接敲一行或几行 Python 代码（用分号或换行）；print 看结果。',chips:['print("hello cloud")','print(1+1)','nums=[3,1,4,1,5]; print(max(nums), min(nums))','import platform; print(platform.python_version())','import json; print(json.load(open("servers.json"))["servers"][0])','for i in range(1,6): print(i*i)']},
+ aws:{name:'☁ AWS CLI',color:'#ff9900',prompt:'aws us-east-1>',desc:'真实环境：本机 AWS API（moto，us-east-1 / 127.0.0.1:5001）。只能敲 aws 开头的命令；试试 describe-vpcs --output table。',chips:['aws sts get-caller-identity','aws ec2 describe-vpcs --output table','aws ec2 describe-subnets --query "Subnets[].CidrBlock" --output text','aws ec2 describe-instances --query "Reservations[].Instances[].InstanceId" --output text','aws rds describe-db-instances --query "DBInstances[].DBInstanceIdentifier" --output text','aws s3 ls']}
+};
+let cur='linux';const history={linux:[],docker:[],sql:[],python:[],aws:[]};const hi={linux:-1,docker:-1,sql:-1,python:-1,aws:-1};
+const logs={linux:[],docker:[],sql:[],python:[],aws:[]};
+function esc(s){return String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function renderTabs(){
+ $('#tabs').innerHTML=Object.keys(SHELLS).map(k=>`<button class="tab ${k===cur?'active':''}" style="--c:${SHELLS[k].color}" onclick="switchTab('${k}')">${SHELLS[k].name}</button>`).join('');
+ const s=SHELLS[cur];$('#desc').innerHTML=s.desc;
+ $('#chips').innerHTML=s.chips.map(c=>`<button class="chip" onclick="useChip(this)">${esc(c)}</button>`).join('');
+ $('#promptLabel').textContent=s.prompt;$('#promptLabel').style.color=s.color;
+ document.documentElement.style.setProperty('--c',s.color);
+ renderLog();
+}
+function renderLog(){
+ const s=SHELLS[cur];
+ $('#term').innerHTML=logs[cur].map(e=>`<div class="entry"><div class="cmdline"><span class="prompt" style="color:${s.color}">${esc(s.prompt)}</span> ${esc(e.cmd)}</div>${e.output!==''?`<pre class="out ${e.ok?'':'err'}">${esc(e.output)}</pre>`:''}</div>`).join('');
+ $('#term').scrollTop=$('#term').scrollHeight;
+}
+window.switchTab=function(k){cur=k;hi[k]=-1;renderTabs();$('#cmd').focus()};
+window.useChip=function(btn){$('#cmd').value=btn.textContent;$('#cmd').focus();run()};
+async function run(){
+ const input=$('#cmd');const cmd=input.value.trim();if(!cmd)return;
+ input.value='';history[cur].push(cmd);hi[cur]=-1;
+ const shell=cur;const term=$('#term');
+ logs[shell].push({cmd,output:'',ok:true});if(shell===cur)renderLog();
+ try{
+  const r=await fetch('/api/term/exec',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({shell,command:cmd})});
+  const j=await r.json();
+  logs[shell][logs[shell].length-1]={cmd,output:j.output||j.error||'（没有返回）',ok:!!j.ok};
+ }catch(e){logs[shell][logs[shell].length-1]={cmd,output:'请求失败：'+e.message,ok:false}}
+ if(shell===cur)renderLog();
+}
+$('#runBtn').onclick=run;
+$('#cmd').addEventListener('keydown',e=>{
+ if(e.key==='Enter'){e.preventDefault();run()}
+ else if(e.key==='ArrowUp'){const h=history[cur];if(!h.length)return;if(hi[cur]===-1)hi[cur]=h.length;if(hi[cur]>0)hi[cur]--;$('#cmd').value=h[hi[cur]];e.preventDefault()}
+ else if(e.key==='ArrowDown'){const h=history[cur];if(hi[cur]===-1)return;if(hi[cur]<h.length-1){hi[cur]++;$('#cmd').value=h[hi[cur]]}else{hi[cur]=-1;$('#cmd').value=''}e.preventDefault()}
+});
+$('#clearBtn').onclick=()=>{logs[cur]=[];renderLog()};
+renderTabs();$('#cmd').focus();
+</script></body></html>

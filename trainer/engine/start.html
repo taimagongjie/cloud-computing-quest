@@ -1,0 +1,153 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>零基础通关路线 · 从这里开始</title><style>
+:root{--bg:#0b0e14;--panel:#141a24;--panel2:#1b2330;--line:#2a3444;--text:#e7ebf2;--muted:#8b96a8;--green:#3fb950;--orange:#ff9900;--blue:#4da3ff;--red:#f85149}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.75 "Segoe UI","Microsoft YaHei",sans-serif}.top{position:sticky;top:0;z-index:3;background:#0f141df5;border-bottom:1px solid var(--line);padding:12px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}.top b{font-size:17px}.sp{flex:1}.bar{width:220px;height:10px;background:#0b0e14;border:1px solid var(--line);border-radius:20px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--green)}.wrap{max-width:1080px;margin:auto;padding:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px}.card h1{margin:0 0 8px;font-size:24px}.card h2{margin:0 0 10px;font-size:18px;color:var(--orange)}.card h3{margin:14px 0 6px;font-size:15px;color:var(--blue)}.muted{color:var(--muted)}.say{border-left:3px solid var(--green);background:#3fb95010;padding:10px 13px;border-radius:0 7px 7px 0;margin:10px 0}.say b{color:var(--green)}.warn{border-left:3px solid var(--orange);background:#ff990010;padding:10px 13px;border-radius:0 7px 7px 0;margin:10px 0}.warn b{color:var(--orange)}.cmd{position:relative;background:#080b10;border:1px solid var(--line);border-radius:7px;padding:10px 74px 10px 10px;color:#d6e2ef;font:13px/1.7 Consolas,monospace;white-space:pre-wrap;word-break:break-all;margin:6px 0}.copy{position:absolute;right:8px;top:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:5px;padding:3px 9px;font-size:12px;cursor:pointer}.copy:hover{border-color:var(--blue);color:var(--blue)}.step{display:flex;gap:10px;align-items:flex-start;margin:6px 0}.step input{margin-top:6px;width:18px;height:18px;accent-color:var(--green);flex:none}.tag{display:inline-block;padding:1px 8px;border-radius:20px;border:1px solid var(--line);font-size:12px;color:var(--muted);margin-left:6px}.btn{display:inline-block;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:7px;padding:8px 13px;text-decoration:none;margin:3px}.btn:hover{border-color:var(--blue);color:var(--blue)}.btn.go{background:var(--blue);color:#06121f;border-color:var(--blue);font-weight:700}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left}th{background:var(--panel2);color:var(--muted)}.done{opacity:.55}.done h2{text-decoration:line-through}@media(max-width:720px){.wrap{padding:10px}.bar{width:140px}}
+</style></head><body>
+<header class="top"><b>零基础通关路线</b><span class="muted">从“没用过命令行”到“能独立比赛”</span><div class="sp"></div><span class="muted" id="pct">0%</span><div class="bar"><i id="barfill"></i></div><a class="btn" href="/coach">还是不会操作？手把手带学</a><a class="btn" href="/">回赛场</a></header>
+<div class="wrap">
+<section class="card"><h1>先看这 30 秒</h1>
+<div class="say"><b>你不需要懂英文，也不需要背命令。</b>这条路线的用法只有三步：<b>看懂这句话在干什么 → 复制命令粘贴运行 → 看到结果打勾</b>。所有命令都可以复制，不用手打。</div>
+<div class="warn"><b>今天的目标不是“精通”，是“能独立做出来”。</b>能照着做一遍、再关掉提示独立做一遍，就够上场了。卡住不要硬扛，直接跳到本关的“卡住怎么办”。</div>
+<h3>三个必须先知道的概念</h3>
+<table><tr><th>词</th><th>大白话</th></tr>
+<tr><td>命令行（终端）</td><td>一个只能打字的黑窗口。你打一行字按回车，电脑就执行一件事。</td></tr>
+<tr><td>命令</td><td>那一行字。比如 <code>docker ps</code>，意思是“列出正在运行的容器”。</td></tr>
+<tr><td>容器</td><td>一个隔离的小电脑，里面跑着一个程序。删掉不影响你真实的系统。</td></tr></table>
+</section>
+<section class="card" data-step="s0"><h2>第 0 关 · 打开命令行，敲第一条命令 <span class="tag">15 分钟</span></h2>
+<p class="muted">这一关只有一个目的：让你敢敲命令。</p>
+<h3>照着做</h3>
+<div class="step"><input type="checkbox" data-k="s0a"><span>按键盘 <b>Win</b> 键，输入 <b>powershell</b>，点开“Windows PowerShell”。</span></div>
+<div class="step"><input type="checkbox" data-k="s0b"><span>复制下面这行，粘贴到窗口里，按回车。</span></div>
+<div class="cmd">docker version<button class="copy">复制</button></div>
+<div class="step"><input type="checkbox" data-k="s0c"><span>屏幕上出现两段文字（Client 和 Server），说明 Docker 正常。看到 <b>Server: Docker Engine</b> 就对了。</span></div>
+<div class="say"><b>如果报错说找不到 docker：</b>说明 Docker Desktop 没启动。打开开始菜单里的 Docker Desktop，等右下角图标变成绿色，再敲一次。</div>
+<h3>你要记住的事</h3>
+<p>命令 = 一行字 + 回车。报错很正常，报错信息就是线索。</p>
+</section>
+<section class="card" data-step="s1"><h2>第 1 关 · 会“看”Docker <span class="tag">30 分钟</span></h2>
+<p class="muted">先学会看，再学会改。看懂三件事：有哪些容器、它们在干什么、出错了怎么说。</p>
+<div class="cmd">docker ps<button class="copy">复制</button></div>
+<p class="muted">意思：列出<b>正在运行</b>的容器。你会看到赛场的一堆 gameday 容器。</p>
+<div class="cmd">docker ps -a<button class="copy">复制</button></div>
+<p class="muted">加上 <code>-a</code>：把<b>停掉的</b>也列出来。排错时必用。</p>
+<div class="cmd">docker images<button class="copy">复制</button></div>
+<p class="muted">意思：列出本机的镜像（可以理解成“安装包”）。</p>
+<div class="cmd">docker logs gameday-ec2-a1<button class="copy">复制</button></div>
+<p class="muted">意思：看这个容器的日志。<b>程序出问题时，第一件事就是看它。</b></p>
+<div class="step"><input type="checkbox" data-k="s1a"><span>四条命令都敲过一遍，看到结果了。</span></div>
+<div class="say"><b>口诀：</b>先 <code>ps</code> 看状态 → 再 <code>logs</code> 看报错 → 再 <code>inspect</code> 看配置 → 最后 <code>exec</code> 进去验证。</div>
+</section>
+<section class="card" data-step="s2"><h2>第 2 关 · 自己跑一个容器 <span class="tag">45 分钟</span></h2>
+<p class="muted">这是 Docker 最核心的一条命令，务必亲手跑通。</p>
+<div class="cmd">docker run --name my-first -d -p 127.0.0.1:18099:80 nginx:alpine<button class="copy">复制</button></div>
+<p class="muted">逐段解释：<code>run</code> 创建并启动；<code>--name</code> 起名字；<code>-d</code> 后台运行；<code>-p 宿主机端口:容器端口</code> 把端口暴露出来；最后是镜像名。</p>
+<div class="cmd">docker ps<button class="copy">复制</button></div>
+<p class="muted">应该能看到 <code>my-first</code> 在运行。</p>
+<div class="cmd">docker exec my-first sh -c "echo 我进来了 > /tmp/hello" ; docker exec my-first cat /tmp/hello<button class="copy">复制</button></div>
+<p class="muted">意思：进容器里写一行字，再读出来。<code>exec</code> 就是“进容器执行命令”。</p>
+<div class="cmd">docker stop my-first ; docker rm my-first<button class="copy">复制</button></div>
+<p class="muted">收尾：先停、再删。<b>删不掉就加 <code>-f</code>。</b></p>
+<div class="step"><input type="checkbox" data-k="s2a"><span>跑起来、进去写过字、最后删掉了。</span></div>
+<div class="warn"><b>常见坑：</b><code>EXPOSE</code> 不会真的发布端口，必须用 <code>-p</code>；<code>exec</code> 里要用管道或重定向时，必须包一层 <code>sh -c "..."</code>。</div>
+</section>
+<section class="card" data-step="s3"><h2>第 3 关 · Docker 25 项判分实训 <span class="tag">2 小时</span></h2>
+<p class="muted">前面学的立刻用上。这一关就是拿分。</p>
+<div class="step"><input type="checkbox" data-k="s3a"><span>打开 <a class="btn go" href="/docker" target="_blank">Docker 必修实训</a>，从第 1 项做到第 25 项。</span></div>
+<div class="step"><input type="checkbox" data-k="s3b"><span>遇到不会的：先看任务下方的“提示”，再回本页找对应章节。</span></div>
+<div class="step"><input type="checkbox" data-k="s3c"><span>做完点“立即判分”，目标 <b>100 分</b>。</span></div>
+<div class="say"><b>判分是看真实状态，不是看你敲的命令。</b>所以命令写错也没关系，只要结果对就算过。</div>
+<div class="warn"><b>安全边界：</b>实验对象都用 <code>dl-</code> 前缀，页面上的“重置实验”只会删这些，不会碰你别的容器。清理题只删指定容器，<b>不要用全局 prune</b>。</div>
+</section>
+<section class="card" data-step="s4"><h2>第 4 关 · Linux 基础（比赛真正要用的） <span class="tag">1.5 小时</span></h2>
+<p class="muted">比赛是在 Linux 服务器上操作。你现在就有两台可以随便练。</p>
+<div class="step"><input type="checkbox" data-k="s4a"><span>双击文件夹里的 <b>启动PuTTY_A1.bat</b>，用户名 <code>root</code>，密码 <code>GameDay@2026</code>（训练专用）。</span></div>
+<div class="cmd">systemctl status gameday<button class="copy">复制</button></div>
+<p class="muted">看服务状态。看到 <b>active (running)</b> 就是好的。</p>
+<div class="cmd">curl http://127.0.0.1/health<button class="copy">复制</button></div>
+<p class="muted">在服务器内部访问服务。返回一段 JSON 就是通的。</p>
+<div class="cmd">cat /var/log/efs/access.jsonl | tail -5<button class="copy">复制</button></div>
+<p class="muted">看共享日志。<code>cat</code> 看文件，<code>tail -5</code> 只看最后 5 行。</p>
+<div class="cmd">ls ; pwd ; ip a ; df -h ; free -m<button class="copy">复制</button></div>
+<p class="muted">五条最常用的查看命令：列文件、我在哪、我的网络、磁盘、内存。</p>
+<div class="step"><input type="checkbox" data-k="s4b"><span>这五条都能敲出来并大致看懂。</span></div>
+<div class="say"><b>不用背全部命令。</b>比赛高频就这些：<code>systemctl</code>（服务）、<code>journalctl</code>（系统日志）、<code>curl</code>（访问）、<code>cat/tail</code>（看文件）、<code>ls/pwd/cd</code>（找文件）、<code>ip a</code>（网络）、<code>df -h</code>（磁盘）。</div>
+</section>
+<section class="card" data-step="s5"><h2>第 5 关 · SQL：只要会三句话 <span class="tag">45 分钟</span></h2>
+<p class="muted">比赛要求你建一张表，并让程序能读写它。就三句话。</p>
+<div class="cmd">create database test;
+use test;
+create table RdsKillsTest(id varchar(255), value varchar(255));<button class="copy">复制</button></div>
+<p class="muted">这三行是比赛指定必须执行的。<b>表名和字段名一个字都不能改。</b></p>
+<div class="cmd">select * from RdsKillsTest limit 5;<button class="copy">复制</button></div>
+<p class="muted">查数据。能看到行，说明程序真的写进去了。</p>
+<div class="step"><input type="checkbox" data-k="s5a"><span>打开 <a class="btn" href="http://127.0.0.1:18091" target="_blank">Adminer</a>，服务器 <code>gameday-rds</code>、用户 <code>gameday</code>、密码 <code>GameDay@2026</code>、库 <code>test</code>，进去看到 RdsKillsTest 表。</span></div>
+<div class="step"><input type="checkbox" data-k="s5b"><span>打开 <a class="btn go" href="/sql" target="_blank">SQL 实训（20 项判分）</a>，双击 <b>启动SQL命令行.bat</b> 进入 <code>mysql&gt;</code>，把 20 条 SQL 做完，目标 <b>100 分</b>。</span></div>
+<div class="say"><b>加分点：</b>同一个请求第二次访问会“命中数据库”，响应更快还额外加分。所以这张表必须真的建在 RDS 上。</div>
+</section>
+<section class="card" data-step="s5p"><h2>第 5.5 关 · Python：自己写出能跑的脚本 <span class="tag">1.5 小时</span></h2>
+<p class="muted">比赛里 Python 主要用来写巡检、统计、调接口的小脚本。学到“能自己写出来跑通”就够。</p>
+<div class="step"><input type="checkbox" data-k="s5p-a"><span>双击 <b>打开Python练习目录.bat</b>，VS Code 会打开 <code>python_lab</code> 文件夹。</span></div>
+<div class="step"><input type="checkbox" data-k="s5p-b"><span>打开 <a class="btn go" href="/python" target="_blank">Python 实训（10 项判分）</a>，从 01 到 10 自己写代码，目标 <b>100 分</b>。</span></div>
+<div class="say"><b>只记四样：</b><code>print()</code> 输出、<code>for</code> 循环、<code>def</code> 定义函数、<code>open()</code> 读文件。卡住再看页面里的“参考写法”。</div>
+</section>
+<section class="card" data-step="s6"><h2>第 6 关 · AWS：先看懂架构长什么样 <span class="tag">1 小时</span></h2>
+<p class="muted">你不需要真的去美国开服务器，本地已经复刻好了。你要做的是“认得这些资源”。</p>
+<div class="step"><input type="checkbox" data-k="s6a"><span>双击 <b>进入美国区API.bat</b>，然后依次敲下面几条。</span></div>
+<div class="cmd">aws ec2 describe-vpcs --output table<button class="copy">复制</button></div>
+<div class="cmd">aws ec2 describe-subnets --output table<button class="copy">复制</button></div>
+<div class="cmd">aws rds describe-db-instances --output table<button class="copy">复制</button></div>
+<div class="cmd">aws elbv2 describe-load-balancers --output table<button class="copy">复制</button></div>
+<div class="cmd">aws autoscaling describe-auto-scaling-groups --output table<button class="copy">复制</button></div>
+<div class="step"><input type="checkbox" data-k="s6b"><span>能说出来：VPC 是大网段，子网是网段里的小房间，ALB 是门口分流，ASG 是自动加减机器，RDS 是数据库。</span></div>
+<div class="step"><input type="checkbox" data-k="s6c"><span>打开 <a class="btn go" href="/aws-cli" target="_blank">AWS CLI 实训（10 项判分）</a>，双击 <b>启动AWS命令行.bat</b>，亲手创建 VPC、子网、安全组，再传个文件到 S3，目标 <b>100 分</b>。</span></div>
+<div class="say"><b>只要能认出来、知道它们各自干什么，就够比赛用了。</b>真正要练的是“会不会连起来”。</div>
+</section>
+<section class="card" data-step="s7"><h2>第 7 关 · 比赛全景：跑通一次完整流程 <span class="tag">1 小时</span></h2>
+<div class="step"><input type="checkbox" data-k="s7a"><span>打开 <a class="btn go" href="/" target="_blank">赛场首页</a>，点 <b>高可用演示</b>，等两台实例变成 healthy。</span></div>
+<div class="step"><input type="checkbox" data-k="s7b"><span>点 <b>开始压测</b>，盯住三个数：返回 200 的数量、503 的数量、实例台数。</span></div>
+<div class="step"><input type="checkbox" data-k="s7c"><span>压测结束后，看“压测报告”：实例应该从 2 台变成 4 台，503 会先出现再减少。</span></div>
+<div class="say"><b>这就是比赛的核心逻辑：</b>单台服务器只能同时处理 5 个请求，人一多就 503；所以要负载均衡分流 + 自动扩容加机器。</div>
+<div class="warn"><b>503 不是故障，是设计。</b>你要做的是让它在扩容后降下来，而不是消灭它。</div>
+</section>
+<section class="card" data-step="s8"><h2>第 8 关 · 故障排除：练“查”而不是“猜” <span class="tag">1 小时</span></h2>
+<p class="muted">比赛有一整块考排错。固定按这个顺序查，能拿住大部分分。</p>
+<table><tr><th>现象</th><th>按顺序查</th></tr>
+<tr><td>访问不了</td><td>安全组放通了吗 → 路由对吗 → 机器有公网地址吗</td></tr>
+<tr><td>502／504</td><td>后端服务活着吗（<code>systemctl status</code>）→ 端口对吗 → 目标组端口对吗</td></tr>
+<tr><td>一直 unhealthy</td><td>健康检查路径对吗 → 返回是不是 200 → 安全组允许负载均衡访问吗</td></tr>
+<tr><td>连不上数据库</td><td>数据库在私有子网吗 → 3306 放给谁 → 账号密码库名对吗</td></tr>
+<tr><td>日志找不到</td><td>挂载点对吗 → 权限对吗 → 多台机器挂的是同一个文件系统吗</td></tr></table>
+<div class="step"><input type="checkbox" data-k="s8a"><span>在赛场页面逐个点“注入”，先观察现象和分数变化，再点“修复”，再重新压测确认恢复。</span></div>
+<div class="step"><input type="checkbox" data-k="s8b"><span>五个故障都走了一遍：健康检查、RDS、EFS、单可用区、主实例。</span></div>
+<div class="warn"><b>不要背“点修复就对了”。</b>考场上是给你现象、让你自己找原因。所以要记住的是<b>查的顺序</b>。</div>
+</section>
+<section class="card" data-step="s9"><h2>第 9 关 · 盲测：关掉所有提示，自己做一遍 <span class="tag">2 小时</span></h2>
+<div class="step"><input type="checkbox" data-k="s9a"><span>赛场首页点 <b>进入盲测</b>：演示按钮、教程、AI、一键修复都会隐藏。</span></div>
+<div class="step"><input type="checkbox" data-k="s9b"><span>从单点状态开始，自己把架构搭成双可用区高可用，并跑一次压测。</span></div>
+<div class="step"><input type="checkbox" data-k="s9c"><span>自己注入故障、自己查、自己修、自己复测。</span></div>
+<div class="say"><b>这一步最重要。</b>前面都是“有提示的练习”，这一关才是“比赛的样子”。做完再退出盲测对照答案。</div>
+<div class="warn"><b>正式比赛禁止用 AI。</b>现在练熟了，考场上才不用靠它。</div>
+</section>
+<section class="card"><h2>今天时间表（按这个顺序走）</h2>
+<table><tr><th>时间</th><th>做什么</th></tr>
+<tr><td>第 1 小时</td><td>第 0～2 关：命令行 + 看 Docker + 跑容器</td></tr>
+<tr><td>第 2～4 小时</td><td>第 3 关：Docker 25 项判分拿满 100</td></tr>
+<tr><td>第 4～6 小时</td><td>第 4～6 关：Linux、SQL、AWS 认资源</td></tr>
+<tr><td>第 6～7 小时</td><td>第 7 关：赛场完整流程 + 压测</td></tr>
+<tr><td>第 7～8 小时</td><td>第 8 关：故障排除五个场景</td></tr>
+<tr><td>最后 2 小时</td><td>第 9 关：盲测独立做一遍</td></tr></table>
+<p class="muted">时间紧就砍第 5、6 关的深度，但<b>第 3、7、8、9 关不能省</b>——它们直接对应比赛得分。</p>
+</section>
+<section class="card"><h2>随时可以查的资料</h2>
+<a class="btn" href="/portal" target="_blank">综合闯关答题（60 题 · 有解析）</a><a class="btn" href="/study" target="_blank">一体化学习中心（五科讲解＋进度）</a><a class="btn" href="/learn" target="_blank">零基础一日教程（13 小时完整版）</a><a class="btn" href="/docker" target="_blank">Docker 必修实训</a><a class="btn" href="/linux" target="_blank">Linux 实训</a><a class="btn" href="/sql" target="_blank">SQL 实训</a><a class="btn" href="/python" target="_blank">Python 实训</a><a class="btn" href="/aws-cli" target="_blank">AWS CLI 实训</a><a class="btn" href="/download" target="_blank">下载命令专项</a><a class="btn" href="/aws-console" target="_blank">AWS 真实控制台</a><a class="btn" href="http://127.0.0.1:8765" target="_blank">本地 AI 智学（仅赛前）</a>
+<p class="muted">文件夹里还有：<code>Docker命令速记卡.md</code>（考前 10 分钟看）、<code>深度研究_Docker命令与比赛应用.md</code>、<code>深度研究_AWS与云计算比赛.md</code>。</p>
+</section>
+</div>
+<script>
+const boxes=[...document.querySelectorAll('input[data-k]')];const KEY='gameday-beginner-progress-v1';
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}}
+function save(state){localStorage.setItem(KEY,JSON.stringify(state))}
+function refresh(){const done=boxes.filter(b=>b.checked).length;const pct=Math.round(done/boxes.length*100);document.getElementById('pct').textContent=pct+'%';document.getElementById('barfill').style.width=pct+'%';document.querySelectorAll('.card[data-step]').forEach(c=>{const all=[...c.querySelectorAll('input[data-k]')];c.classList.toggle('done',all.length>0&&all.every(b=>b.checked))})}
+const state=load();boxes.forEach(b=>{b.checked=!!state[b.dataset.k];b.addEventListener('change',()=>{state[b.dataset.k]=b.checked;save(state);refresh()})});
+document.querySelectorAll('.copy').forEach(btn=>btn.addEventListener('click',()=>{const text=btn.parentElement.textContent.replace('复制','').trim();navigator.clipboard.writeText(text).then(()=>{btn.textContent='已复制';setTimeout(()=>btn.textContent='复制',1200)})}));
+refresh();
+</script></body></html>

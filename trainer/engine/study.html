@@ -1,0 +1,116 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>一体化学习中心 · 云计算比赛零基础</title><style>
+:root{--bg:#0b0e14;--panel:#141a24;--panel2:#1b2330;--line:#2a3444;--text:#e7ebf2;--muted:#8b96a8;--orange:#ff9900;--green:#3fb950;--blue:#4da3ff;--yellow:#e3b341;--purple:#bc8cff;--red:#f85149}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}.top{position:sticky;top:0;z-index:3;display:flex;gap:14px;align-items:center;padding:12px 20px;background:#0f141df5;border-bottom:1px solid var(--line);flex-wrap:wrap}.top b{font-size:18px}.sp{flex:1}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:7px;padding:8px 12px;cursor:pointer;margin:2px;text-decoration:none;display:inline-block;font-size:13px}.btn:hover{border-color:var(--orange);color:var(--orange)}.btn.go{font-weight:700;color:#06180c;background:var(--green);border-color:var(--green)}.btn.go:hover{color:#06180c;filter:brightness(1.1)}.wrap{max-width:1380px;margin:auto;padding:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px}.card h1{margin:0 0 6px;font-size:24px}.card h2{font-size:17px;margin:0 0 10px}.muted{color:var(--muted)}.hero{background:linear-gradient(130deg,#1b2330,#14202e);border-left:4px solid var(--orange)}.progress{display:flex;align-items:center;gap:12px;margin-top:10px}.bar{flex:1;height:10px;background:#0b1018;border:1px solid var(--line);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--green));transition:width .4s}.total{font-size:22px;font-weight:800;color:var(--green)}.mods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:14px}.mod{display:block;text-decoration:none;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px}.mod:hover{border-color:var(--orange)}.mod b{display:block;font-size:15px}.mod .sc{font-size:24px;font-weight:800;margin:4px 0}.mod small{color:var(--muted)}.subject{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px;border-left:4px solid var(--c)}.subject h2{margin:0 0 4px;font-size:19px;color:var(--c)}.subject .sub{color:var(--muted);margin:0 0 10px}.subject h3{font-size:13px;margin:12px 0 4px;color:var(--muted);font-weight:600;letter-spacing:.5px}.subject ul{margin:4px 0 0;padding-left:20px}.subject li{margin:3px 0}.say{background:#0d121a;border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin-top:10px;color:#ffd97a}.say b{color:var(--orange)}code{background:var(--panel2);color:#ffbd62;padding:2px 6px;border-radius:4px;font-family:Consolas,monospace;font-size:12.5px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}.note{border-left:3px solid var(--blue);background:#4da3ff10;padding:10px 13px;color:var(--muted);border-radius:0 7px 7px 0;margin:10px 0}.note b{color:var(--blue)}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left}th{background:var(--panel2);color:var(--muted)}@media(max-width:1000px){.mods{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}.wrap{padding:10px}}
+</style></head><body>
+<header class="top"><b>一体化学习中心</b><span class="muted">云计算比赛 · 零基础 · 五科合一</span><div class="sp"></div><a class="btn" href="/portal">综合闯关答题（60 题）</a><a class="btn" href="/download">下载命令专项（curl / S3）</a><a class="btn go" href="/coach">手把手带学（第一次来点这里）</a><a class="btn" href="/start">零基础通关路线</a><a class="btn" href="/learn">13 小时完整教程</a><a class="btn" href="/">回赛场</a></header>
+<div class="wrap">
+
+<section class="card hero"><h1>今天只做一件事：把五个科目一个个练到 100 分</h1>
+<p class="muted">每一科都有讲解（就在下面）+ 真实环境判分实训。<b style="color:#e7ebf2">先读“必会清单”，再点进实训照着做，做完点“立即判分”。</b>不会就去点“显示提示”。<b style="color:#3fb950">如果你连怎么打开窗口都不知道：点右上角「手把手带学」，一步一步跟着点就行，一关只做一个动作。</b></p>
+<div class="progress"><span class="muted">五科总分</span><span class="total" id="totalScore">0</span><span class="muted">/ 500</span><div class="bar"><i id="barfill"></i></div><span class="muted" id="pct">0%</span></div>
+<div class="mods">
+<a class="mod" href="/linux" style="--c:var(--green)"><b style="color:var(--green)">Linux</b><span class="sc" data-key="linux" style="color:var(--green)">—</span><small>23 项 · 真实服务器</small></a>
+<a class="mod" href="/docker" style="--c:var(--blue)"><b style="color:var(--blue)">Docker</b><span class="sc" data-key="docker" style="color:var(--blue)">—</span><small>25 项 · 真实引擎</small></a>
+<a class="mod" href="/sql" style="--c:var(--yellow)"><b style="color:var(--yellow)">SQL</b><span class="sc" data-key="sql" style="color:var(--yellow)">—</span><small>20 项 · 真实 MySQL</small></a>
+<a class="mod" href="/python" style="--c:var(--purple)"><b style="color:var(--purple)">Python</b><span class="sc" data-key="python" style="color:var(--purple)">—</span><small>10 项 · 真实运行</small></a>
+<a class="mod" href="/aws-cli" style="--c:var(--orange)"><b style="color:var(--orange)">AWS CLI</b><span class="sc" data-key="awscli" style="color:var(--orange)">—</span><small>10 项 · us-east-1</small></a>
+</div>
+<p class="muted" style="margin:10px 0 0;font-size:12px">分数是你上次在对应实训页点“立即判分”的结果（同一台电脑自动记住）。还没测过就显示 —。另外还有 <a href="/aws-console" style="color:var(--orange)">AWS 真实状态控制台</a> 和 <a href="/console" style="color:var(--orange)">全真五站模拟器</a>。</p>
+</section>
+
+<section class="card"><h2>零基础怎么学：三步循环</h2>
+<table><tr><th>步骤</th><th>做什么</th><th>卡住了怎么办</th></tr>
+<tr><td><b>1 读</b></td><td>读下面这一科的“必会清单”，每一条都读出声</td><td>看不懂的词先跳过，做了任务再回来读</td></tr>
+<tr><td><b>2 做</b></td><td>点进实训，复制命令，粘贴到对应窗口回车</td><td>点“显示提示”；看“判分结果”里哪一项还没通过</td></tr>
+<tr><td><b>3 判</b></td><td>点“立即判分”，没到 100 就补没通过的那几项</td><td>重置后从头再做一遍；还不会就问本地 AI（仅赛前）</td></tr></table></section>
+
+<section class="subject" style="--c:var(--green)"><h2>一、Linux —— 服务器的通用语言</h2>
+<p class="sub">是什么：服务器用的操作系统。比赛里登录服务器、看服务、查日志、改配置，全靠命令行。不需要背几百条，只要会 20 条高频的。</p>
+<div class="cols"><div><h3>必会清单</h3><ul>
+<li>在哪、有什么：<code>pwd</code>、<code>ls -l</code>、<code>cd 目录</code></li>
+<li>写文件：<code>echo 内容 > 文件</code>（覆盖）、<code>>></code>（追加）</li>
+<li>复制／链接／删除：<code>cp 源 目标</code>、<code>ln -s 源 链接</code>、<code>rm -f 文件</code></li>
+<li>权限：<code>chmod 600 文件</code>（只有自己能读写）</li>
+<li>服务：<code>systemctl status 服务名</code>、<code>restart</code>、<code>is-active</code></li>
+<li>日志：<code>journalctl -u 服务名 -n 20</code>、<code>tail -n 20 文件</code>、<code>grep -c 关键词 文件</code></li>
+<li>排查四件套：<code>ip a</code>、<code>df -h</code>、<code>free -m</code>、<code>ps -ef</code></li>
+<li>网络与共享：<code>curl -s 地址</code>、<code>findmnt 挂载点</code>、<code>find 路径 -name 模式</code></li>
+</ul></div><div><h3>为什么比赛用它</h3><p class="muted">比赛要求把网站部署在服务器上、服务挂了要重启、日志要集中写到共享存储、还要统计 503 次数——全是这些命令。</p>
+<h3>动手入口</h3><p>双击 <b>启动PuTTY_A1.bat</b>（用户 <code>root</code>，训练密码 <code>GameDay@2026</code>），再打开 <a href="/linux" style="color:var(--green)">Linux 实训（23 项）</a>。下载、解压、校验的专项练习去 <a href="/download" style="color:var(--green)">下载命令专项（10 项）</a>。</p></div></div>
+<div class="say"><b>口诀：</b>改前先备份，删前看路径；不会就加 <code>--help</code>；服务先看状态再重启。</div></section>
+
+<section class="subject" style="--c:var(--blue)"><h2>二、Docker —— 把应用装进集装箱</h2>
+<p class="sub">是什么：镜像＝模板，容器＝按模板跑起来的实例。主办方明确要求会 Docker 命令，比赛里就在这台机器的 Docker 引擎上操作。</p>
+<div class="cols"><div><h3>必会清单</h3><ul>
+<li>看：<code>docker ps -a</code>（所有容器）、<code>docker images</code>（镜像）、<code>docker logs 容器</code></li>
+<li>跑：<code>docker run -d --name 名字 -p 8080:80 镜像</code>（<code>-d</code> 后台，<code>-p</code> 宿主端口:容器端口）</li>
+<li>进：<code>docker exec -it 容器 sh</code>；退出输入 <code>exit</code></li>
+<li>停删：<code>docker stop 容器</code>、<code>docker rm -f 容器</code>、<code>docker rmi 镜像</code></li>
+<li>存证：<code>docker inspect 容器</code>、<code>docker stats --no-stream</code></li>
+<li>一组服务：<code>docker compose up -d</code>、<code>docker compose down</code></li>
+<li>数据：<code>docker volume create 名字</code>、<code>-v 卷名:/路径</code></li>
+</ul></div><div><h3>为什么比赛用它</h3><p class="muted">比赛网站、数据库、负载均衡都以容器形态运行；评分要看容器是否在跑、端口通不通、卷挂没挂上。</p>
+<h3>动手入口</h3><p>打开 <a href="/docker" style="color:var(--blue)">Docker 必修实训（25 项）</a>，实验对象全带 <code>dl-</code> 前缀，重置只删这些。</p></div></div>
+<div class="say"><b>口诀：</b>镜像只读、容器能写；端口写“宿主:容器”；容器名不能重复；删之前先 <code>ps -a</code> 看清。</div></section>
+
+<section class="subject" style="--c:var(--yellow)"><h2>三、SQL —— 和数据库说话</h2>
+<p class="sub">是什么：数据库就是“很严格的表格”。比赛要求在 RDS 的 <code>test</code> 库里建表 <code>RdsKillsTest(id varchar(255), value varchar(255))</code>，名字一个字都不能改。</p>
+<div class="cols"><div><h3>必会清单</h3><ul>
+<li>建表：<code>CREATE TABLE 表 (列 类型, ...);</code></li>
+<li>插入：<code>INSERT INTO 表 VALUES (值1, 值2);</code></li>
+<li>查询：<code>SELECT * FROM 表 WHERE 条件;</code></li>
+<li>修改：<code>UPDATE 表 SET 列 = 值 WHERE 条件;</code></li>
+<li>删除：<code>DELETE FROM 表 WHERE 条件;</code></li>
+<li>统计：<code>SELECT status, COUNT(*) AS cnt FROM 表 GROUP BY status;</code></li>
+<li>两表：<code>JOIN 另一张表 ON 条件</code></li>
+<li>权限：<code>CREATE USER</code> 建账号，<code>GRANT SELECT ON 库.* TO 用户</code> 只给读</li>
+</ul></div><div><h3>为什么比赛用它</h3><p class="muted">网站会把访问记录写进数据库；同一个请求第二次访问命中数据库缓存会额外加分，所以要真的建表、真的能查。</p>
+<h3>动手入口</h3><p>双击 <b>启动SQL命令行.bat</b> 进入 <code>mysql></code>，再打开 <a href="/sql" style="color:var(--yellow)">SQL 实训（20 项）</a>。</p></div></div>
+<div class="say"><b>口诀：</b>增 INSERT、删 DELETE、改 UPDATE、查 SELECT；UPDATE／DELETE 没有 WHERE 就是改全表；字符串用英文单引号，每条结尾分号。</div></section>
+
+<section class="subject" style="--c:var(--purple)"><h2>四、Python —— 自己写能跑的小脚本</h2>
+<p class="sub">是什么：最容易上手的编程语言。比赛里用来写巡检、统计、调接口的小脚本；你要做到“看着要求能自己写出来并跑通”。</p>
+<div class="cols"><div><h3>必会清单</h3><ul>
+<li>输出：<code>print("hello cloud")</code></li>
+<li>变量与 f-string：<code>name = "cloud"</code> → <code>print(f"{name} 2026")</code></li>
+<li>循环：<code>for i in range(1, 11): total += i</code></li>
+<li>函数：<code>def add(a, b): return a + b</code></li>
+<li>列表：<code>max(nums)</code>、<code>min(nums)</code>、<code>sum(nums)/len(nums)</code></li>
+<li>字典：<code>counts[ch] = counts.get(ch, 0) + 1</code></li>
+<li>读文件：<code>open("文件", encoding="utf-8")</code>；读 JSON：<code>json.load()</code></li>
+<li>调接口：<code>urllib.request.urlopen(地址)</code>；命令行参数：<code>sys.argv[1]</code></li>
+</ul></div><div><h3>为什么比赛用它</h3><p class="muted">自动化巡检和统计的通用工具；也和 Linux、Docker、AWS 的命令配合使用。</p>
+<h3>动手入口</h3><p>双击 <b>打开Python练习目录.bat</b> 用 VS Code 写代码，再打开 <a href="/python" style="color:var(--purple)">Python 实训（10 项）</a>；双击 <b>启动Python命令行.bat</b> 可自己运行。</p></div></div>
+<div class="say"><b>口诀：</b>冒号下面必缩进（4 个空格）；中文引号必报错；报错先看最后一行；文件名别改。</div></section>
+
+<section class="subject" style="--c:var(--orange)"><h2>五、AWS —— 认识云上的资源</h2>
+<p class="sub">是什么：亚马逊云。赛场区域是 <b>us-east-1（美国东部·弗吉尼亚北部）</b>。本机已复刻：AWS CLI 发到本地 API，控制台显示真实资源状态。</p>
+<div class="cols"><div><h3>必会清单</h3><ul>
+<li>命令格式永远是：<code>aws 服务 动作 参数</code></li>
+<li>看资源：<code>aws ec2 describe-vpcs --output table</code>、<code>describe-subnets</code>、<code>describe-instances</code>、<code>describe-security-groups</code></li>
+<li>建资源：<code>create-vpc</code>、<code>create-subnet</code>、<code>create-security-group</code>、<code>authorize-security-group-ingress</code></li>
+<li>打标签：<code>aws ec2 create-tags --resources ID --tags Key=Name,Value=名字</code></li>
+<li>对象存储：<code>aws s3 mb s3://桶名</code>、<code>aws s3 cp 文件 s3://桶/</code>、<code>aws s3 ls</code></li>
+<li>认出八件套：VPC、子网、路由表、 NAT、安全组、EC2、ALB、ASG、RDS、EFS</li>
+</ul></div><div><h3>为什么比赛用它</h3><p class="muted">架构题要能看着资源讲出关系：ALB 对外，EC2 在私有子网只信 ALB，RDS 和 EFS 只信 EC2。</p>
+<h3>动手入口</h3><p>双击 <b>启动AWS命令行.bat</b>（目录已在本文件夹），打开 <a href="/aws-cli" style="color:var(--orange)">AWS CLI 实训（10 项）</a>；看懂关系去 <a href="/aws-console" style="color:var(--orange)">AWS 真实状态控制台</a>。S3 下载、同步、预签名链接去 <a href="/download" style="color:var(--orange)">下载命令专项</a>。</p></div></div>
+<div class="say"><b>安全组口诀：</b>ALB 对世界开 80；EC2 只信 ALB；RDS 的 3306、EFS 的 2049 只信 EC2。私有子网出网走 NAT。</div></section>
+
+<section class="card"><h2>一天时间表（可按实际压缩，但别跳“判分”）</h2>
+<table><tr><th>时段</th><th>内容</th><th>目标</th></tr>
+<tr><td>第 1 小时</td><td>零基础路线第 0～2 关：打开命令行、看懂 Docker</td><td>敢敲命令</td></tr>
+<tr><td>第 2～4 小时</td><td>Docker 25 项</td><td>判分 100</td></tr>
+<tr><td>第 4～5.5 小时</td><td>Linux 23 项</td><td>判分 100</td></tr>
+<tr><td>第 5.5～7 小时</td><td>SQL 20 项</td><td>判分 100</td></tr>
+<tr><td>第 7～8.5 小时</td><td>Python 10 项</td><td>判分 100</td></tr>
+<tr><td>第 8.5～9.5 小时</td><td>AWS CLI 10 项 + 真实控制台</td><td>判分 100</td></tr>
+<tr><td>第 9.5～11.5 小时</td><td>赛场首页：高可用演示 → 压测 → 故障注入与修复</td><td>懂全链路</td></tr>
+<tr><td>最后 2 小时</td><td>进入盲测：关掉提示独立做一遍</td><td>能上考场</td></tr></table>
+<p class="muted">时间只剩一天时：Docker、Linux、SQL 三科必须满分；Python 和 AWS CLI 至少把清单读熟、各做出 5 项。</p></section>
+
+<div class="note"><b>两个底线：</b>① 正式比赛禁止使用任何 AI，本地 AI 只用于现在赛前训练；② 考场离场时退出账号、不关机，评分资源保持运行。</div>
+</div>
+<script>
+const KEYS=['linux','docker','sql','python','awscli'];let total=0,done=0;
+for(const k of KEYS){let v=null;try{v=JSON.parse(localStorage.getItem('gameday-score-'+k)||'null')}catch(e){}const el=document.querySelector(`[data-key="${k}"]`);if(v&&typeof v.score==='number'){el.textContent=v.score+' / 100';total+=v.score;if(v.score>=100)done++}else{el.textContent='—'}}
+document.getElementById('totalScore').textContent=total;document.getElementById('barfill').style.width=(total/500*100)+'%';document.getElementById('pct').textContent=Math.round(total/500*100)+'%';
+</script></body></html>

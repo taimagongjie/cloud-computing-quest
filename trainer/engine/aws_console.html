@@ -1,0 +1,46 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AWS 控制台 · 真实资源状态（us-east-1）</title><style>
+:root{--bg:#0b0e14;--panel:#141a24;--panel2:#1b2330;--line:#2a3444;--text:#e7ebf2;--muted:#8b96a8;--orange:#ff9900;--green:#3fb950;--red:#f85149;--blue:#4da3ff}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}.top{position:sticky;top:0;z-index:3;display:flex;gap:14px;align-items:center;padding:12px 20px;background:#0f141df5;border-bottom:1px solid var(--line);flex-wrap:wrap}.aws{color:var(--orange);font-size:23px;font-weight:800}.sp{flex:1}.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;border:1px solid var(--line)}.ok{color:var(--green);background:#3fb95012}.bad{color:var(--red);background:#f8514912}.wrap{max-width:1500px;margin:auto;padding:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:16px;margin-bottom:14px}.card h1{margin:0 0 6px;font-size:22px}.card h2{font-size:15px;margin:0 0 10px;color:var(--orange)}.muted{color:var(--muted)}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:7px;padding:7px 12px;cursor:pointer;margin:2px;text-decoration:none;display:inline-block}.btn:hover{border-color:var(--orange);color:var(--orange)}.btn.primary{background:var(--orange);color:#191006;border-color:var(--orange);font-weight:700}table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}th{background:var(--panel2);color:var(--muted)}.scroll{overflow:auto}.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}.note{border-left:3px solid var(--orange);background:#ff990010;padding:10px 13px;color:var(--muted);border-radius:0 7px 7px 0;margin-bottom:14px}.note b{color:var(--orange)}code{background:var(--panel2);color:#ffbd62;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace}.topo{background:#080b10;border:1px solid var(--line);border-radius:8px;padding:14px;color:#d6e2ef;font:13px/1.8 Consolas,monospace;white-space:pre;overflow:auto}@media(max-width:1000px){.cols{grid-template-columns:1fr}.wrap{padding:10px}}
+</style></head><body>
+<header class="top"><span class="aws">aws</span><div><b>控制台 · 真实资源状态</b><br><span class="muted">us-east-1 美国东部（弗吉尼亚北部）</span></div><span class="pill ok" id="region">us-east-1</span><div class="sp"></div><button class="btn primary" id="refresh">刷新真实状态</button><a class="btn" href="/">回赛场</a><a class="btn" href="/docker">Docker 实训</a><a class="btn" href="/linux">Linux 实训</a></header>
+<div class="wrap">
+<section class="card"><h1>这些数据来自真实运行，不是网页假数据</h1>
+<p class="muted">下面每一行都是实时查询：网络与安全组、EC2、RDS、EFS、ALB、目标组、启动模板、自动扩缩组和伸缩策略来自 AWS API；服务器健康状态来自真实容器。</p>
+<div class="note"><b>你要练的是“认资源 + 讲得出关系”。</b>看到一张表，能说出它属于哪一层、解决什么问题、故障时会影响谁——这就是架构题的答法。</div>
+<div class="topo">用户
+ │
+ ▼
+[互联网-facing ALB]  公有子网 us-east-1a / us-east-1b   安全组：gameday-alb-sg（放行 80）
+ │
+ ▼
+[ASG 管理的 EC2]      私有子网 us-east-1a / us-east-1b   安全组：gameday-ec2-sg（只接受 ALB 的 80）
+ │            │
+ │            ▼
+ │      [EFS 共享日志] 私有 mount target ×2              安全组：gameday-efs-sg（只接受 EC2 的 2049）
+ ▼
+[RDS MySQL]            私有子网 / Multi-AZ                安全组：gameday-rds-sg（只接受 EC2 的 3306）
+
+私有子网出网：私有路由表 → NAT（每 AZ 一个）→ 互联网网关</div>
+</section>
+<div class="cols"><section class="card"><h2>VPC 与子网</h2><div class="scroll" id="vpc"></div></section><section class="card"><h2>路由表与 NAT</h2><div class="scroll" id="routes"></div></section></div>
+<section class="card"><h2>安全组（最小权限）</h2><div class="scroll" id="sgs"></div></section>
+<div class="cols"><section class="card"><h2>EC2 实例（API 视角）</h2><div class="scroll" id="ec2"></div></section><section class="card"><h2>EC2 实例（真实运行状态）</h2><div class="scroll" id="live"></div></section></div>
+<div class="cols"><section class="card"><h2>RDS 数据库</h2><div class="scroll" id="rds"></div></section><section class="card"><h2>EFS 共享文件系统</h2><div class="scroll" id="efs"></div></section></div>
+<div class="cols"><section class="card"><h2>负载均衡与目标组</h2><div class="scroll" id="alb"></div></section><section class="card"><h2>启动模板、自动扩缩组与伸缩策略</h2><div class="scroll" id="asg"></div></section></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);const esc=s=>String(s??'-').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function table(rows,cols){if(!rows||!rows.length)return '<p class="muted">暂无数据</p>';return `<table><thead><tr>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td>${c[1](r)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+async function load(){const [inv,st]=await Promise.all([fetch('/api/aws/inventory').then(r=>r.json()),fetch('/api/status').then(r=>r.json())]);
+$('#region').textContent=inv.region;
+$('#vpc').innerHTML=(inv.vpc?`<p><b>VPC</b> <code>${esc(inv.vpc.id)}</code> CIDR <code>${esc(inv.vpc.cidr)}</code> 状态 ${esc(inv.vpc.state)}</p>`:'')+table(inv.subnets,[['名称',r=>esc(r.name)],['子网 ID',r=>`<code>${esc(r.id)}</code>`],['CIDR',r=>esc(r.cidr)],['可用区',r=>esc(r.az)],['自动公网 IP',r=>r.public_ip_on_launch?'是':'否']]);
+$('#routes').innerHTML=table(inv.route_tables,[['路由表',r=>esc(r.name)],['目标',r=>r.routes.map(x=>`${esc(x.dest)} → ${esc(x.target)}`).join('<br>')],['关联子网',r=>r.subnets.map(s=>`<code>${esc(s)}</code>`).join('<br>')||'-']])+'<h2 style="margin-top:12px">NAT 网关</h2>'+table(inv.nats,[['ID',r=>`<code>${esc(r.id)}</code>`],['状态',r=>esc(r.state)],['所在子网',r=>`<code>${esc(r.subnet)}</code>`]]);
+$('#sgs').innerHTML=table(inv.security_groups,[['安全组',r=>esc(r.name)],['ID',r=>`<code>${esc(r.id)}</code>`],['入站规则',r=>r.rules.map(x=>`端口 ${esc(x.port)}｜协议 ${esc(x.protocol)}｜来源 ${x.source_group.length?('安全组 '+x.source_group.map(esc).join(',')):esc((x.cidr||[]).join(','))||'-'}`).join('<br>')||'无']]);
+$('#ec2').innerHTML=table(inv.instances,[['名称',r=>esc(r.name)],['实例 ID',r=>`<code>${esc(r.id)}</code>`],['可用区',r=>esc(r.az)],['状态',r=>esc(r.state)],['公网 IP',r=>esc(r.public_ip||'无（私有）')]]);
+$('#live').innerHTML=table(st.instances,[['容器',r=>esc(r.name)],['模拟实例 ID',r=>esc(r.id)],['可用区',r=>esc(r.az)],['目标状态',r=>`<span class="pill ${r.healthy?'ok':'bad'}">${esc(r.target_state)}</span>`],['HTTP',r=>r.running?`<a href="http://127.0.0.1:${r.http}" target="_blank">:${r.http}</a>`:'-'],['SSH',r=>`<code>${r.ssh}</code>`]])+`<p class="muted">ASG：${esc(st.asg.metric)}，目标 ${st.asg.target_rpm}／实例／分，当前 ${st.asg.current_rpm}；健康检查间隔 ${st.timing.health_interval}s，预热 ${st.timing.warmup_sec}s</p>`;
+$('#rds').innerHTML=table(inv.rds,[['标识符',r=>esc(r.id)],['引擎',r=>esc(r.engine)],['规格',r=>esc(r.class)],['公网可访问',r=>r.public?'是':'否'],['Multi-AZ',r=>r.multi_az?'是':'否'],['状态',r=>esc(r.status)]])+`<p class="muted">初始化表：${st.rds.table?'已存在 test.RdsKillsTest':'缺失'}；${esc(st.rds.detail)}</p>`;
+$('#efs').innerHTML=table(inv.efs,[['文件系统',r=>`<code>${esc(r.id)}</code>`],['状态',r=>esc(r.state)],['挂载点',r=>(r.mounts||[]).map(m=>`<code>${esc(m.MountTargetId)}</code> ${esc(m.AvailabilityZoneName||'')}`).join('<br>')||'-']])+`<p class="muted">真实挂载：${(st.efs.protocols||[]).map(esc).join('；')||'未检测到'}</p>`;
+$('#alb').innerHTML=table(inv.albs,[['名称',r=>esc(r.name)],['类型',r=>esc(r.type)],['方案',r=>esc(r.scheme)],['可用区',r=>esc((r.azs||[]).join(' / '))],['状态',r=>esc(r.state)]])+'<h2 style="margin-top:12px">目标组健康检查</h2>'+table(inv.target_groups,[['名称',r=>esc(r.name)],['协议端口',r=>`${esc(r.protocol)}:${esc(r.port)}`],['路径',r=>esc(r.health_path)],['间隔',r=>esc(r.interval)+'s'],['连续成功',r=>esc(r.healthy_threshold)],['连续失败',r=>esc(r.unhealthy_threshold)]]);
+$('#asg').innerHTML=table(inv.asgs,[['名称',r=>esc(r.name)],['最小／期望／最大',r=>`${r.min} / ${r.desired} / ${r.max}`],['子网',r=>r.subnets.map(s=>`<code>${esc(s)}</code>`).join('<br>')],['启动模板',r=>esc(r.launch_template)],['默认预热',r=>esc(r.warmup||'未设置')]])+'<h2 style="margin-top:12px">伸缩策略</h2>'+table(inv.policies,[['名称',r=>esc(r.name)],['类型',r=>esc(r.type)],['指标',r=>esc(r.metric)],['目标值',r=>esc(r.target)],['预热',r=>esc(r.warmup)+'s']])+'<h2 style="margin-top:12px">启动模板</h2>'+table(inv.launch_templates,[['名称',r=>esc(r.name)],['ID',r=>`<code>${esc(r.id)}</code>`]]);
+}
+$('#refresh').onclick=load;load();
+</script></body></html>

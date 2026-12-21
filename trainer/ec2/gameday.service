@@ -1,0 +1,14 @@
+[Unit]
+Description=AWS GameDay Training Server
+After=network.target var-log-efs.mount
+Wants=var-log-efs.mount
+
+[Service]
+Type=simple
+ExecStart=/opt/gameday/Server -config /opt/gameday/server.json
+Restart=always
+RestartSec=2
+PassEnvironment=INSTANCE_ID AZ
+
+[Install]
+WantedBy=multi-user.target

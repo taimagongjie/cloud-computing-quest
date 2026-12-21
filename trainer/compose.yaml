@@ -1,0 +1,80 @@
+name: aws-gameday
+
+services:
+  rds:
+    image: mysql:8.0
+    container_name: gameday-rds
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: GameDayRoot@2026
+      MYSQL_DATABASE: test
+      MYSQL_USER: gameday
+      MYSQL_PASSWORD: GameDay@2026
+      MYSQL_INITDB_SKIP_TZINFO: "1"
+    volumes:
+      - rds-data:/var/lib/mysql
+      - ./sql/01_init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 25s
+
+  efs:
+    image: gameday-efs:1.0
+    container_name: gameday-efs
+    restart: unless-stopped
+    privileged: true
+    volumes:
+      - efs-data:/exports
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "exportfs -v | grep -q '/exports' || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 10s
+
+  adminer:
+    image: adminer:latest
+    container_name: gameday-adminer
+    restart: unless-stopped
+    environment:
+      ADMINER_DEFAULT_SERVER: gameday-rds
+    ports:
+      - "127.0.0.1:18091:8080"
+    depends_on:
+      rds:
+        condition: service_healthy
+    networks:
+      - backend
+
+  alb:
+    image: nginx:alpine
+    container_name: gameday-alb
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18085:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+    networks:
+      - backend
+
+networks:
+  backend:
+    name: aws-gameday-backend
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.250.0.0/24
+
+volumes:
+  rds-data:
+    name: aws-gameday-rds-data
+  efs-data:
+    name: aws-gameday-efs-data
+    external: true

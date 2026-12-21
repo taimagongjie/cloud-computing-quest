@@ -1,0 +1,14 @@
+[Unit]
+Description=GameDay EFS NFSv4.1 shared log mount
+After=network-online.target
+Wants=network-online.target
+
+[Mount]
+What=gameday-efs:/
+Where=/var/log/efs
+Type=nfs
+Options=vers=4.1,hard,timeo=600,retrans=2,rsize=1048576,wsize=1048576
+TimeoutSec=30
+
+[Install]
+WantedBy=multi-user.target

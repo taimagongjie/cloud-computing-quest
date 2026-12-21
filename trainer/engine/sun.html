@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SUNGAME · 本地模拟版</title>
+<style>
+:root{--bg:#0d0b1f;--panel:#181434;--panel2:#221c46;--line:#3a3270;--text:#ece9ff;--muted:#a49bd8;--purple:#8b6cff;--pink:#e879f9;--green:#3fb950;--red:#f87171;--orange:#ff9900}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(1100px 600px at 15% -10%,#2a1b63 0%,transparent 60%),radial-gradient(900px 500px at 110% 110%,#3b1a5e 0%,transparent 55%),var(--bg);color:var(--text);font:14.5px/1.7 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+button,input{font:inherit}.hidden{display:none!important}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{width:100%;max-width:430px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:34px 32px;box-shadow:0 20px 60px #0008}
+.logo{text-align:center;font-size:30px;font-weight:900;letter-spacing:4px;background:linear-gradient(90deg,#a78bfa,#f0abfc);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:4px}
+.welcome{text-align:center;color:var(--muted);margin:0 0 22px;font-size:14px}
+.field{margin-bottom:14px}.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+.field input{width:100%;background:#100d24;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px 13px;outline:none}
+.field input:focus{border-color:var(--purple);box-shadow:0 0 0 3px #8b6cff22}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:9px 16px;cursor:pointer;text-decoration:none;display:inline-block;font-size:14px}
+.btn:hover{border-color:var(--pink);color:#f5d0fe}.btn.primary{background:linear-gradient(90deg,#7c5cff,#c05cff);border:none;font-weight:700;color:#fff;width:100%;padding:12px}
+.btn.primary:hover{filter:brightness(1.08);color:#fff}.btn.small{padding:6px 12px;font-size:13px}
+.msg{margin-top:12px;padding:9px 12px;border-radius:9px;font-size:13.5px;display:none}.msg.show{display:block}.msg.err{background:#f8717118;border:1px solid #7f2d2d;color:#fecaca}.msg.ok{background:#3fb95018;border:1px solid #2a6a38;color:#bbf7d0}
+.tip{margin-top:16px;padding:10px 12px;border-radius:9px;background:#8b6cff12;border:1px dashed #4b3d99;color:var(--muted);font-size:12.5px}
+.top{display:flex;align-items:center;gap:12px;padding:12px 22px;background:#120f28;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.top .logo{font-size:20px;margin:0;letter-spacing:3px}.badge{font-size:11.5px;border:1px solid #6b4fd8;color:#d8b4fe;border-radius:20px;padding:2px 10px;background:#8b6cff1a}
+.sp{flex:1}.who{color:var(--muted);font-size:13px}
+.layout{display:grid;grid-template-columns:190px 1fr;gap:16px;max-width:1080px;margin:18px auto;padding:0 16px 40px}
+.side{display:flex;flex-direction:column;gap:6px}
+.side button{text-align:left;border:1px solid transparent;background:transparent;color:var(--muted);border-radius:10px;padding:11px 14px;cursor:pointer;font-size:14.5px;display:flex;gap:8px;align-items:center}
+.side button:hover{background:var(--panel);color:var(--text)}.side button.active{background:var(--panel2);border-color:var(--line);color:#fff;font-weight:700}
+.side .sub{font-size:11.5px;color:var(--muted);padding:8px 14px 0;line-height:1.5}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+.panel h2{margin:0 0 12px;font-size:19px}
+.notice{background:#8b6cff14;border:1px solid #4b3d99;border-radius:11px;padding:12px 14px;color:#d6cdff;font-size:13.5px;margin-bottom:16px}
+.scores{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.score{flex:1;min-width:150px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.score small{color:var(--muted);display:block}.score b{font-size:26px;color:#f0abfc}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.urlform label{display:block;font-size:13.5px;color:#d6cdff;margin-bottom:6px}
+.urlrow{display:flex;gap:8px;flex-wrap:wrap}.urlrow input{flex:1;min-width:240px;background:#100d24;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px 13px;outline:none}.urlrow input:focus{border-color:var(--purple)}
+.prev{margin-top:14px;font-size:13.5px;color:var(--muted)}.prev a{color:#7dd3fc;word-break:break-all}
+.errmsg{color:#fca5a5;font-size:13px;min-height:20px;margin-top:8px}.okmsg{color:#86efac;font-size:13px;min-height:20px;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left}th{color:var(--muted);font-weight:600;font-size:12.5px}
+.rank1{color:#fde047;font-weight:800}
+.empty{color:var(--muted);padding:20px 0;text-align:center}
+.modal-bg{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:620px;width:100%;padding:20px}
+.modal h3{margin:0 0 10px}.modal pre{background:#0c0a1c;border:1px solid var(--line);border-radius:10px;padding:12px;white-space:pre-wrap;word-break:break-all;color:#c4b5fd;font:12.5px/1.7 Consolas,monospace}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.side{flex-direction:row;flex-wrap:wrap}.side .sub{display:none}}
+</style>
+</head>
+<body>
+
+<div id="loginView" class="login-wrap">
+  <div class="login-card">
+    <div class="logo">SUNGAME</div>
+    <p class="welcome">欢迎登录 · <span style="color:#f0abfc">本地模拟版（练习用，不是官方平台）</span></p>
+    <div class="field"><label>事件代码</label><input id="eventid" type="text" placeholder="请输入事件代码" autocomplete="off"></div>
+    <div class="field"><label>用户名</label><input id="username" type="text" placeholder="请输入用户名" autocomplete="off"></div>
+    <div class="field"><label>密码</label><input id="password" type="password" placeholder="请输入密码" autocomplete="off"></div>
+    <button class="btn primary" id="loginBtn">登录</button>
+    <div class="msg" id="loginMsg"></div>
+    <div class="tip"><b>本地练习账号：</b>事件代码 <code>test</code> · 用户名 <code>user_1</code> · 密码 <code>GameDay@2026</code>（本地训练密码，不是官方平台密码）。<br>登录后可以体验：排行榜 / 提交 show 程序访问网址 / 得分记录 / 查看AKSK / 控制台。</div>
+  </div>
+</div>
+
+<div id="appView" class="hidden">
+  <header class="top">
+    <div class="logo">SUNGAME</div><span class="badge">本地模拟版 · 练习用</span>
+    <div class="sp"></div>
+    <span class="who" id="whoLabel"></span>
+    <button class="btn small" id="logoutBtn">退出</button>
+  </header>
+  <div class="layout">
+    <aside class="side">
+      <button data-view="ranking" id="nav-ranking">🏆 排行榜</button>
+      <button data-view="submit" id="nav-submit">📤 提交</button>
+      <button data-view="events" id="nav-events">📈 得分记录</button>
+      <div class="sub">本地环境：AWS 用本机 moto（us-east-1）；控制台打开本机 AWS 真实状态控制台。</div>
+    </aside>
+    <main class="panel">
+
+      <section id="view-submit">
+        <h2>提交</h2>
+        <div class="notice">一个事件可以有多种要提交的网址。提交后平台会真的去访问这个网址，能打开就记分。</div>
+        <div class="scores">
+          <div class="score"><small>当前总分</small><b id="totalScore">0</b></div>
+          <div class="score"><small>最近得分</small><b id="recentScore">0</b></div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="akskBtn">查看AKSK</button>
+          <button class="btn" id="consoleBtn">控制台</button>
+          <button class="btn small" id="refreshBtn">刷新分数</button>
+        </div>
+        <form class="urlform" id="urlForm">
+          <label id="urlLabel" for="urlInput">show程序部署成功的访问网址，例如：http://127.0.0.1:18085/</label>
+          <div class="urlrow">
+            <input id="urlInput" type="text" placeholder="请输入 show 程序部署成功的访问网址" autocomplete="off">
+            <button class="btn primary" style="width:auto;padding:11px 22px" id="submitBtn" type="submit">提交</button>
+          </div>
+        </form>
+        <div id="prevUrl" class="prev hidden"></div>
+        <div class="errmsg" id="errMsg"></div>
+        <div class="okmsg" id="okMsg"></div>
+      </section>
+
+      <section id="view-ranking" class="hidden">
+        <h2>排行榜</h2>
+        <div id="rankingBox"></div>
+      </section>
+
+      <section id="view-events" class="hidden">
+        <h2>得分记录</h2>
+        <div id="eventsBox"></div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<div id="akskModal" class="modal-bg hidden">
+  <div class="modal">
+    <h3>AWS 凭证信息 <span style="font-size:12px;color:var(--muted);font-weight:400">（本地模拟版：指向本机练习环境，不是真实云密钥）</span></h3>
+    <pre id="akskBox"></pre>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="copyAksk">复制</button><button class="btn small" id="closeAksk">关闭</button></div>
+  </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+let token=localStorage.getItem('sun_token')||'';
+let username=localStorage.getItem('sun_username')||'';
+let gameTypes=[];
+let pollTimer=null;
+
+function msg(el,text){const o=$(el);o.textContent=text;o.className=o.className.replace(/\bshow\b/g,'').trim();if(text)o.classList.add('show')}
+async function api(path,opt={}){
+  const headers=Object.assign({},opt.headers||{});
+  if(token)headers['Authorization']='Bearer '+token;
+  if(opt.body)headers['Content-Type']='application/json';
+  const r=await fetch('/api'+path,{method:opt.method||'GET',headers,body:opt.body?JSON.stringify(opt.body):undefined});
+  const j=await r.json();
+  if(r.status===401||j.code===401){logout();throw new Error(j.message||'未登录');}
+  return j;
+}
+function logout(){localStorage.removeItem('sun_token');localStorage.removeItem('sun_username');token='';username='';clearInterval(pollTimer);showLogin()}
+function showLogin(){$('#loginView').classList.remove('hidden');$('#appView').classList.add('hidden')}
+function enterApp(){
+  $('#loginView').classList.add('hidden');$('#appView').classList.remove('hidden');
+  $('#whoLabel').textContent='用户：'+username;
+  switchView('submit');
+  refreshScore();refreshUrl();
+  clearInterval(pollTimer);pollTimer=setInterval(refreshScore,30000);
+}
+window.switchView=function(v){
+  ['submit','ranking','events'].forEach(k=>{$('#view-'+k).classList.toggle('hidden',k!==v);$('#nav-'+k).classList.toggle('active',k===v)});
+  if(v==='ranking')loadRanking();
+  if(v==='events')loadEvents();
+};
+['ranking','submit','events'].forEach(v=>{$('#nav-'+v).onclick=()=>switchView(v)});
+$('#logoutBtn').onclick=logout;
+
+async function refreshScore(){
+  try{
+    const eidToken=token;
+    const j=await api('/sun/ranking?eventid=test');
+    const me=(j.data.rankings||[]).find(x=>x.login_name===username);
+    $('#totalScore').textContent=me?me.total_score:0;
+    $('#recentScore').textContent=me?('+'+me.recent_score):0;
+  }catch(e){}
+}
+async function refreshUrl(){
+  try{
+    const j=await api('/sun/url');
+    const urls=j.data.urls||[];const item=urls.find(u=>u.url_type==='url');
+    const box=$('#prevUrl');
+    if(item&&item.url){box.classList.remove('hidden');box.innerHTML='已提交：<a href="'+item.url+'" target="_blank" rel="noopener">'+item.url+'</a> <span style="margin-left:8px">提交时间：'+item.created_at+'</span>';$('#urlInput').value=item.url}
+    else{box.classList.add('hidden');box.innerHTML=''}
+  }catch(e){}
+  try{
+    const g=await api('/sun/game-types?event_id=test');
+    gameTypes=g.data.url_types||[];
+    if(gameTypes[0]&&gameTypes[0].URLDescribe)$('#urlLabel').textContent=gameTypes[0].URLDescribe;
+  }catch(e){}
+}
+$('#urlForm').onsubmit=async(ev)=>{
+  ev.preventDefault();
+  const url=$('#urlInput').value.trim();
+  msg('#errMsg','');msg('#okMsg','');
+  if(!url){msg('#errMsg','请先填写 show 程序的访问网址');return}
+  $('#submitBtn').disabled=true;$('#submitBtn').textContent='提交中…';
+  try{
+    const j=await api('/sun/submit-url',{method:'POST',body:{url_type:'url',url}});
+    if(j.code===200){msg('#okMsg',(j.data&&j.data.message)||'提交成功');refreshUrl();refreshScore()}
+    else{msg('#errMsg',j.message||'提交失败')}
+  }catch(e){msg('#errMsg',e.message||'提交失败')}
+  $('#submitBtn').disabled=false;$('#submitBtn').textContent='提交';
+};
+async function loadRanking(){
+  const box=$('#rankingBox');box.innerHTML='<p class="empty">加载中…</p>';
+  try{
+    const j=await api('/sun/ranking?eventid=test');
+    const rs=j.data.rankings||[];
+    if(!rs.length){box.innerHTML='<p class="empty">还没有人上榜。去“提交”页提交 show 程序的访问网址吧。</p>';return}
+    box.innerHTML='<table><thead><tr><th>排名</th><th>用户名</th><th>总分</th><th>最近得分</th></tr></thead><tbody>'+rs.map(r=>`<tr><td class="${r.rank===1?'rank1':''}">${r.rank}</td><td>${esc(r.nickname||r.login_name)}</td><td><b>${r.total_score}</b></td><td>+${r.recent_score}</td></tr>`).join('')+'</tbody></table>';
+  }catch(e){box.innerHTML='<p class="empty">加载失败：'+esc(e.message)+'</p>'}
+}
+async function loadEvents(){
+  const box=$('#eventsBox');box.innerHTML='<p class="empty">加载中…</p>';
+  try{
+    const j=await api('/sun/score-events');
+    const evs=j.data.events||[];
+    if(!evs.length){box.innerHTML='<p class="empty">还没有得分记录。</p>';return}
+    box.innerHTML='<table><thead><tr><th>时间</th><th>类型</th><th>网址</th><th>得分</th><th>说明</th></tr></thead><tbody>'+evs.map(e=>`<tr><td>${esc(e.created_at)}</td><td>${esc(e.url_type)}</td><td style="word-break:break-all">${esc(e.url)}</td><td><b>+${e.score}</b></td><td>${esc(e.note||'')}</td></tr>`).join('')+'</tbody></table>';
+  }catch(e){box.innerHTML='<p class="empty">加载失败：'+esc(e.message)+'</p>'}
+}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+$('#akskBtn').onclick=async()=>{
+  try{
+    const j=await api('/sun/aws_update',{method:'POST',body:{awsid:'local'}});
+    const d=j.data;
+    $('#akskBox').textContent=`export AWS_ACCESS_KEY_ID=${d.AWS_ACCESS_KEY_ID}\nexport AWS_SECRET_ACCESS_KEY=${d.AWS_SECRET_ACCESS_KEY}\nexport AWS_SESSION_TOKEN=${d.AWS_SESSION_TOKEN}\n\n# 本地练习：AWS CLI 窗口已指向本机 us-east-1 API，直接敲 aws ... 即可`;
+    $('#akskModal').classList.remove('hidden');
+  }catch(e){msg('#errMsg','获取失败：'+e.message)}
+};
+$('#copyAksk').onclick=()=>{navigator.clipboard.writeText($('#akskBox').textContent).catch(()=>{});$('#copyAksk').textContent='已复制';setTimeout(()=>$('#copyAksk').textContent='复制',1200)};
+$('#closeAksk').onclick=()=>$('#akskModal').classList.add('hidden');
+$('#consoleBtn').onclick=async()=>{
+  try{const j=await api('/sun/aws_update',{method:'POST',body:{awsid:'local'}});window.open(j.data.aws_url,'_blank')}catch(e){msg('#errMsg','打开控制台失败：'+e.message)}
+};
+$('#refreshBtn').onclick=()=>{refreshScore();refreshUrl();msg('#okMsg','分数已刷新')};
+$('#loginBtn').onclick=async()=>{
+  msg('#loginMsg','');
+  const eventid=$('#eventid').value.trim(), u=$('#username').value.trim(), p=$('#password').value;
+  if(!eventid||!u||!p){msg('#loginMsg','事件代码、用户名、密码都要填');return}
+  try{
+    const r=await fetch('/api/sun/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({eventid,username:u,password:p})});
+    const j=await r.json();
+    if(j.code===200&&j.data&&j.data.token){token=j.data.token;username=u;localStorage.setItem('sun_token',token);localStorage.setItem('sun_username',username);enterApp()}
+    else msg('#loginMsg',j.message||'登录失败');
+  }catch(e){msg('#loginMsg','登录失败：'+e.message)}
+};
+$('#password').addEventListener('keydown',e=>{if(e.key==='Enter')$('#loginBtn').click()});
+if(token){enterApp()}else{showLogin()}
+</script>
+</body>
+</html>

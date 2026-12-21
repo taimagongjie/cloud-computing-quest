@@ -1,0 +1,12 @@
+name: dl
+
+services:
+  web:
+    image: nginx:alpine
+    labels:
+      lab: docker-lab
+  sidecar:
+    image: alpine:3.21
+    command: ["sleep", "600"]
+    labels:
+      lab: docker-lab
