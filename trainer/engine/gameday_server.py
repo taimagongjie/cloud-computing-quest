@@ -430,11 +430,14 @@ def aws_inventory(fresh=False, _attempt=0):
         nats = sub.get("nats") or {}
         inv["nats"] = [{"id": n["NatGatewayId"], "state": n["State"], "subnet": n.get("SubnetId")} for n in nats.get("NatGateways", [])]
     inst = res.get("inst") or {}
-    inv["instances"] = [{"id": i["InstanceId"], "type": i["InstanceType"], "az": i["Placement"]["AvailabilityZone"], "subnet": i.get("SubnetId"), "state": i["State"]["Name"], "public_ip": i.get("PublicIpAddress"), "private_ip": i.get("PrivateIpAddress"), "vpc": i.get("VpcId"), "sg": [g.get("GroupName") for g in i.get("SecurityGroups", [])], "image": i.get("ImageId"), "launch_time": i.get("LaunchTime")} for r in inst.get("Reservations", []) for i in r.get("Instances", [])]
+    active = [i for r in inst.get("Reservations", []) for i in r.get("Instances", []) if (i.get("State") or {}).get("Name") not in ("terminated", "shutting-down")]
+    inv["instances"] = [{"id": i["InstanceId"], "type": i["InstanceType"], "az": i["Placement"]["AvailabilityZone"], "subnet": i.get("SubnetId"), "state": i["State"]["Name"], "public_ip": i.get("PublicIpAddress"), "private_ip": i.get("PrivateIpAddress"), "vpc": i.get("VpcId"), "sg": [g.get("GroupName") for g in i.get("SecurityGroups", [])], "image": i.get("ImageId"), "launch_time": i.get("LaunchTime")} for i in active]
     # 补上实例名称标签（describe-instances 已包含 Tags）
     names = []
     for r in inst.get("Reservations", []):
         for i in r.get("Instances", []):
+            if (i.get("State") or {}).get("Name") in ("terminated", "shutting-down"):
+                continue
             names.append(next((t["Value"] for t in i.get("Tags", []) if t["Key"] == "Name"), "-"))
     for item, nm in zip(inv["instances"], names):
         item["name"] = nm
