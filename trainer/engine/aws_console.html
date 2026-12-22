@@ -1,46 +1,664 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AWS 控制台 · 真实资源状态（us-east-1）</title><style>
-:root{--bg:#0b0e14;--panel:#141a24;--panel2:#1b2330;--line:#2a3444;--text:#e7ebf2;--muted:#8b96a8;--orange:#ff9900;--green:#3fb950;--red:#f85149;--blue:#4da3ff}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}.top{position:sticky;top:0;z-index:3;display:flex;gap:14px;align-items:center;padding:12px 20px;background:#0f141df5;border-bottom:1px solid var(--line);flex-wrap:wrap}.aws{color:var(--orange);font-size:23px;font-weight:800}.sp{flex:1}.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;border:1px solid var(--line)}.ok{color:var(--green);background:#3fb95012}.bad{color:var(--red);background:#f8514912}.wrap{max-width:1500px;margin:auto;padding:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:16px;margin-bottom:14px}.card h1{margin:0 0 6px;font-size:22px}.card h2{font-size:15px;margin:0 0 10px;color:var(--orange)}.muted{color:var(--muted)}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:7px;padding:7px 12px;cursor:pointer;margin:2px;text-decoration:none;display:inline-block}.btn:hover{border-color:var(--orange);color:var(--orange)}.btn.primary{background:var(--orange);color:#191006;border-color:var(--orange);font-weight:700}table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}th{background:var(--panel2);color:var(--muted)}.scroll{overflow:auto}.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}.note{border-left:3px solid var(--orange);background:#ff990010;padding:10px 13px;color:var(--muted);border-radius:0 7px 7px 0;margin-bottom:14px}.note b{color:var(--orange)}code{background:var(--panel2);color:#ffbd62;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace}.topo{background:#080b10;border:1px solid var(--line);border-radius:8px;padding:14px;color:#d6e2ef;font:13px/1.8 Consolas,monospace;white-space:pre;overflow:auto}@media(max-width:1000px){.cols{grid-template-columns:1fr}.wrap{padding:10px}}
-</style></head><body>
-<header class="top"><span class="aws">aws</span><div><b>控制台 · 真实资源状态</b><br><span class="muted">us-east-1 美国东部（弗吉尼亚北部）</span></div><span class="pill ok" id="region">us-east-1</span><div class="sp"></div><button class="btn primary" id="refresh">刷新真实状态</button><a class="btn" href="/">回赛场</a><a class="btn" href="/docker">Docker 实训</a><a class="btn" href="/linux">Linux 实训</a></header>
-<div class="wrap">
-<section class="card"><h1>这些数据来自真实运行，不是网页假数据</h1>
-<p class="muted">下面每一行都是实时查询：网络与安全组、EC2、RDS、EFS、ALB、目标组、启动模板、自动扩缩组和伸缩策略来自 AWS API；服务器健康状态来自真实容器。</p>
-<div class="note"><b>你要练的是“认资源 + 讲得出关系”。</b>看到一张表，能说出它属于哪一层、解决什么问题、故障时会影响谁——这就是架构题的答法。</div>
-<div class="topo">用户
- │
- ▼
-[互联网-facing ALB]  公有子网 us-east-1a / us-east-1b   安全组：gameday-alb-sg（放行 80）
- │
- ▼
-[ASG 管理的 EC2]      私有子网 us-east-1a / us-east-1b   安全组：gameday-ec2-sg（只接受 ALB 的 80）
- │            │
- │            ▼
- │      [EFS 共享日志] 私有 mount target ×2              安全组：gameday-efs-sg（只接受 EC2 的 2049）
- ▼
-[RDS MySQL]            私有子网 / Multi-AZ                安全组：gameday-rds-sg（只接受 EC2 的 3306）
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AWS Management Console · us-east-1</title>
+<style>
+:root{--ink:#16191f;--muted:#5f6b7a;--soft:#687078;--line:#d5dbdb;--line2:#eaeded;--blue:#0972d3;--blue-dark:#033160;--orange:#ff9900;--bg:#fafbfc;--hover:#f2f8fd;--red:#d91515;--green:#037f0c}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font:14px/1.55 "Amazon Ember","Helvetica Neue","Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,input{font:inherit}
+button{cursor:pointer}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.hidden{display:none!important}
 
-私有子网出网：私有路由表 → NAT（每 AZ 一个）→ 互联网网关</div>
-</section>
-<div class="cols"><section class="card"><h2>VPC 与子网</h2><div class="scroll" id="vpc"></div></section><section class="card"><h2>路由表与 NAT</h2><div class="scroll" id="routes"></div></section></div>
-<section class="card"><h2>安全组（最小权限）</h2><div class="scroll" id="sgs"></div></section>
-<div class="cols"><section class="card"><h2>EC2 实例（API 视角）</h2><div class="scroll" id="ec2"></div></section><section class="card"><h2>EC2 实例（真实运行状态）</h2><div class="scroll" id="live"></div></section></div>
-<div class="cols"><section class="card"><h2>RDS 数据库</h2><div class="scroll" id="rds"></div></section><section class="card"><h2>EFS 共享文件系统</h2><div class="scroll" id="efs"></div></section></div>
-<div class="cols"><section class="card"><h2>负载均衡与目标组</h2><div class="scroll" id="alb"></div></section><section class="card"><h2>启动模板、自动扩缩组与伸缩策略</h2><div class="scroll" id="asg"></div></section></div>
-</div>
-<script>
-const $=s=>document.querySelector(s);const esc=s=>String(s??'-').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-function table(rows,cols){if(!rows||!rows.length)return '<p class="muted">暂无数据</p>';return `<table><thead><tr>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td>${c[1](r)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
-async function load(){const [inv,st]=await Promise.all([fetch('/api/aws/inventory').then(r=>r.json()),fetch('/api/status').then(r=>r.json())]);
-$('#region').textContent=inv.region;
-$('#vpc').innerHTML=(inv.vpc?`<p><b>VPC</b> <code>${esc(inv.vpc.id)}</code> CIDR <code>${esc(inv.vpc.cidr)}</code> 状态 ${esc(inv.vpc.state)}</p>`:'')+table(inv.subnets,[['名称',r=>esc(r.name)],['子网 ID',r=>`<code>${esc(r.id)}</code>`],['CIDR',r=>esc(r.cidr)],['可用区',r=>esc(r.az)],['自动公网 IP',r=>r.public_ip_on_launch?'是':'否']]);
-$('#routes').innerHTML=table(inv.route_tables,[['路由表',r=>esc(r.name)],['目标',r=>r.routes.map(x=>`${esc(x.dest)} → ${esc(x.target)}`).join('<br>')],['关联子网',r=>r.subnets.map(s=>`<code>${esc(s)}</code>`).join('<br>')||'-']])+'<h2 style="margin-top:12px">NAT 网关</h2>'+table(inv.nats,[['ID',r=>`<code>${esc(r.id)}</code>`],['状态',r=>esc(r.state)],['所在子网',r=>`<code>${esc(r.subnet)}</code>`]]);
-$('#sgs').innerHTML=table(inv.security_groups,[['安全组',r=>esc(r.name)],['ID',r=>`<code>${esc(r.id)}</code>`],['入站规则',r=>r.rules.map(x=>`端口 ${esc(x.port)}｜协议 ${esc(x.protocol)}｜来源 ${x.source_group.length?('安全组 '+x.source_group.map(esc).join(',')):esc((x.cidr||[]).join(','))||'-'}`).join('<br>')||'无']]);
-$('#ec2').innerHTML=table(inv.instances,[['名称',r=>esc(r.name)],['实例 ID',r=>`<code>${esc(r.id)}</code>`],['可用区',r=>esc(r.az)],['状态',r=>esc(r.state)],['公网 IP',r=>esc(r.public_ip||'无（私有）')]]);
-$('#live').innerHTML=table(st.instances,[['容器',r=>esc(r.name)],['模拟实例 ID',r=>esc(r.id)],['可用区',r=>esc(r.az)],['目标状态',r=>`<span class="pill ${r.healthy?'ok':'bad'}">${esc(r.target_state)}</span>`],['HTTP',r=>r.running?`<a href="http://127.0.0.1:${r.http}" target="_blank">:${r.http}</a>`:'-'],['SSH',r=>`<code>${r.ssh}</code>`]])+`<p class="muted">ASG：${esc(st.asg.metric)}，目标 ${st.asg.target_rpm}／实例／分，当前 ${st.asg.current_rpm}；健康检查间隔 ${st.timing.health_interval}s，预热 ${st.timing.warmup_sec}s</p>`;
-$('#rds').innerHTML=table(inv.rds,[['标识符',r=>esc(r.id)],['引擎',r=>esc(r.engine)],['规格',r=>esc(r.class)],['公网可访问',r=>r.public?'是':'否'],['Multi-AZ',r=>r.multi_az?'是':'否'],['状态',r=>esc(r.status)]])+`<p class="muted">初始化表：${st.rds.table?'已存在 test.RdsKillsTest':'缺失'}；${esc(st.rds.detail)}</p>`;
-$('#efs').innerHTML=table(inv.efs,[['文件系统',r=>`<code>${esc(r.id)}</code>`],['状态',r=>esc(r.state)],['挂载点',r=>(r.mounts||[]).map(m=>`<code>${esc(m.MountTargetId)}</code> ${esc(m.AvailabilityZoneName||'')}`).join('<br>')||'-']])+`<p class="muted">真实挂载：${(st.efs.protocols||[]).map(esc).join('；')||'未检测到'}</p>`;
-$('#alb').innerHTML=table(inv.albs,[['名称',r=>esc(r.name)],['类型',r=>esc(r.type)],['方案',r=>esc(r.scheme)],['可用区',r=>esc((r.azs||[]).join(' / '))],['状态',r=>esc(r.state)]])+'<h2 style="margin-top:12px">目标组健康检查</h2>'+table(inv.target_groups,[['名称',r=>esc(r.name)],['协议端口',r=>`${esc(r.protocol)}:${esc(r.port)}`],['路径',r=>esc(r.health_path)],['间隔',r=>esc(r.interval)+'s'],['连续成功',r=>esc(r.healthy_threshold)],['连续失败',r=>esc(r.unhealthy_threshold)]]);
-$('#asg').innerHTML=table(inv.asgs,[['名称',r=>esc(r.name)],['最小／期望／最大',r=>`${r.min} / ${r.desired} / ${r.max}`],['子网',r=>r.subnets.map(s=>`<code>${esc(s)}</code>`).join('<br>')],['启动模板',r=>esc(r.launch_template)],['默认预热',r=>esc(r.warmup||'未设置')]])+'<h2 style="margin-top:12px">伸缩策略</h2>'+table(inv.policies,[['名称',r=>esc(r.name)],['类型',r=>esc(r.type)],['指标',r=>esc(r.metric)],['目标值',r=>esc(r.target)],['预热',r=>esc(r.warmup)+'s']])+'<h2 style="margin-top:12px">启动模板</h2>'+table(inv.launch_templates,[['名称',r=>esc(r.name)],['ID',r=>`<code>${esc(r.id)}</code>`]]);
+/* ============ 顶部栏 ============ */
+.aws-top{position:sticky;top:0;z-index:40;height:54px;display:flex;align-items:center;gap:8px;padding:0 14px;background:#fff;border-bottom:1px solid #dfe3e6;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.aws-logo{display:flex;align-items:center;padding:2px 8px 0 0;flex:0 0 auto}
+.aws-logo svg{width:54px;height:32px;display:block}
+.icon-btn{width:32px;height:32px;border:0;background:transparent;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;color:#414d5c;flex:0 0 auto}
+.icon-btn:hover{background:#f0f3f5;color:#0972d3}
+.icon-btn svg{width:18px;height:18px}
+.aws-search{flex:0 1 470px;min-width:180px;height:32px;border:1px solid #b6c0ca;border-radius:5px;background:#fff;color:#687078;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:13px;text-align:left}
+.aws-search:hover{border-color:#0972d3}
+.aws-search svg{width:15px;height:15px;flex:0 0 15px}
+.aws-search .kbd{margin-left:auto;color:#687078;font-size:12px}
+.top-spacer{flex:1}
+.region-btn{border:1px solid transparent;background:transparent;height:34px;padding:0 8px;border-radius:6px;font-size:13px;color:#16191f;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.region-btn:hover{background:#f0f3f5}
+.region-btn svg{width:12px;height:12px;color:#5f6b7a}
+.acct-btn{border:0;background:transparent;font-size:13px;color:#16191f;padding:5px 8px;border-radius:6px;white-space:nowrap}
+.acct-btn:hover{background:#f0f3f5}
+.region-wrap,.acct-wrap{position:relative}
+.pop{position:absolute;right:0;top:40px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 26px rgba(0,0,0,.18);min-width:280px;padding:8px;z-index:60}
+.pop h4{margin:4px 8px 8px;font-size:12.5px;color:var(--muted);font-weight:600}
+.pop-item{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:transparent;text-align:left;padding:8px 10px;border-radius:6px;font-size:13px;color:#16191f}
+.pop-item:hover{background:#f2f8fd}
+.pop-item small{display:block;color:var(--muted);font-size:11.5px}
+.pop-item.disabled{color:#a5adb8;cursor:not-allowed}
+.pop-item.disabled:hover{background:transparent}
+.check{color:var(--blue);font-weight:700}
+
+/* ============ 服务选择弹层 ============ */
+.svc-overlay{position:fixed;inset:0;background:rgba(22,25,31,.45);z-index:70;display:flex;justify-content:center;align-items:flex-start;padding-top:64px}
+.svc-modal{background:#fff;border-radius:8px;width:min(960px,calc(100vw - 32px));max-height:calc(100vh - 110px);overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.svc-modal-head{position:sticky;top:0;background:#fff;padding:16px 20px 12px;border-bottom:1px solid var(--line2);display:flex;align-items:center;gap:12px;z-index:2}
+.svc-modal-head input{flex:1;height:36px;border:1px solid #b6c0ca;border-radius:6px;padding:0 12px;outline:none;font-size:14px}
+.svc-modal-head input:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(9,114,211,.15)}
+.svc-modal-body{padding:16px 20px 22px}
+.svc-cat{margin-bottom:18px}
+.svc-cat h4{margin:0 0 8px;font-size:12.5px;color:var(--muted);font-weight:600;letter-spacing:.3px}
+.svc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.svc-item{display:flex;align-items:center;gap:10px;border:1px solid transparent;background:#fff;border-radius:7px;padding:9px 10px;text-align:left;color:#16191f;font-size:13px}
+.svc-item:hover{background:#f2f8fd;border-color:#cfe8fb}
+.svc-ico{width:30px;height:30px;border-radius:7px;background:#eef4f8;display:flex;align-items:center;justify-content:center;flex:0 0 30px;font-size:15px}
+
+/* ============ 页面主体 ============ */
+.page{padding:24px 36px 72px 46px;max-width:1640px;margin:0 auto}
+.home-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+.home-head h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.1px}
+.info-link{font-size:12px;font-weight:500;margin-left:6px}
+.btn{border:1px solid #8a98a5;background:#fff;color:#16191f;border-radius:6px;padding:5px 12px;font-size:13px;line-height:1.6;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:#f7f8f9}
+.btn.primary{background:#0972d3;border-color:#0972d3;color:#fff}
+.btn.primary:hover{background:#065299}
+.btn.sm{padding:3px 10px;font-size:12.5px}
+.head-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+.widgets{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.widget{background:#fff;border:1px solid var(--line);border-radius:5px;padding:15px 18px 18px;min-height:245px;display:flex;flex-direction:column}
+.widget.wide{grid-column:span 2}
+.w-head{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.w-head .grip{color:#8a98a5;font-size:17px;line-height:1;letter-spacing:-2px;flex:0 0 auto}
+.w-head h3{margin:0;font-size:16px;font-weight:700;display:flex;align-items:center;gap:3px}
+.w-head .btn{margin-left:auto}
+.recent-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.recent-card{border:1px solid var(--line2);border-radius:6px;padding:11px 12px;background:#fff;text-align:left;display:flex;gap:10px;align-items:center}
+.recent-card:hover{border-color:#8ec8f2;background:#f7fbfe}
+.rc-ico{width:34px;height:34px;border-radius:8px;background:#eff5fa;display:flex;align-items:center;justify-content:center;font-size:17px;flex:0 0 34px}
+.recent-card b{display:block;font-size:13px;color:#16191f;font-weight:600}
+.recent-card small{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+.cost-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 28px;max-width:440px}
+.cost-item small{display:block;color:var(--muted);font-size:12.5px;margin-bottom:2px}
+.denied{color:var(--red);font-size:13px;font-weight:500}
+.denied::before{content:"ⓘ";display:inline-block;margin-right:4px;font-size:12px}
+.denied span{border-bottom:1px dashed var(--red)}
+.getstart{background:linear-gradient(90deg,#f1e8ff 0%,#eef2ff 70%,#fff 100%);border-radius:6px;padding:14px 14px 12px;margin-bottom:14px}
+.getstart .tagline{display:flex;align-items:center;gap:6px;font-size:12px;color:#5f6b7a;margin-bottom:4px}
+.badge-new{background:#fff;border:1px solid #c9b8ff;color:#6b46d8;border-radius:10px;font-size:11px;padding:0 6px}
+.getstart b{font-size:14px}
+.getstart p{margin:4px 0 0;color:#414d5c;font-size:12.5px;line-height:1.5}
+.getstart-row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.explore-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 24px}
+.explore-item b{font-size:13.5px}
+.explore-item b::after{content:" ↗";font-size:11px;color:#5f6b7a}
+.explore-item p{margin:3px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
+.snapshot-line{font-size:12px;color:var(--muted);margin-top:12px;padding-top:10px;border-top:1px dashed #e3e8ee}
+
+/* ============ 服务页 ============ */
+.crumb{font-size:12.5px;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.crumb b{color:#414d5c;font-weight:500}
+.svc-layout{display:flex;gap:26px;align-items:flex-start}
+.svc-side{width:210px;flex:0 0 210px;position:sticky;top:70px}
+.svc-side-title{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.4px;text-transform:uppercase;padding:4px 10px 7px}
+.svc-nav{display:flex;flex-direction:column;gap:1px}
+.svc-nav button{border:0;background:transparent;text-align:left;padding:8px 10px;border-radius:5px;font-size:13.5px;color:#414d5c;display:flex;align-items:center;justify-content:space-between}
+.svc-nav button:hover{background:#f0f3f5;color:#0972d3}
+.svc-nav button.active{background:#eaf5fd;color:#0972d3;font-weight:600}
+.svc-body{flex:1;min-width:0}
+.svc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.svc-head h1{margin:0;font-size:22px;font-weight:700}
+.svc-head p{margin:4px 0 0;color:var(--muted);font-size:12.5px}
+.panel-aws{background:#fff;border:1px solid var(--line);border-radius:5px;padding:16px 18px 18px;margin-bottom:16px}
+.panel-aws h2{margin:0 0 10px;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.count{color:var(--muted);font-weight:400;font-size:13px}
+.table-wrap{overflow:auto;border:1px solid var(--line2);border-radius:4px}
+table.aws{width:100%;border-collapse:collapse;font-size:12.5px}
+table.aws th{background:#f7f8f9;color:#414d5c;text-align:left;font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.aws td{padding:9px 10px;border-bottom:1px solid var(--line2);vertical-align:top;line-height:1.55}
+table.aws tr:last-child td{border-bottom:0}
+table.aws tbody tr:hover td{background:#f8fbfe}
+.id-link{font-family:Consolas,Menlo,monospace;font-size:12px;color:#0972d3;cursor:pointer}
+.id-link:hover{text-decoration:underline}
+.status{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#8a98a5;flex:0 0 8px}
+.dot.ok{background:#1e8900}
+.dot.warn{background:#d97706}
+.dot.bad{background:#d91515}
+.tag{display:inline-block;background:#eef4f8;color:#414d5c;border-radius:3px;padding:1px 6px;font-size:11.5px;margin:1px 3px 1px 0}
+.cell-sub{color:var(--muted);font-size:11.5px;margin-top:2px}
+.kv-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kv{background:#fff;border:1px solid var(--line2);border-radius:5px;padding:12px 14px}
+.kv small{display:block;color:var(--muted);font-size:12px;margin-bottom:2px}
+.kv b{font-size:20px;font-weight:700}
+.alert{border-left:3px solid #0972d3;background:#f2f8fd;padding:10px 14px;font-size:12.5px;color:#414d5c;border-radius:0 4px 4px 0;margin-bottom:14px;line-height:1.65}
+.alert code,.mono{font-family:Consolas,Menlo,monospace;font-size:12px;background:#eef2f5;padding:1px 5px;border-radius:3px}
+.loading-box{padding:40px 0;text-align:center;color:var(--muted)}
+.skeleton{height:14px;border-radius:4px;background:linear-gradient(90deg,#eef1f4 25%,#f7f8f9 50%,#eef1f4 75%);background-size:200% 100%;animation:sk 1.2s infinite;margin:10px 0}
+@keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.toast{position:fixed;left:50%;bottom:48px;transform:translateX(-50%);background:#16191f;color:#fff;padding:8px 16px;border-radius:6px;font-size:12.5px;z-index:90;opacity:0;pointer-events:none;transition:opacity .18s;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.toast.show{opacity:1}
+
+/* ============ 底部栏 ============ */
+.aws-foot{position:fixed;left:0;right:0;bottom:0;height:30px;background:#fff;border-top:1px solid #dfe3e6;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:11.5px;color:#5f6b7a;z-index:35;gap:12px}
+.aws-foot .left{display:flex;align-items:center;gap:16px;white-space:nowrap;overflow:hidden}
+.aws-foot button{border:0;background:transparent;color:#414d5c;font-size:11.5px;padding:2px 4px;display:inline-flex;align-items:center;gap:4px}
+.aws-foot button:hover{color:#0972d3}
+.aws-foot .right{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.local-mark{color:#0972d3;font-weight:600}
+
+@media(max-width:1000px){
+  .page{padding:18px 16px 70px}
+  .widgets{grid-template-columns:1fr}
+  .widget.wide{grid-column:span 1}
+  .svc-layout{flex-direction:column;gap:12px}
+  .svc-side{width:100%;position:static}
+  .svc-nav{flex-direction:row;flex-wrap:wrap}
+  .svc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .aws-search{flex:1 1 160px}
+  .acct-btn{display:none}
+  .aws-foot .right{display:none}
 }
-$('#refresh').onclick=load;load();
-</script></body></html>
+</style>
+</head>
+<body>
+
+<!-- ================= 顶部栏 ================= -->
+<header class="aws-top">
+  <a class="aws-logo" href="#/home" title="AWS Management Console">
+    <svg viewBox="0 0 64 38" aria-label="aws">
+      <text x="1" y="22" font-family="Arial,Helvetica,sans-serif" font-size="23" font-weight="800" fill="#232f3e" letter-spacing="-1">aws</text>
+      <path d="M5 27 C18 35.5 40 35.5 56 27" stroke="#ff9900" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M51 25 l6.5 2.2 l-4.5 5" stroke="#ff9900" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </a>
+  <button class="icon-btn" title="Amazon Q" onclick="toast('Amazon Q 在本地模拟环境中未启用')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l1.7 4.8L18.5 9.5l-4.8 1.7L12 16l-1.7-4.8L5.5 9.5l4.8-1.7L12 3zM18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z"/></svg>
+  </button>
+  <button class="icon-btn" id="servicesBtn" title="所有服务">
+    <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="5" r="1.7"/><circle cx="12" cy="5" r="1.7"/><circle cx="19" cy="5" r="1.7"/><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/><circle cx="5" cy="19" r="1.7"/><circle cx="12" cy="19" r="1.7"/><circle cx="19" cy="19" r="1.7"/></svg>
+  </button>
+  <button class="aws-search" id="searchBtn" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+    <span>搜索</span><span class="kbd">[Alt+S]</span>
+  </button>
+  <div class="top-spacer"></div>
+  <button class="icon-btn" title="CloudShell" onclick="toast('请用右侧终端或 AWS CLI 窗口操作云上资源')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12.5 15H17"/></svg>
+  </button>
+  <button class="icon-btn" title="通知" onclick="toast('暂无新通知')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 10-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9z"/><path d="M10 20a2 2 0 004 0"/></svg>
+  </button>
+  <button class="icon-btn" title="帮助" onclick="toast('这是本地竞赛模拟控制台，region 固定在 us-east-1')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 114.5 1.5c-.8.8-2 1.2-2 2.5"/><circle cx="12" cy="17" r=".8" fill="currentColor" stroke="none"/></svg>
+  </button>
+  <button class="icon-btn" title="设置" onclick="toast('本地模拟控制台设置已固定')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 01-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3h.1a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5h.1a1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9v.1a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+  </button>
+  <div class="region-wrap">
+    <button class="region-btn" id="regionBtn" type="button">美国（弗吉尼亚北部）<svg viewBox="0 0 12 12" fill="currentColor"><path d="M2 4l4 4 4-4z"/></svg></button>
+    <div class="pop hidden" id="regionPop">
+      <h4>选择区域</h4>
+      <button class="pop-item" data-region="us-east-1"><span>美国（弗吉尼亚北部）<small>us-east-1</small></span><span class="check">✓</span></button>
+      <button class="pop-item disabled" type="button"><span>美国（俄亥俄）<small>us-east-2 · 本地模拟未启用</small></span></button>
+      <button class="pop-item disabled" type="button"><span>美国（加利福尼亚北部）<small>us-west-1 · 本地模拟未启用</small></span></button>
+      <button class="pop-item disabled" type="button"><span>亚太地区（东京）<small>ap-northeast-1 · 本地模拟未启用</small></span></button>
+    </div>
+  </div>
+  <div class="acct-wrap">
+    <button class="acct-btn" id="acctBtn" type="button">skill/user</button>
+    <div class="pop hidden" id="acctPop">
+      <h4>账户</h4>
+      <div style="padding:4px 10px 10px;font-size:12.5px;color:#414d5c;line-height:1.7">账户：<b>skill/user</b><br>区域：<span class="mono">us-east-1</span><br>权限：比赛账号（本地模拟）</div>
+      <button class="pop-item" type="button" onclick="location.href='/sun'"><span>返回 SUNGAME 平台</span></button>
+    </div>
+  </div>
+</header>
+
+<!-- ================= 主体 ================= -->
+<main class="page" id="page"></main>
+
+<!-- ================= 服务弹层 ================= -->
+<div class="svc-overlay hidden" id="svcOverlay">
+  <div class="svc-modal" role="dialog" aria-label="所有服务">
+    <div class="svc-modal-head">
+      <input id="svcSearch" placeholder="搜索服务" autocomplete="off">
+      <button class="btn" id="closeSvc">关闭</button>
+    </div>
+    <div class="svc-modal-body" id="svcBody"></div>
+  </div>
+</div>
+
+<!-- ================= 底部栏 ================= -->
+<footer class="aws-foot">
+  <div class="left">
+    <button type="button" onclick="toast('请用右侧终端或 AWS CLI 窗口操作云上资源')">>_ CloudShell</button>
+    <button type="button" onclick="toast('Agent Toolkit 在本地模拟环境中未启用')">▣ Agent Toolkit for AWS</button>
+    <button type="button" onclick="toast('本地模拟环境 · 问题请回到 SUNGAME 平台查看')">反馈</button>
+    <span class="local-mark">本地赛场模拟</span>
+  </div>
+  <div class="right">© 2026, Amazon Web Services, Inc. 或其关联公司。 隐私 | 条款 | Cookie 首选项</div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const state = { inv: null, st: null, route: 'home', sub: {}, loading: true, statusLoading: false };
+let invLoadPromise = null, statusPromise = null;
+
+function esc(v){return String(v ?? '-').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function toast(text){const t=$('#toast');t.textContent=text;t.classList.add('show');clearTimeout(t._timer);t._timer=setTimeout(()=>t.classList.remove('show'),2000);}
+function copyText(t){ if(navigator.clipboard) navigator.clipboard.writeText(t).then(()=>toast('已复制：'+t)).catch(()=>{}); }
+window.copyText = copyText;
+
+const SERVICES = [
+  {key:'ec2', cat:'计算', name:'EC2', icon:'🖥', desc:'虚拟服务器'},
+  {key:'vpc', cat:'联网', name:'VPC', icon:'🌐', desc:'虚拟私有云'},
+  {key:'alb', cat:'联网', name:'负载均衡', icon:'⚖', desc:'ELB / 目标组'},
+  {key:'asg', cat:'计算', name:'Auto Scaling', icon:'📈', desc:'EC2 自动扩缩组'},
+  {key:'rds', cat:'数据库', name:'RDS', icon:'🗄', desc:'关系数据库'},
+  {key:'efs', cat:'存储', name:'EFS', icon:'📁', desc:'共享文件系统'},
+  {key:'s3', cat:'存储', name:'S3', icon:'🪣', desc:'对象存储'},
+];
+
+/* ---------- 数据加载 ---------- */
+async function loadInventory(fresh){
+  if(invLoadPromise && !fresh) return invLoadPromise;
+  invLoadPromise = fetch('/api/aws/inventory' + (fresh ? '?fresh=1' : '')).then(r => r.json()).then(data => { state.inv = data; state.loading = false; return data; }).catch(err => { state.loading = false; throw err; });
+  return invLoadPromise;
+}
+function loadStatus(){
+  if(state.st) return Promise.resolve(state.st);
+  if(statusPromise) return statusPromise;
+  state.statusLoading = true;
+  statusPromise = fetch('/api/status').then(r => r.json()).then(data => { state.st = data; state.statusLoading = false; return data; }).catch(() => { state.statusLoading = false; return null; });
+  return statusPromise;
+}
+
+/* ---------- 路由 ---------- */
+function parseHash(){
+  const h = (location.hash || '#/home').replace(/^#\/?/, '');
+  const [route] = h.split('?');
+  state.route = SERVICES.some(s => s.key === route) ? route : 'home';
+}
+function go(route){ location.hash = '#/' + route; }
+window.go = go;
+
+/* ---------- 公共组件 ---------- */
+function statusPill(text, ok){
+  const cls = ok === true ? 'ok' : ok === false ? 'bad' : '';
+  return `<span class="status"><span class="dot ${cls}"></span>${esc(text)}</span>`;
+}
+function tableHtml(cols, rows, emptyText){
+  if(!rows || !rows.length) return `<div class="loading-box" style="padding:26px 0">${esc(emptyText || '暂无数据')}</div>`;
+  return '<div class="table-wrap"><table class="aws"><thead><tr>' + cols.map(c => `<th>${c[0]}</th>`).join('') + '</tr></thead><tbody>' +
+    rows.map(r => '<tr>' + cols.map(c => `<td>${c[1](r)}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>';
+}
+function loadingHtml(){
+  return '<div class="skeleton" style="width:32%;height:22px;margin-bottom:18px"></div><div class="skeleton"></div><div class="skeleton" style="width:82%"></div><div class="skeleton" style="width:91%"></div><div class="skeleton" style="width:76%"></div>';
+}
+function svcLayout(serviceName, title, subtitle, navItems, activeKey, bodyHtml, icon){
+  return `<div class="crumb"><a href="#/home">AWS</a><span>›</span><a href="#/${state.route}">${esc(serviceName)}</a></div>
+  <div class="svc-layout">
+    <aside class="svc-side">
+      <div class="svc-side-title">${esc(serviceName)}</div>
+      <div class="svc-nav">${navItems.map(n => `<button class="${n.key===activeKey?'active':''}" onclick="setSub('${state.route}','${n.key}')">${esc(n.name)}</button>`).join('')}</div>
+    </aside>
+    <section class="svc-body">
+      <div class="svc-head"><div><h1>${icon ? icon + ' ' : ''}${esc(title)}</h1><p>${esc(subtitle)}</p></div><div class="head-actions"><button class="btn" onclick="refreshPage()">↻ 刷新</button></div></div>
+      ${bodyHtml}
+    </section>
+  </div>`;
+}
+window.setSub = function(route, key){ state.sub[route] = key; render(); };
+window.refreshPage = async function(){ toast('正在从本地 us-east-1 AWS API 刷新资源状态…'); invLoadPromise = null; state.inv = null; state.st = null; statusPromise = null; render(); await loadInventory(true); render(); loadStatus().then(() => render()); };
+
+/* ---------- 首页 ---------- */
+function renderHome(){
+  const visited = JSON.parse(localStorage.getItem('aws_recent') || '["ec2","vpc","rds","efs","alb","asg"]');
+  const cards = visited.map(k => SERVICES.find(s => s.key === k)).filter(Boolean).slice(0,6);
+  const inv = state.inv;
+  const stats = inv ? `当前 Region 资源快照：VPC ${inv.vpc ? 1 : 0} · 子网 ${inv.subnets.length} · EC2 ${inv.instances.length} · 安全组 ${inv.security_groups.length} · RDS ${inv.rds.length} · EFS ${inv.efs.length} · ALB ${inv.albs.length} · ASG ${inv.asgs.length}` : '正在读取本机 us-east-1 资源快照…';
+  return `<div class="home-head"><h1>控制台主页<a class="info-link" href="javascript:void(0)">信息</a></h1>
+    <div class="head-actions"><button class="btn" onclick="toast('已恢复为本地模拟默认布局')">重置为默认布局</button><button class="btn" onclick="toast('本地模拟控制台已固定比赛常用小组件')">+ 添加小组件</button></div>
+  </div>
+  <div class="widgets">
+    <section class="widget">
+      <div class="w-head"><span class="grip">⋮⋮</span><h3>最近访问 <a class="info-link" href="javascript:void(0)">信息</a></h3><button class="btn sm" onclick="openServices()">所有服务</button></div>
+      <div class="recent-grid">${cards.map(s => `<button class="recent-card" onclick="go('${s.key}')"><span class="rc-ico">${s.icon}</span><span><b>${esc(s.name)}</b><small>${esc(s.desc)}</small></span></button>`).join('')}</div>
+      <div class="snapshot-line">${esc(stats)}</div>
+    </section>
+    <section class="widget">
+      <div class="w-head"><span class="grip">⋮⋮</span><h3>成本和使用量 <a class="info-link" href="javascript:void(0)">信息</a></h3><button class="btn sm" onclick="toast('成本管理在比赛账号中未授权')">成本管理</button></div>
+      <div class="cost-grid">
+        <div class="cost-item"><small>本月</small><span class="denied"><span>访问被拒绝</span></span></div>
+        <div class="cost-item"><small>成本明细</small><span class="denied"><span>访问被拒绝</span></span></div>
+        <div class="cost-item"><small>预测月末</small><span class="denied"><span>访问被拒绝</span></span></div>
+        <div class="cost-item"><small>节省机会</small><span class="denied"><span>访问被拒绝</span></span></div>
+      </div>
+    </section>
+    <section class="widget" style="grid-column:span 1">
+      <div class="w-head"><span class="grip">⋮⋮</span><h3>入门</h3></div>
+      <div class="getstart">
+        <div class="tagline"><span>部署全栈 Web 应用程序</span><span class="badge-new">新</span><span>AWS Amplify</span></div>
+        <div class="getstart-row"><div><b>使用 Git、zip 或 AI 代理启动 React 或 Next.js 应用程序，内置托管数据库和用户登录功能。</b></div><button class="btn sm" onclick="toast('比赛环境不需要 AWS Amplify，比赛请重点掌握 VPC / EC2 / ELB / ASG / RDS / EFS')">创建应用程序</button></div>
+      </div>
+      <div class="getstart-row"><div><b style="font-size:13.5px">启动虚拟服务器</b> <span class="tag">EC2</span><div style="color:#5f6b7a;font-size:12.5px;margin-top:2px">在云中创建、管理和监控虚拟服务器。</div></div><button class="btn sm" onclick="go('ec2')">启动实例</button></div>
+    </section>
+    <section class="widget" style="grid-column:span 1">
+      <div class="w-head"><span class="grip">⋮⋮</span><h3>探索 AWS <a class="info-link" href="javascript:void(0)">信息</a></h3></div>
+      <div class="explore-grid">
+        <div class="explore-item"><b>Amazon Redshift</b><p>快速、简单、经济高效的数据仓库，可将查询扩展到数据湖。</p></div>
+        <div class="explore-item"><b>Amazon S3</b><p>了解客户如何在 AWS 上构建节省成本的备份和还原解决方案。</p></div>
+        <div class="explore-item"><b>AWS Fargate</b><p>AWS Fargate 运行和扩展您的容器，无需管理服务器或集群。</p></div>
+        <div class="explore-item"><b>AWS Marketplace</b><p>查找、购买和部署在 AWS 上运行的热门软件产品。</p></div>
+      </div>
+    </section>
+  </div>`;
+}
+
+/* ---------- VPC 控制台 ---------- */
+function renderVpc(){
+  const inv = state.inv; if(!inv) return loadingHtml();
+  const tabs = [{key:'vpcs',name:'您的 VPC'},{key:'subnets',name:'子网'},{key:'rts',name:'路由表'},{key:'sgs',name:'安全组'},{key:'nats',name:'NAT 网关'}];
+  const tab = state.sub.vpc || 'vpcs';
+  let body = '';
+  if(tab === 'vpcs'){
+    body = `<div class="kv-grid"><div class="kv"><small>VPC</small><b>${inv.vpc?1:0}</b></div><div class="kv"><small>子网</small><b>${inv.subnets.length}</b></div><div class="kv"><small>路由表</small><b>${inv.route_tables.length}</b></div><div class="kv"><small>安全组</small><b>${inv.security_groups.length}</b></div></div>
+    <div class="panel-aws"><h2>VPC <span class="count">(${inv.vpc?1:0})</span></h2>${tableHtml([
+      ['VPC ID', r=>`<span class="id-link" onclick="copyText('${esc(r.id)}')">${esc(r.id)}</span>`],
+      ['名称', r=>esc(r.name)],
+      ['状态', r=>statusPill(r.state === 'available' ? '可用' : r.state, r.state === 'available')],
+      ['默认 VPC', r=>'否'],
+      ['IPv4 CIDR', r=>`<span class="mono">${esc(r.cidr)}</span>`],
+      ['DNS 主机名', r=>'已启用'],
+      ['DNS 解析', r=>'已启用']
+    ], inv.vpc ? [{...inv.vpc, name:'gameday-vpc'}] : [], '当前区域没有 VPC')}</div>`;
+  }else if(tab === 'subnets'){
+    body = `<div class="panel-aws"><h2>子网 <span class="count">(${inv.subnets.length})</span></h2>
+    <div class="alert">可用区分布：${esc([...new Set(inv.subnets.map(s=>s.az))].join(' / ') || '-')}　·　公有子网与私有子网成对规划，满足双可用区高可用要求。</div>
+    ${tableHtml([
+      ['子网 ID', r=>`<span class="id-link" onclick="copyText('${esc(r.id)}')">${esc(r.id)}</span>`],
+      ['名称', r=>esc(r.name)],
+      ['状态', r=>statusPill('可用', true)],
+      ['VPC', r=>`<a href="javascript:void(0)" onclick="go('vpc')">${esc(inv.vpc ? inv.vpc.id : '-')}</a>`],
+      ['IPv4 CIDR', r=>`<span class="mono">${esc(r.cidr)}</span>`],
+      ['可用区', r=>esc(r.az)],
+      ['自动分配公有 IPv4', r=>r.public_ip_on_launch ? '是' : '否']
+    ], inv.subnets, '没有子网')}</div>`;
+  }else if(tab === 'rts'){
+    body = `<div class="panel-aws"><h2>路由表 <span class="count">(${inv.route_tables.length})</span></h2>${tableHtml([
+      ['路由表 ID', r=>`<span class="id-link" onclick="copyText('${esc(r.id)}')">${esc(r.id)}</span>`],
+      ['名称', r=>esc(r.name)],
+      ['关联的子网', r=>r.subnets.map(s=>`<span class="tag">${esc(s)}</span>`).join('') || '-'],
+      ['路由', r=>r.routes.map(x=>`${esc(x.dest)} → ${esc(x.target)}`).join('<br>')]
+    ], inv.route_tables, '没有路由表')}</div>`;
+  }else if(tab === 'sgs'){
+    body = `<div class="panel-aws"><h2>安全组 <span class="count">(${inv.security_groups.length})</span></h2>
+    <div class="alert">最小权限：ALB 放行 80/443 → EC2 只接受来自 ALB 安全组的流量 → RDS 3306 / EFS 2049 只接受来自 EC2 安全组的流量。</div>
+    ${tableHtml([
+      ['安全组 ID', r=>`<span class="id-link" onclick="copyText('${esc(r.id)}')">${esc(r.id)}</span>`],
+      ['名称', r=>esc(r.name)],
+      ['描述', r=>esc(r.name)],
+      ['入站规则', r=>r.rules.map(x=>`${esc(x.protocol).toUpperCase()} ${esc(x.port)} 来源：${x.source_group.length ? x.source_group.map(esc).join(', ') : (x.cidr||[]).join(', ') || '-'}`).join('<br>') || '无']
+    ], inv.security_groups, '没有安全组')}</div>`;
+  }else{
+    body = `<div class="panel-aws"><h2>NAT 网关 <span class="count">(${inv.nats.length})</span></h2>${tableHtml([
+      ['NAT 网关 ID', r=>`<span class="id-link" onclick="copyText('${esc(r.id)}')">${esc(r.id)}</span>`],
+      ['状态', r=>statusPill(r.state === 'available' ? '可用' : r.state, r.state === 'available')],
+      ['所在子网', r=>`<span class="mono">${esc(r.subnet)}</span>`],
+      ['连接类型', r=>'公有']
+    ], inv.nats, '没有 NAT 网关')}</div>`;
+  }
+  return svcLayout('VPC', 'VPC 控制台', '虚拟私有云 · 区域：美国（弗吉尼亚北部）us-east-1', tabs, tab, body);
+}
+
+/* ---------- EC2 ---------- */
+function renderEc2(){
+  const inv = state.inv; if(!inv) return loadingHtml();
+  const tabs = [{key:'instances',name:'实例'},{key:'lt',name:'启动模板'},{key:'sg',name:'安全组'}];
+  const tab = state.sub.ec2 || 'instances';
+  let body = '';
+  if(tab === 'instances'){
+    const live = state.st ? state.st.instances : [];
+    const liveHtml = state.st ? `
+      <div class="panel-aws"><h2>本地真实运行状态 <span class="count">（Docker 模拟的 EC2 服务器）</span></h2>
+      ${tableHtml([
+        ['服务器', r=>esc(r.name)],
+        ['实例 ID', r=>`<span class="mono">${esc(r.id)}</span>`],
+        ['可用区', r=>esc(r.az)],
+        ['目标组状态', r=>statusPill(r.target_state || (r.healthy ? 'healthy' : 'unused'), r.target_state === 'healthy' || r.healthy === true)],
+        ['HTTP 端口', r=>r.running ? `<a href="http://127.0.0.1:${r.http}/health" target="_blank">127.0.0.1:${r.http}</a>` : '已停止'],
+        ['SSH 端口', r=>r.running ? `<span class="mono">127.0.0.1:${r.ssh}</span>` : '-']
+      ], live, '暂无运行实例')}</div>` : `<div class="panel-aws"><div class="loading-box">正在读取本机真实容器状态…</div></div>`;
+    body = `<div class="kv-grid"><div class="kv"><small>实例</small><b>${inv.instances.length}</b></div><div class="kv"><small>运行中</small><b>${inv.instances.filter(i=>i.state==='running').length}</b></div><div class="kv"><small>可用区</small><b>${new Set(inv.instances.map(i=>i.az)).size}</b></div><div class="kv"><small>启动模板</small><b>${inv.launch_templates.length}</b></div></div>
+    <div class="panel-aws"><h2>实例 <span class="count">(${inv.instances.length})</span></h2>
+    ${tableHtml([
+      ['实例 ID', r=>`<span class="id-link" onclick="copyText('${esc(r.id)}')">${esc(r.id)}</span>`],
+      ['名称', r=>`<a href="javascript:void(0)" onclick="copyText('${esc(r.id)}')">${esc(r.name)}</a>`],
+      ['实例状态', r=>statusPill(r.state === 'running' ? '运行中' : r.state, r.state === 'running')],
+      ['实例类型', r=>esc(r.type)],
+      ['可用区', r=>esc(r.az)],
+      ['私有 IPv4', r=>esc(r.private_ip || '10.10.11.' + (inv.instances.indexOf(r)+10))],
+      ['公有 IPv4', r=>esc(r.public_ip || '—')],
+      ['安全组', r=>(r.sg||[]).map(s=>`<span class="tag">${esc(s)}</span>`).join('') || '<span class="tag">gameday-ec2-sg</span>'],
+      ['标签', r=>`<span class="tag">Name: ${esc(r.name)}</span><span class="tag">Project: aws-gameday</span>`]
+    ], inv.instances, '没有 EC2 实例')}</div>${liveHtml}`;
+  }else if(tab === 'lt'){
+    body = `<div class="panel-aws"><h2>启动模板 <span class="count">(${inv.launch_templates.length})</span></h2>${tableHtml([
+      ['启动模板 ID', r=>`<span class="id-link" onclick="copyText('${esc(r.id)}')">${esc(r.id)}</span>`],
+      ['名称', r=>esc(r.name)],
+      ['版本', r=>'1'],
+      ['AMI', r=>'ami-gameday-server'],
+      ['实例类型', r=>'t3.micro']
+    ], inv.launch_templates, '没有启动模板')}</div>`;
+  }else{
+    body = `<div class="panel-aws"><h2>安全组 <span class="count">(${inv.security_groups.length})</span></h2>${tableHtml([
+      ['安全组 ID', r=>`<span class="id-link" onclick="copyText('${esc(r.id)}')">${esc(r.id)}</span>`],
+      ['名称', r=>esc(r.name)],
+      ['入站规则', r=>r.rules.map(x=>`${esc(x.protocol).toUpperCase()} ${esc(x.port)} ← ${x.source_group.length ? x.source_group.map(esc).join(', ') : (x.cidr||[]).join(', ')}`).join('<br>') || '无']
+    ], inv.security_groups, '没有安全组')}</div>`;
+  }
+  return svcLayout('EC2', 'EC2 实例', '弹性计算云 · 区域：美国（弗吉尼亚北部）us-east-1', tabs, tab, body);
+}
+
+/* ---------- 负载均衡 ---------- */
+function renderAlb(){
+  const inv = state.inv; if(!inv) return loadingHtml();
+  const tabs = [{key:'albs',name:'负载均衡器'},{key:'tgs',name:'目标组'}];
+  const tab = state.sub.alb || 'albs';
+  let body = '';
+  if(tab === 'albs'){
+    body = `<div class="panel-aws"><h2>负载均衡器 <span class="count">(${inv.albs.length})</span></h2>${tableHtml([
+      ['名称', r=>esc(r.name)],
+      ['DNS 名称', r=>`<a href="http://127.0.0.1:18085/" target="_blank" title="本地模拟 ALB 入口">${esc(r.dns)}</a><div class="cell-sub">本地入口：http://127.0.0.1:18085/</div>`],
+      ['状态', r=>statusPill('活动', r.state === 'active')],
+      ['方案', r=>r.scheme === 'internet-facing' ? '面向互联网' : esc(r.scheme)],
+      ['类型', r=>r.type === 'application' ? 'Application Load Balancer' : esc(r.type)],
+      ['可用区', r=>(r.azs||[]).map(a=>`<span class="tag">${esc(a)}</span>`).join('')],
+      ['VPC', r=>esc(inv.vpc ? inv.vpc.id : '-')]
+    ], inv.albs, '没有负载均衡器')}</div>`;
+  }else{
+    body = `<div class="panel-aws"><h2>目标组 <span class="count">(${inv.target_groups.length})</span></h2>${tableHtml([
+      ['目标组名称', r=>esc(r.name)],
+      ['协议 : 端口', r=>`${esc(r.protocol)}:${esc(r.port)}`],
+      ['目标类型', r=>'instance'],
+      ['健康检查路径', r=>`<span class="mono">${esc(r.health_path)}</span>`],
+      ['健康检查间隔', r=>esc(r.interval) + ' 秒'],
+      ['正常阈值', r=>esc(r.healthy_threshold) + ' 次'],
+      ['异常阈值', r=>esc(r.unhealthy_threshold) + ' 次']
+    ], inv.target_groups, '没有目标组')}</div>`;
+  }
+  return svcLayout('负载均衡', '负载均衡', 'Elastic Load Balancing · 区域：美国（弗吉尼亚北部）us-east-1', tabs, tab, body);
+}
+
+/* ---------- Auto Scaling ---------- */
+function renderAsg(){
+  const inv = state.inv; if(!inv) return loadingHtml();
+  const tabs = [{key:'asgs',name:'Auto Scaling 组'},{key:'policies',name:'扩展策略'},{key:'lt',name:'启动模板'}];
+  const tab = state.sub.asg || 'asgs';
+  let body = '';
+  if(tab === 'asgs'){
+    body = `<div class="panel-aws"><h2>Auto Scaling 组 <span class="count">(${inv.asgs.length})</span></h2>${tableHtml([
+      ['名称', r=>esc(r.name)],
+      ['最小容量', r=>esc(r.min)],
+      ['期望容量', r=>esc(r.desired)],
+      ['最大容量', r=>esc(r.max)],
+      ['可用区', r=>(r.azs && r.azs.length ? r.azs : [...new Set(inv.subnets.filter(s=>r.subnets.includes(s.id)).map(s=>s.az))]).map(a=>`<span class="tag">${esc(a)}</span>`).join('')],
+      ['子网', r=>r.subnets.map(s=>`<span class="mono">${esc(s)}</span>`).join('<br>')],
+      ['启动模板', r=>esc(r.launch_template || '-')],
+      ['默认实例预热', r=>r.warmup ? r.warmup + ' 秒' : '未设置']
+    ], inv.asgs, '没有 Auto Scaling 组')}</div>`;
+  }else if(tab === 'policies'){
+    body = `<div class="panel-aws"><h2>扩展策略 <span class="count">(${inv.policies.length})</span></h2>${tableHtml([
+      ['策略名称', r=>esc(r.name)],
+      ['类型', r=>r.type === 'TargetTrackingScaling' ? '目标跟踪缩放' : esc(r.type)],
+      ['指标', r=>`<span class="mono">${esc(r.metric || '-')}</span>`],
+      ['目标值', r=>esc(r.target ?? '-')],
+      ['实例预热', r=>r.warmup ? r.warmup + ' 秒' : '-']
+    ], inv.policies, '没有扩展策略')}</div>`;
+  }else{
+    body = `<div class="panel-aws"><h2>启动模板 <span class="count">(${inv.launch_templates.length})</span></h2>${tableHtml([
+      ['启动模板 ID', r=>`<span class="id-link" onclick="copyText('${esc(r.id)}')">${esc(r.id)}</span>`],
+      ['名称', r=>esc(r.name)]
+    ], inv.launch_templates, '没有启动模板')}</div>`;
+  }
+  return svcLayout('Auto Scaling', 'EC2 Auto Scaling', '自动扩缩组与扩展策略 · 区域：美国（弗吉尼亚北部）us-east-1', tabs, tab, body);
+}
+
+/* ---------- RDS ---------- */
+function renderRds(){
+  const inv = state.inv; if(!inv) return loadingHtml();
+  const tabs = [{key:'dbs',name:'数据库'},{key:'sql',name:'初始化 SQL'}];
+  const tab = state.sub.rds || 'dbs';
+  let body = '';
+  if(tab === 'dbs'){
+    body = `<div class="panel-aws"><h2>数据库 <span class="count">(${inv.rds.length})</span></h2>${tableHtml([
+      ['数据库标识符', r=>`<a href="javascript:void(0)" onclick="copyText('${esc(r.id)}')">${esc(r.id)}</a>`],
+      ['引擎', r=>r.engine === 'mysql' ? 'MySQL' : esc(r.engine)],
+      ['状态', r=>statusPill(r.status === 'available' ? '可用' : r.status, r.status === 'available')],
+      ['数据库实例类', r=>esc(r.class)],
+      ['区域与 AZ', r=>'us-east-1a'],
+      ['Multi-AZ', r=>r.multi_az ? '是' : '否'],
+      ['公有访问', r=>r.public ? '是' : '否'],
+      ['终端节点', r=>`<span class="mono">${esc(r.endpoint || (r.id + '.us-east-1.rds.amazonaws.com'))}</span><div class="cell-sub">端口 3306</div>`],
+      ['VPC 安全组', r=>(r.sg && r.sg.length ? r.sg : ['gameday-rds-sg']).map(s=>`<span class="tag">${esc(s)}</span>`).join('')]
+    ], inv.rds, '没有 RDS 数据库')}</div>`;
+  }else{
+    body = `<div class="panel-aws"><h2>官方样例：RDS 初始化 SQL</h2>
+      <div class="alert">EC2 启动过程中，Server 连接的数据库需要执行以下初始化；当请求命中数据库时可获得额外得分。</div>
+      <pre class="mono" style="display:block;padding:14px;background:#f7f8f9;border:1px solid var(--line2);border-radius:5px;white-space:pre-wrap">create database test;
+use test;
+create table RdsKillsTest(id varchar(255), value varchar(255));</pre>
+      <p style="color:#5f6b7a;font-size:12.5px">本地连接信息：主机 gameday-rds / 用户 gameday / 密码 GameDay@2026 / 数据库 test（仅本机练习）。</p>
+    </div>`;
+  }
+  return svcLayout('RDS', 'RDS 数据库', '关系数据库服务 · 区域：美国（弗吉尼亚北部）us-east-1', tabs, tab, body);
+}
+
+/* ---------- EFS ---------- */
+function renderEfs(){
+  const inv = state.inv; if(!inv) return loadingHtml();
+  const mounts = inv.efs.flatMap(f => (f.mounts || []).map(m => ({...m, fsid: f.id})));
+  const body = `<div class="panel-aws"><h2>文件系统 <span class="count">(${inv.efs.length})</span></h2>${tableHtml([
+      ['文件系统 ID', r=>`<span class="id-link" onclick="copyText('${esc(r.id)}')">${esc(r.id)}</span>`],
+      ['状态', r=>statusPill(r.state === 'available' ? '可用' : r.state, r.state === 'available')],
+      ['大小', r=>'—'],
+      ['区域', r=>'us-east-1'],
+      ['挂载目标', r=>(r.mounts||[]).map(m=>`${esc(m.AvailabilityZoneName || '')} · ${esc(m.IpAddress || '')}`).join('<br>') || '-']
+    ], inv.efs, '没有 EFS 文件系统')}</div>
+    <div class="panel-aws"><h2>挂载目标 <span class="count">(${mounts.length})</span></h2>${tableHtml([
+      ['挂载目标 ID', r=>`<span class="id-link" onclick="copyText('${esc(r.MountTargetId)}')">${esc(r.MountTargetId)}</span>`],
+      ['文件系统 ID', r=>esc(r.fsid)],
+      ['子网 ID', r=>`<span class="mono">${esc(r.SubnetId)}</span>`],
+      ['IP 地址', r=>`<span class="mono">${esc(r.IpAddress || '-')}</span>`],
+      ['可用区', r=>esc(r.AvailabilityZoneName || '-')],
+      ['状态', r=>statusPill(r.LifeCycleState === 'available' ? '可用' : r.LifeCycleState, r.LifeCycleState === 'available')]
+    ], mounts, '没有挂载目标')}</div>`;
+  return svcLayout('EFS', 'EFS 文件系统', '弹性文件系统 · 区域：美国（弗吉尼亚北部）us-east-1', [{key:'fs',name:'文件系统'}], 'fs', body);
+}
+
+/* ---------- S3 ---------- */
+function renderS3(){
+  const body = `<div class="panel-aws"><h2>存储桶 <span class="count">(0)</span></h2><div class="loading-box" style="padding:32px 0">此比赛样例架构没有创建 S3 存储桶。比赛如需对象存储，可使用 AWS CLI 在 us-east-1 创建。</div></div>`;
+  return svcLayout('S3', 'Amazon S3', '对象存储服务 · 区域：美国（弗吉尼亚北部）us-east-1', [{key:'buckets',name:'存储桶'}], 'buckets', body);
+}
+
+/* ---------- 渲染 ---------- */
+function render(){
+  const page = $('#page');
+  if(state.loading && !state.inv && state.route !== 'home'){ page.innerHTML = loadingHtml(); return; }
+  if(state.loading && !state.inv){ page.innerHTML = renderHome(); return; }
+  if(state.route === 'home') page.innerHTML = renderHome();
+  else if(state.route === 'ec2') page.innerHTML = renderEc2();
+  else if(state.route === 'vpc') page.innerHTML = renderVpc();
+  else if(state.route === 'alb') page.innerHTML = renderAlb();
+  else if(state.route === 'asg') page.innerHTML = renderAsg();
+  else if(state.route === 'rds') page.innerHTML = renderRds();
+  else if(state.route === 'efs') page.innerHTML = renderEfs();
+  else if(state.route === 's3') page.innerHTML = renderS3();
+  bindPageActions();
+}
+function bindPageActions(){
+  $$('.id-link').forEach(el => el.addEventListener('click', () => { if(el.dataset.copy) copyText(el.dataset.copy); }));
+}
+// 让带 copyText 的 inline onclick 正常工作：esc 后的 ID 通过全局函数复制
+window.copyText = copyText;
+
+/* ---------- 服务弹层 ---------- */
+function renderServices(filter){
+  const q = (filter || '').trim().toLowerCase();
+  const cats = [...new Set(SERVICES.map(s=>s.cat))];
+  $('#svcBody').innerHTML = cats.map(cat => {
+    const items = SERVICES.filter(s => s.cat === cat && (!q || (s.name+s.desc+s.key).toLowerCase().includes(q)));
+    if(!items.length) return '';
+    return `<div class="svc-cat"><h4>${esc(cat)}</h4><div class="svc-grid">${items.map(s => `<button class="svc-item" onclick="openSvc('${s.key}')"><span class="svc-ico">${s.icon}</span><span><b>${esc(s.name)}</b><div style="font-size:11px;color:#5f6b7a">${esc(s.desc)}</div></span></button>`).join('')}</div></div>`;
+  }).join('') || '<div class="loading-box">没有匹配的服务</div>';
+}
+window.openServices = function(){ $('#svcOverlay').classList.remove('hidden'); $('#svcSearch').value=''; renderServices(''); setTimeout(()=>$('#svcSearch').focus(),30); };
+window.openSvc = function(key){ $('#svcOverlay').classList.add('hidden'); remember(key); go(key); };
+function remember(key){ try{ let r = JSON.parse(localStorage.getItem('aws_recent') || '["ec2","vpc","rds","efs","alb","asg"]'); r = [key, ...r.filter(x => x !== key)].slice(0,6); localStorage.setItem('aws_recent', JSON.stringify(r)); }catch(e){} }
+$('#servicesBtn').onclick = openServices;
+$('#searchBtn').onclick = openServices;
+$('#closeSvc').onclick = () => $('#svcOverlay').classList.add('hidden');
+$('#svcOverlay').addEventListener('click', ev => { if(ev.target === $('#svcOverlay')) $('#svcOverlay').classList.add('hidden'); });
+$('#svcSearch').addEventListener('input', ev => renderServices(ev.target.value));
+window.addEventListener('keydown', ev => {
+  if(ev.altKey && (ev.key === 's' || ev.key === 'S')){ ev.preventDefault(); openServices(); }
+  if(ev.key === 'Escape'){ $('#svcOverlay').classList.add('hidden'); $('#regionPop').classList.add('hidden'); $('#acctPop').classList.add('hidden'); }
+});
+$('#regionBtn').onclick = ev => { ev.stopPropagation(); $('#acctPop').classList.add('hidden'); $('#regionPop').classList.toggle('hidden'); };
+$('#acctBtn').onclick = ev => { ev.stopPropagation(); $('#regionPop').classList.add('hidden'); $('#acctPop').classList.toggle('hidden'); };
+$$('#regionPop .pop-item[data-region]').forEach(btn => btn.addEventListener('click', () => { $('#regionPop').classList.add('hidden'); toast('当前区域：美国（弗吉尼亚北部） us-east-1'); }));
+document.addEventListener('click', ev => { if(!ev.target.closest('.region-wrap')) $('#regionPop').classList.add('hidden'); if(!ev.target.closest('.acct-wrap')) $('#acctPop').classList.add('hidden'); });
+
+/* ---------- 路由与启动 ---------- */
+function onHashChange(){
+  parseHash();
+  if(state.route !== 'home') remember(state.route);
+  render();
+  if(state.route === 'ec2' && !state.st) loadStatus().then(() => { if(state.route === 'ec2') render(); });
+}
+window.addEventListener('hashchange', onHashChange);
+
+(async function init(){
+  parseHash();
+  render();
+  try{
+    await loadInventory(false);
+    render();
+    loadStatus().then(() => { if(['ec2','home'].includes(state.route)) render(); });
+  }catch(e){
+    state.loading = false;
+    $('#page').innerHTML = `<div class="panel-aws"><h2>无法连接本地 AWS 资源 API</h2><p style="color:#5f6b7a">请确认本地赛场已启动：运行「启动美国区赛场.bat」，然后点右上角刷新。</p><button class="btn primary" onclick="location.reload()">重新加载</button></div>`;
+  }
+})();
+</script>
+</body>
+</html>

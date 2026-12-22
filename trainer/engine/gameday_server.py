@@ -350,8 +350,17 @@ def score(details, rds, efs, metrics):
     return {"panel": panel, "panel_score": panel_score, "arch": arch, "arch_score": sum(x["points"] for x in arch if x["ok"]), "total": panel_score + sum(x["points"] for x in arch if x["ok"])}
 
 
-def aws_inventory():
-    """读取真实 AWS API 资源与本地运行状态，供控制台展示。"""
+AWS_INV_CACHE = {"ts": 0.0, "data": None}
+AWS_INV_LOCK = threading.Lock()
+
+
+def aws_inventory(fresh=False):
+    """读取真实 AWS API 资源（并行查询 + 短缓存），供控制台展示。"""
+    now = time.time()
+    with AWS_INV_LOCK:
+        if not fresh and AWS_INV_CACHE["data"] is not None and now - AWS_INV_CACHE["ts"] < 20:
+            return AWS_INV_CACHE["data"]
+
     def call(args):
         code, output = aws(*args, timeout=25)
         if code:
@@ -362,35 +371,81 @@ def aws_inventory():
             return None
 
     inv = {"region": "us-east-1", "vpc": None, "subnets": [], "route_tables": [], "security_groups": [], "instances": [], "rds": [], "efs": [], "albs": [], "target_groups": [], "asgs": [], "launch_templates": [], "policies": [], "nats": []}
-    vpcs = call(["ec2", "describe-vpcs", "--filters", "Name=tag:Name,Values=gameday-vpc"]) or {}
-    vpc_list = vpcs.get("Vpcs", [])
+    jobs = {
+        "vpcs": ["ec2", "describe-vpcs", "--filters", "Name=tag:Name,Values=gameday-vpc"],
+        "inst": ["ec2", "describe-instances"],
+        "rds": ["rds", "describe-db-instances"],
+        "efs": ["efs", "describe-file-systems"],
+        "alb": ["elbv2", "describe-load-balancers"],
+        "tg": ["elbv2", "describe-target-groups"],
+        "asg": ["autoscaling", "describe-auto-scaling-groups"],
+        "lt": ["ec2", "describe-launch-templates"],
+        "pol": ["autoscaling", "describe-policies"],
+    }
+    res = {}
+    with ThreadPoolExecutor(max_workers=9) as pool:
+        futs = {k: pool.submit(call, v) for k, v in jobs.items()}
+        for k, fut in futs.items():
+            try:
+                res[k] = fut.result(timeout=30)
+            except Exception:
+                res[k] = None
+    vpc_list = (res.get("vpcs") or {}).get("Vpcs", [])
     if vpc_list:
         vpc = vpc_list[0]
-        inv["vpc"] = {"id": vpc["VpcId"], "cidr": vpc["CidrBlock"], "state": vpc["State"]}
-        subs = call(["ec2", "describe-subnets", "--filters", f"Name=vpc-id,Values={vpc['VpcId']}"]) or {}
+        inv["vpc"] = {"id": vpc["VpcId"], "cidr": vpc["CidrBlock"], "state": vpc.get("State", "available")}
+        subjobs = {
+            "subs": ["ec2", "describe-subnets", "--filters", f"Name=vpc-id,Values={vpc['VpcId']}"],
+            "rts": ["ec2", "describe-route-tables", "--filters", f"Name=vpc-id,Values={vpc['VpcId']}"],
+            "sgs": ["ec2", "describe-security-groups", "--filters", f"Name=vpc-id,Values={vpc['VpcId']}"],
+            "nats": ["ec2", "describe-nat-gateways", "--filter", f"Name=vpc-id,Values={vpc['VpcId']}"],
+        }
+        sub = {}
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            futs = {k: pool.submit(call, v) for k, v in subjobs.items()}
+            for k, fut in futs.items():
+                try:
+                    sub[k] = fut.result(timeout=25)
+                except Exception:
+                    sub[k] = None
+        subs = sub.get("subs") or {}
         inv["subnets"] = [{"id": s["SubnetId"], "cidr": s["CidrBlock"], "az": s["AvailabilityZone"], "name": next((t["Value"] for t in s.get("Tags", []) if t["Key"] == "Name"), "-"), "public_ip_on_launch": s.get("MapPublicIpOnLaunch", False)} for s in subs.get("Subnets", []) if s["CidrBlock"].startswith("10.10.")]
-        rts = call(["ec2", "describe-route-tables", "--filters", f"Name=vpc-id,Values={vpc['VpcId']}"]) or {}
+        rts = sub.get("rts") or {}
         inv["route_tables"] = [{"id": rt["RouteTableId"], "name": next((t["Value"] for t in rt.get("Tags", []) if t["Key"] == "Name"), "-"), "routes": [{"dest": r.get("DestinationCidrBlock"), "target": r.get("GatewayId") or r.get("NatGatewayId") or "local"} for r in rt.get("Routes", [])], "subnets": [a["SubnetId"] for a in rt.get("Associations", []) if a.get("SubnetId")]} for rt in rts.get("RouteTables", [])]
-        sgs = call(["ec2", "describe-security-groups", "--filters", f"Name=vpc-id,Values={vpc['VpcId']}"]) or {}
+        sgs = sub.get("sgs") or {}
         inv["security_groups"] = [{"id": g["GroupId"], "name": g["GroupName"], "rules": [{"port": p.get("FromPort"), "protocol": p.get("IpProtocol"), "cidr": [r["CidrIp"] for r in p.get("IpRanges", [])], "source_group": [u["GroupId"] for u in p.get("UserIdGroupPairs", [])]} for p in g.get("IpPermissions", [])]} for g in sgs.get("SecurityGroups", []) if g["GroupName"].startswith("gameday")]
-        nats = call(["ec2", "describe-nat-gateways", "--filter", f"Name=vpc-id,Values={vpc['VpcId']}"]) or {}
+        nats = sub.get("nats") or {}
         inv["nats"] = [{"id": n["NatGatewayId"], "state": n["State"], "subnet": n.get("SubnetId")} for n in nats.get("NatGateways", [])]
-    inst = call(["ec2", "describe-instances"]) or {}
-    inv["instances"] = [{"id": i["InstanceId"], "type": i["InstanceType"], "az": i["Placement"]["AvailabilityZone"], "subnet": i.get("SubnetId"), "state": i["State"]["Name"], "public_ip": i.get("PublicIpAddress"), "name": next((t["Value"] for t in i.get("Tags", []) if t["Key"] == "Name"), "-")} for r in inst.get("Reservations", []) for i in r.get("Instances", [])]
-    rds = call(["rds", "describe-db-instances"]) or {}
-    inv["rds"] = [{"id": d["DBInstanceIdentifier"], "engine": d["Engine"], "class": d["DBInstanceClass"], "public": d["PubliclyAccessible"], "multi_az": d.get("MultiAZ"), "status": d.get("DBInstanceStatus")} for d in rds.get("DBInstances", [])]
-    efs = call(["efs", "describe-file-systems"]) or {}
-    inv["efs"] = [{"id": f["FileSystemId"], "state": f["LifeCycleState"], "mounts": (call(["efs", "describe-mount-targets", "--file-system-id", f["FileSystemId"]]) or {}).get("MountTargets", [])} for f in efs.get("FileSystems", [])]
-    alb = call(["elbv2", "describe-load-balancers"]) or {}
-    inv["albs"] = [{"name": a["LoadBalancerName"], "scheme": a["Scheme"], "type": a["Type"], "dns": a.get("DNSName"), "azs": [z["ZoneName"] for z in a.get("AvailabilityZones", [])], "state": a.get("State", {}).get("Code")} for a in alb.get("LoadBalancers", [])]
-    tg = call(["elbv2", "describe-target-groups"]) or {}
-    inv["target_groups"] = [{"name": t["TargetGroupName"], "protocol": t["Protocol"], "port": t["Port"], "health_path": t.get("HealthCheckPath"), "interval": t.get("HealthCheckIntervalSeconds"), "healthy_threshold": t.get("HealthyThresholdCount"), "unhealthy_threshold": t.get("UnhealthyThresholdCount")} for t in tg.get("TargetGroups", [])]
-    asg = call(["autoscaling", "describe-auto-scaling-groups"]) or {}
-    inv["asgs"] = [{"name": g["AutoScalingGroupName"], "min": g["MinSize"], "desired": g["DesiredCapacity"], "max": g["MaxSize"], "subnets": g["VPCZoneIdentifier"].split(","), "launch_template": (g.get("LaunchTemplate") or {}).get("LaunchTemplateName"), "warmup": g.get("DefaultInstanceWarmup")} for g in asg.get("AutoScalingGroups", [])]
-    lt = call(["ec2", "describe-launch-templates"]) or {}
+    inst = res.get("inst") or {}
+    inv["instances"] = [{"id": i["InstanceId"], "type": i["InstanceType"], "az": i["Placement"]["AvailabilityZone"], "subnet": i.get("SubnetId"), "state": i["State"]["Name"], "public_ip": i.get("PublicIpAddress"), "private_ip": i.get("PrivateIpAddress"), "vpc": i.get("VpcId"), "sg": [g.get("GroupName") for g in i.get("SecurityGroups", [])], "image": i.get("ImageId"), "launch_time": i.get("LaunchTime")} for r in inst.get("Reservations", []) for i in r.get("Instances", [])]
+    # 补上实例名称标签（describe-instances 已包含 Tags）
+    names = []
+    for r in inst.get("Reservations", []):
+        for i in r.get("Instances", []):
+            names.append(next((t["Value"] for t in i.get("Tags", []) if t["Key"] == "Name"), "-"))
+    for item, nm in zip(inv["instances"], names):
+        item["name"] = nm
+    rds = res.get("rds") or {}
+    inv["rds"] = [{"id": d["DBInstanceIdentifier"], "engine": d["Engine"], "class": d["DBInstanceClass"], "public": d["PubliclyAccessible"], "multi_az": d.get("MultiAZ"), "status": d.get("DBInstanceStatus"), "az": d.get("AvailabilityZone"), "endpoint": (d.get("Endpoint") or {}).get("Address"), "sg": [g.get("VpcSecurityGroupId") for g in d.get("VpcSecurityGroups", [])]} for d in rds.get("DBInstances", [])]
+    efs = res.get("efs") or {}
+    efs_items = []
+    for f in efs.get("FileSystems", []):
+        mounts = (call(["efs", "describe-mount-targets", "--file-system-id", f["FileSystemId"]]) or {}).get("MountTargets", [])
+        efs_items.append({"id": f["FileSystemId"], "state": f.get("LifeCycleState"), "mounts": mounts, "sg": [g.get("VpcSecurityGroupId") for g in []]})
+    inv["efs"] = efs_items
+    alb = res.get("alb") or {}
+    inv["albs"] = [{"name": a["LoadBalancerName"], "scheme": a["Scheme"], "type": a["Type"], "dns": a.get("DNSName"), "azs": [z["ZoneName"] for z in a.get("AvailabilityZones", [])], "state": (a.get("State") or {}).get("Code", "active"), "arn": a.get("LoadBalancerArn")} for a in alb.get("LoadBalancers", [])]
+    tg = res.get("tg") or {}
+    inv["target_groups"] = [{"name": t["TargetGroupName"], "protocol": t["Protocol"], "port": t["Port"], "health_path": t.get("HealthCheckPath"), "interval": t.get("HealthCheckIntervalSeconds"), "healthy_threshold": t.get("HealthyThresholdCount"), "unhealthy_threshold": t.get("UnhealthyThresholdCount"), "arn": t.get("TargetGroupArn")} for t in tg.get("TargetGroups", [])]
+    asg = res.get("asg") or {}
+    inv["asgs"] = [{"name": g["AutoScalingGroupName"], "min": g["MinSize"], "desired": g["DesiredCapacity"], "max": g["MaxSize"], "subnets": g["VPCZoneIdentifier"].split(","), "launch_template": (g.get("LaunchTemplate") or {}).get("LaunchTemplateName"), "warmup": g.get("DefaultInstanceWarmup"), "azs": g.get("AvailabilityZones", [])} for g in asg.get("AutoScalingGroups", [])]
+    lt = res.get("lt") or {}
     inv["launch_templates"] = [{"id": t["LaunchTemplateId"], "name": t["LaunchTemplateName"]} for t in lt.get("LaunchTemplates", [])]
-    pol = call(["autoscaling", "describe-policies"]) or {}
-    inv["policies"] = [{"name": p["PolicyName"], "type": p["PolicyType"], "metric": (p.get("TargetTrackingConfiguration", {}).get("PredefinedMetricSpecification", {}) or {}).get("PredefinedMetricType"), "target": (p.get("TargetTrackingConfiguration", {}) or {}).get("TargetValue"), "warmup": p.get("EstimatedInstanceWarmup")} for p in pol.get("ScalingPolicies", [])]
+    pol = res.get("pol") or {}
+    inv["policies"] = [{"name": p["PolicyName"], "type": p["PolicyType"], "metric": ((p.get("TargetTrackingConfiguration", {}).get("PredefinedMetricSpecification", {}) or {}).get("PredefinedMetricType")), "target": (p.get("TargetTrackingConfiguration", {}) or {}).get("TargetValue"), "warmup": p.get("EstimatedInstanceWarmup")} for p in pol.get("ScalingPolicies", [])]
+    with AWS_INV_LOCK:
+        AWS_INV_CACHE["ts"] = time.time()
+        AWS_INV_CACHE["data"] = inv
     return inv
 
 
@@ -691,8 +746,9 @@ class Handler(BaseHTTPRequestHandler):
             self.json_response({"tasks": docker_lab.task_list()})
         elif self.path == "/api/linux/tasks":
             self.json_response({"tasks": linux_lab.task_list()})
-        elif self.path == "/api/aws/inventory":
-            self.json_response(aws_inventory())
+        elif self.path.startswith("/api/aws/inventory"):
+            fresh = "fresh=1" in self.path or "fresh=true" in self.path
+            self.json_response(aws_inventory(fresh=fresh))
         elif self.path == "/api/sql/tasks":
             self.json_response({"tasks": sql_lab.task_list()})
         elif self.path == "/api/python/tasks":
@@ -817,14 +873,21 @@ class Handler(BaseHTTPRequestHandler):
                 elif not sun_url_reachable(url):
                     self.json_response({"code": 400, "message": "平台访问不了这个网址：请确认 show 程序已经部署好、地址能打开（例如 http://127.0.0.1:18085/）", "data": None})
                 else:
+                    try:
+                        live = status()
+                        panel = live.get("scores", {}).get("panel", [])
+                    except Exception:
+                        panel = []
+                    items = [{"name": x.get("name"), "points": x.get("points"), "ok": bool(x.get("ok")), "evidence": x.get("evidence")} for x in panel]
+                    score_val = sum(int(x["points"]) for x in items if x["ok"])
                     with SUN_LOCK:
                         state = sun_load()
                         now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                         state["urls"]["url"] = {"url": url, "created_at": now}
                         state["events"] = [e for e in state["events"] if e.get("url_type") != "url"]
-                        state["events"].append({"id": len(state["events"]) + 1, "url_type": "url", "url": url, "score": 10, "created_at": now, "note": "show 程序访问成功"})
+                        state["events"].append({"id": len(state["events"]) + 1, "url_type": "url", "url": url, "score": score_val, "created_at": now, "note": "平台访问成功，按当前真实架构自动评分（满分 60）", "items": items})
                         sun_save(state)
-                    self.json_response({"code": 200, "message": "success", "data": {"message": "提交成功，获得 10 分"}})
+                    self.json_response({"code": 200, "message": "success", "data": {"message": f"提交成功，平台评分 {score_val} / 60 分", "score": score_val, "items": items}})
             elif self.path == "/api/sun/aws_update":
                 user = sun_auth(self.headers)
                 if not user:
