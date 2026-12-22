@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>云计算比赛 · 一体化学习闯关</title>
+<style>
+:root{--bg:#0b0e14;--panel:#141a24;--panel2:#1b2330;--line:#2a3444;--text:#e7ebf2;--muted:#8b96a8;--orange:#ff9900;--green:#3fb950;--blue:#4da3ff;--yellow:#e3b341;--purple:#bc8cff;--teal:#2dd4bf;--red:#f85149}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.7 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+a{color:var(--blue)}code{background:var(--panel2);color:#ffbd62;padding:2px 6px;border-radius:4px;font-family:Consolas,"Courier New",monospace;font-size:.92em;word-break:break-word}
+.nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18px;padding:12px 22px;background:#0f141df2;backdrop-filter:blur(6px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:800;font-size:17px;color:var(--orange)}.nav nav{display:flex;gap:6px;flex-wrap:wrap}.nav nav a{color:var(--text);text-decoration:none;padding:6px 12px;border-radius:8px;font-size:14px}.nav nav a:hover{background:var(--panel2);color:var(--orange)}.sp{flex:1}.navprog{font-size:13px;color:var(--green);border:1px solid var(--line);border-radius:20px;padding:4px 12px;background:var(--panel)}
+main{max-width:1180px;margin:auto;padding:20px 18px 50px}
+.hero{background:linear-gradient(135deg,#182233,#131b28 60%,#1a1410);border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:16px;padding:34px 30px;margin:16px 0 26px}
+.hero h1{margin:0 0 10px;font-size:33px;letter-spacing:.5px}.hero p{margin:0 0 18px;color:#c3ccda;max-width:760px}.btn{display:inline-block;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:10px 18px;cursor:pointer;text-decoration:none;font:inherit;font-size:14.5px;margin:3px}
+.btn:hover{border-color:var(--orange);color:var(--orange)}.btn.primary{background:var(--orange);color:#191006;border-color:var(--orange);font-weight:700}.btn.primary:hover{filter:brightness(1.08);color:#191006}.btn.go{background:var(--green);color:#06180c;border-color:var(--green);font-weight:700}.btn.warn{color:var(--yellow);border-color:#6b5716}.btn.ghost{background:transparent}.btn.small{padding:6px 12px;font-size:13px}
+.heronote{margin-top:14px;color:var(--muted);font-size:13px}
+.section{margin:34px 0}.sechead{margin-bottom:14px}.sechead h2{margin:0 0 4px;font-size:23px}.sechead p{margin:0;color:var(--muted)}
+.overall{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 16px;margin-bottom:14px}
+.overall b{color:var(--green);font-size:19px}
+.bar{flex:1;min-width:140px;height:10px;background:#0b1018;border:1px solid var(--line);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--green));transition:width .4s}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.lv{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;border-top:4px solid var(--c);display:flex;flex-direction:column}
+.lv .ico{font-size:26px}.lv h3{margin:6px 0 4px;font-size:18px;color:var(--c)}.lv p{margin:0 0 10px;color:var(--muted);font-size:13px;flex:1}
+.lv .stars{font-size:18px;letter-spacing:2px;color:#3a4658}.lv .stars .on{color:#ffcc4d}
+.lv .meta{display:flex;justify-content:space-between;align-items:center;margin:6px 0 10px;font-size:12.5px;color:var(--muted)}
+.lv .pill{display:inline-block;padding:1px 9px;border-radius:20px;font-size:11.5px;border:1px solid var(--line)}
+.pill.pass{color:var(--green);background:#3fb95014;border-color:#2a6a38}.pill.nopass{color:var(--muted)}
+.quizbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}.qhead .tag{font-size:13px;color:var(--muted)}
+.qtext{font-size:17px;line-height:1.8;margin:8px 0 16px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:12px 14px;cursor:pointer;font:inherit;font-size:14.5px;line-height:1.6}
+.opt:hover{border-color:var(--orange)}.opt .k{flex:none;width:26px;height:26px;border-radius:50%;background:#0d121a;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.opt.correct{border-color:var(--green);background:#3fb95016}.opt.correct .k{background:var(--green);color:#06180c;border-color:var(--green)}
+.opt.wrong{border-color:var(--red);background:#f8514916}.opt.wrong .k{background:var(--red);color:#fff;border-color:var(--red)}
+.opt:disabled{cursor:default;opacity:1}
+.exp{margin-top:16px;padding:14px 16px;border-radius:10px;display:none;font-size:14.5px}.exp.show{display:block}
+.exp.ok{background:#3fb95012;border:1px solid #2a6a38}.exp.bad{background:#ff990012;border:1px solid #7a5310}
+.exp b{display:block;margin-bottom:4px}.exp.ok b{color:var(--green)}.exp.bad b{color:var(--orange)}
+.qfoot{display:flex;justify-content:flex-end;margin-top:14px;gap:8px}
+.result{text-align:center;padding:8px 0 4px}.result .big{font-size:46px;font-weight:800;color:var(--green);line-height:1.2}.result .big.fail{color:var(--orange)}
+.result .stars{font-size:30px;letter-spacing:5px;color:#3a4658}.result .stars .on{color:#ffcc4d}
+.result h3{margin:6px 0 4px;font-size:21px}.result p{color:var(--muted);margin:4px 0}
+.reviewList{text-align:left;margin-top:18px;display:grid;gap:10px}
+.rev{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--red);border-radius:9px;padding:12px 14px}
+.rev .rq{font-weight:600;margin-bottom:4px}.rev .ra{font-size:13.5px;color:var(--muted)}.rev .ra b{color:var(--green)}.rev .rx{font-size:13.5px;color:#c3ccda;margin-top:4px}
+.centerBtns{text-align:center;margin-top:18px}
+.kbGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+details.kb{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+details.kb summary{cursor:pointer;font-size:16.5px;font-weight:700;color:var(--c);list-style:none;display:flex;align-items:center;gap:8px}
+details.kb summary::-webkit-details-marker{display:none}
+details.kb summary .arrow{margin-left:auto;color:var(--muted);font-size:12px;transition:transform .2s}details.kb[open] summary .arrow{transform:rotate(90deg)}
+details.kb ul{margin:10px 0 0;padding-left:20px}details.kb li{margin:5px 0;font-size:14px;color:#cfd7e3}
+.labs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.lab{display:block;text-decoration:none;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 15px}
+.lab:hover{border-color:var(--orange);transform:translateY(-1px)}.lab b{display:block;font-size:15px;margin-bottom:2px}.lab small{color:var(--muted);font-size:12.5px}
+.callout{border-left:3px solid var(--blue);background:#4da3ff10;padding:11px 14px;border-radius:0 9px 9px 0;color:var(--muted);font-size:13.5px;margin:12px 0}
+footer{border-top:1px solid var(--line);padding:22px 18px 40px;text-align:center;color:var(--muted);font-size:13px}
+@media(max-width:900px){.grid{grid-template-columns:1fr 1fr}.kbGrid{grid-template-columns:1fr}.labs{grid-template-columns:1fr 1fr}.hero h1{font-size:25px}}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.labs{grid-template-columns:1fr}.hero{padding:22px 18px}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="brand">☁ 云计算一体化学习</div>
+  <nav><a href="#real">真实环境</a><a href="#ext">外部真机</a><a href="#quiz">闯关答题</a><a href="#kb">知识速查</a><a href="#labs">本地实训</a></nav>
+  <div class="sp"></div>
+  <span class="navprog" id="navProgress">通关 0 / 6</span>
+</header>
+<main>
+<section class="hero">
+  <h1>云计算比赛 · 一体化学习闯关</h1>
+  <p>Linux · Docker · SQL · Python · AWS · 下载命令 · 故障排查，全部整合在一页里：<b>先读速查，再闯关答题，选错立刻看解析</b>。每关都是比赛里真实会遇到的“出问题→怎么排查”的情境题。</p>
+  <div>
+    <a class="btn go" href="http://127.0.0.1:8766/terminal" target="_blank">⚡ 进入真实终端（网页里直接敲命令）</a>
+    <a class="btn" href="http://127.0.0.1:8766/coach" target="_blank">手把手带学</a>
+    <a class="btn" href="#quiz">开始闯关</a>
+    <a class="btn ghost" href="#kb">看知识速查</a>
+  </div>
+  <div class="heronote">6 关 · 60 道情境题 · 每关 10 题，答对 8 题通关（10 题全对三星）· 进度与错题本保存在本机浏览器<br>⚡ 上面绿色按钮是<b>真实环境</b>：命令真的在你的电脑上跑（需先启动本机美国区赛场，见下方“真实环境”）。</div>
+</section>
+
+<section id="real" class="section">
+  <div class="sechead"><h2>⚡ 真实环境（就在你电脑里）</h2><p>真实环境没法放到 GitHub 网页上——它跑在你的电脑里：真实 Linux 服务器容器、真实 Docker 引擎、真实 MySQL、真实 Python 3、真实 AWS API（moto，us-east-1）。先双击比赛文件夹里的「启动美国区赛场.bat」，下面的入口就都能用。</p></div>
+  <div class="labs">
+    <a class="lab" target="_blank" rel="noopener" href="http://127.0.0.1:8766/sun"><b>🏁 SunGame 本地模拟版（官方平台同款练习）</b><small>真实交互同款：登录→提交 show 网址→排行榜→得分记录→查看AKSK→控制台（背后接本机真实环境）</small></a>
+    <a class="lab" target="_blank" href="http://127.0.0.1:8766/terminal"><b>⚡ 网页真实终端</b><small>网页里直接敲 Linux／Docker／SQL／Python／AWS 命令，真的执行、真的返回</small></a>
+    <a class="lab" target="_blank" href="http://127.0.0.1:8766/coach"><b>手把手带学（18 步）</b><small>一次只做一步：自动弹窗 → 复制命令 → 自动检查</small></a>
+    <a class="lab" target="_blank" href="http://127.0.0.1:8766/linux"><b>Linux 实训</b><small>23 项真实服务器判分</small></a>
+    <a class="lab" target="_blank" href="http://127.0.0.1:8766/docker"><b>Docker 实训</b><small>25 项真实 Docker 引擎判分</small></a>
+    <a class="lab" target="_blank" href="http://127.0.0.1:8766/sql"><b>SQL 实训</b><small>20 项真实 MySQL 判分</small></a>
+    <a class="lab" target="_blank" href="http://127.0.0.1:8766/python"><b>Python 实训</b><small>10 项真实运行判分</small></a>
+    <a class="lab" target="_blank" href="http://127.0.0.1:8766/aws-cli"><b>AWS CLI 实训</b><small>10 项真实 API 判分</small></a>
+    <a class="lab" target="_blank" href="http://127.0.0.1:8766/download"><b>下载命令专项</b><small>10 项 curl + S3 下载上传</small></a>
+    <a class="lab" target="_blank" href="http://127.0.0.1:8766/"><b>全真赛场</b><small>高可用演示／压测／故障注入／盲测</small></a>
+    <a class="lab" target="_blank" href="http://127.0.0.1:8766/study"><b>一体化学习中心</b><small>五科讲解＋真实成绩进度</small></a>
+    <a class="lab" target="_blank" href="http://127.0.0.1:8766/aws-console"><b>AWS 真实控制台</b><small>实时读取真实资源状态</small></a>
+    <a class="lab" target="_blank" href="http://127.0.0.1:8766/start"><b>零基础通关路线</b><small>10 关总路线</small></a>
+  </div>
+  <div class="callout">打不开真实环境？说明本机“美国区赛场”服务没启动：到比赛文件夹双击 <b>启动美国区赛场.bat</b>，等约一分钟后再点。在线版只能刷题看速查，真实操作必须在本机跑。</div>
+</section>
+
+<section id="ext" class="section">
+  <div class="sechead"><h2>🌐 外部真实云实验室（全网找来的免费真机）</h2><p>这些是别人家的<b>真实云 / 真实虚拟机</b>，浏览器打开就能用，免费。需要你自己注册一个免费账号登录（我不能替你注册，也不保存你的密码）。网络打不开时，用上面本机的真实环境即可。</p></div>
+  <div class="labs">
+    <a class="lab" target="_blank" rel="noopener" href="https://killercoda.com/playgrounds"><b>Killercoda · 真实 Ubuntu 虚拟机</b><small>Linux｜浏览器里给你一台真 Ubuntu VM 和 Kubernetes 集群，免费时长有限，需注册登录</small></a>
+    <a class="lab" target="_blank" rel="noopener" href="https://webminal.org/"><b>Webminal · 免费真 Linux 终端</b><small>Linux｜老牌免费在线 GNU/Linux 终端，注册后练 bash、文件、SQL、Python</small></a>
+    <a class="lab" target="_blank" rel="noopener" href="https://labs.play-with-docker.com/"><b>Play with Docker · Docker 官方真机</b><small>Docker｜Docker 官方免费实验室，真 Docker-in-Docker，需 Docker Hub 账号</small></a>
+    <a class="lab" target="_blank" rel="noopener" href="https://training.play-with-docker.com/"><b>Play with Docker 训练课堂</b><small>Docker｜官方分步实验（Compose、Swarm、网络），打开即看</small></a>
+    <a class="lab" target="_blank" rel="noopener" href="https://skillbuilder.aws/"><b>AWS Skill Builder · Cloud Quest</b><small>AWS｜AWS 官方，在真实 AWS 环境里做闯关任务，免费基础角色，需 AWS 账号</small></a>
+    <a class="lab" target="_blank" rel="noopener" href="https://aws.amazon.com/education/awseducate/"><b>AWS Educate · 学生免费实验</b><small>AWS｜学生免费，无需信用卡，含 AWS 控制台实操实验</small></a>
+    <a class="lab" target="_blank" rel="noopener" href="https://sqliteonline.com/"><b>SQL Online · 浏览器里真跑 SQL</b><small>SQL｜免费免注册，支持 SQLite / MariaDB(MySQL) / PostgreSQL 等</small></a>
+    <a class="lab" target="_blank" rel="noopener" href="https://dbfiddle.dev/"><b>DB Fiddle · 在线 SQL 练习场</b><small>SQL｜浏览器本地运行 SQLite / PostgreSQL / DuckDB</small></a>
+    <a class="lab" target="_blank" rel="noopener" href="https://colab.research.google.com/"><b>Google Colab · 云端真实 Python</b><small>Python｜免费云端 Jupyter，打开写 Python 直接跑，需 Google 账号</small></a>
+  </div>
+  <div class="callout">说明：外部实验室的账号、时长、网络都归对方平台管，我无法替你登录；本机真实环境（上一条）不用注册、不怕断网，五个环境都齐，建议先在本机练熟再去外部真机加练。</div>
+</section>
+
+<section id="quiz" class="section">
+  <div class="sechead"><h2>闯关答题</h2><p>给一个现场情境，从四个处理办法里选一个；提交后马上出对错和解析。做错的题自动进错题本。</p></div>
+  <div id="quizHome">
+    <div class="overall">
+      <span>总通关进度：<b id="passCount">0</b> / 6 关</span>
+      <div class="bar"><i id="passBar"></i></div>
+      <button class="btn warn small" id="wrongBtn">错题本（<span id="wrongCount">0</span>）</button>
+      <button class="btn small" id="resetProgress">清空进度</button>
+    </div>
+    <div class="grid" id="levelGrid"></div>
+  </div>
+
+  <div id="quizPlay" class="quizbox" hidden>
+    <div class="qhead">
+      <span class="tag" id="playTag"></span>
+      <button class="btn small" id="quitBtn">退出本关</button>
+    </div>
+    <div class="qtext" id="qText"></div>
+    <div class="opts" id="opts"></div>
+    <div class="exp" id="exp"></div>
+    <div class="qfoot"><button class="btn primary" id="nextBtn" hidden>下一题</button></div>
+  </div>
+
+  <div id="quizResult" class="quizbox" hidden></div>
+</section>
+
+<section id="kb" class="section">
+  <div class="sechead"><h2>知识速查</h2><p>答题前先扫一眼，答题卡住回来看这里。全部用大白话 + 最常用命令写成。</p></div>
+  <div class="kbGrid">
+    <details class="kb" style="--c:var(--green)" open><summary>🐧 Linux 必会 <span class="arrow">▶</span></summary><ul>
+      <li><code>pwd</code> 我在哪 · <code>ls -l</code> 有什么 · <code>cd 目录</code> 进目录 · <code>cd ..</code> 上一级</li>
+      <li><code>mkdir -p 目录</code> 建文件夹 · <code>echo 内容 &gt; 文件</code> 覆盖写 · <code>&gt;&gt;</code> 追加</li>
+      <li><code>cp 源 目标</code> 复制 · <code>mv 旧 新</code> 改名/移动 · <code>rm -f 文件</code> 删除（别乱用 <code>rm -rf</code>）</li>
+      <li><code>cat / head -n 20 / tail -n 20 / tail -f</code> 看文件（<code>-f</code> 实时盯日志）</li>
+      <li><code>grep 关键词 文件</code> 搜索 · <code>grep -c</code> 只数行数 · <code>find /路径 -name "*.log"</code> 找文件</li>
+      <li><code>chmod 600 文件</code> 只有属主能读写 · <code>chmod 755 脚本</code> 可执行 · <code>useradd -m 用户</code></li>
+      <li><code>systemctl status / restart / is-active 服务</code> · 改过 unit 文件先 <code>systemctl daemon-reload</code></li>
+      <li><code>journalctl -u 服务 -n 50 --no-pager</code> 看服务日志</li>
+      <li><code>ps -ef</code> 进程 · <code>free -m</code> 内存 · <code>df -h</code> 磁盘 · <code>du -sh 目录</code> 目录大小</li>
+      <li><code>ip a</code> 看 IP · <code>ss -tlnp</code> 看端口 · <code>findmnt 挂载点</code> 看 NFS 挂没挂上 · <code>curl -s URL</code> 访问接口</li>
+      <li><code>tar -czf 包.tar.gz 目录</code> 打包 · <code>tar -xzf 包.tar.gz -C 目录</code> 解压 · <code>tar -tzf</code> 只看不解</li>
+    </ul></details>
+    <details class="kb" style="--c:var(--blue)"><summary>🐳 Docker 必会 <span class="arrow">▶</span></summary><ul>
+      <li>镜像是模板（只读），容器是按镜像跑起来的实例；一个镜像能跑多个容器</li>
+      <li><code>docker ps -a</code> 所有容器（含已停的） · <code>docker images</code> 镜像 · <code>docker logs 容器</code> 看日志</li>
+      <li><code>docker run -d --name 名字 -p 8080:80 镜像</code>：<code>-d</code> 后台，<code>-p 本机:容器</code></li>
+      <li><code>docker exec -it 容器 sh</code> 进容器 · <code>docker exec 容器 命令</code> 在运行中容器里执行命令</li>
+      <li><code>docker stop 容器</code> · <code>docker rm -f 容器</code> 强制删运行中的容器 · <code>docker rmi 镜像</code></li>
+      <li><code>-e KEY=VALUE</code> 环境变量 · <code>-v 卷名:/data</code> 命名卷持久化 · <code>--memory 128m --cpus 0.5</code> 限制资源</li>
+      <li><code>docker volume create 卷</code> · <code>docker network create 网络</code> · 自定义网络里能用容器名互相访问，默认 bridge 只能 IP</li>
+      <li><code>docker inspect 容器</code> 看细节 · <code>docker stats --no-stream</code> 资源快照 · <code>docker system df</code> 磁盘占用</li>
+      <li><code>docker build -t 名字:标签 目录</code> 构建镜像 · <code>docker tag</code> 改名 · <code>docker commit 容器 新镜像</code></li>
+      <li><code>docker save -o 文件.tar 镜像</code> / <code>docker load -i 文件.tar</code> 导出导入</li>
+      <li><code>docker compose -p 项目 -f compose.yaml up -d</code> 起一组服务 · <code>down</code> 停掉</li>
+    </ul></details>
+    <details class="kb" style="--c:var(--yellow)"><summary>🗄 SQL 必会 <span class="arrow">▶</span></summary><ul>
+      <li>比赛指定：RDS 的 MySQL → <code>test</code> 库 → 表 <code>RdsKillsTest(id varchar(255), value varchar(255))</code>，一字不差</li>
+      <li>建表：<code>CREATE TABLE 表 (列 类型, ...);</code> · 加列：<code>ALTER TABLE 表 ADD COLUMN 列 类型;</code></li>
+      <li>插入：<code>INSERT INTO 表 VALUES (值1, 值2);</code> · 用查询结果插入：<code>INSERT INTO ... SELECT ...;</code></li>
+      <li>查询：<code>SELECT 列 FROM 表 WHERE 条件;</code> · 模糊：<code>WHERE name LIKE 'web%'</code></li>
+      <li>修改：<code>UPDATE 表 SET 列=值 WHERE 条件;</code> · 删除行：<code>DELETE FROM 表 WHERE 条件;</code></li>
+      <li>⚠ UPDATE / DELETE 没有 WHERE = 全表遭殃；字符串用英文单引号；每条结尾分号</li>
+      <li>分组统计：<code>SELECT status, COUNT(*) AS cnt FROM requests GROUP BY status;</code></li>
+      <li>两表关联：<code>SELECT ... FROM a JOIN b ON a.id = b.a_id;</code> · 排序取前几：<code>ORDER BY 列 DESC LIMIT 3</code></li>
+      <li>建用户 <code>CREATE USER 'monitor'@'%' IDENTIFIED BY '密码';</code> · 只给读：<code>GRANT SELECT ON 库.* TO 'monitor'@'%';</code></li>
+      <li>索引 <code>CREATE INDEX 名 ON 表(列);</code> · 视图 <code>CREATE VIEW 名 AS SELECT ...;</code></li>
+      <li>同一个 key 第二次访问命中 MySQL 缓存 → 响应更快，比赛额外加分</li>
+    </ul></details>
+    <details class="kb" style="--c:var(--purple)"><summary>🐍 Python 必会 <span class="arrow">▶</span></summary><ul>
+      <li>输出 <code>print("hello cloud")</code> · 变量 <code>name = "cloud"</code></li>
+      <li>f-string：<code>print(f"{name} {year}")</code> · 保留两位：<code>f"{x:.2f}"</code></li>
+      <li>循环：<code>for i in range(1, 11): total += i</code>（range 不含终点）</li>
+      <li>函数：<code>def add(a, b): return a + b</code></li>
+      <li>列表：<code>max(nums)</code>、<code>min(nums)</code>、<code>sum(nums)/len(nums)</code></li>
+      <li>字典计数：<code>counts[ch] = counts.get(ch, 0) + 1</code></li>
+      <li>读文件：<code>for line in open("access.jsonl", encoding="utf-8"):</code> · 包含 <code>"status":503</code> 就 +1</li>
+      <li>读 JSON：<code>data = json.load(open("servers.json", encoding="utf-8"))</code> 然后统计 <code>data["servers"]</code></li>
+      <li>调接口：<code>urllib.request.urlopen(地址)</code> → <code>json.load(r)["status"]</code></li>
+      <li>命令行参数：<code>import sys; sys.argv[1]</code></li>
+      <li>缩进统一 4 个空格，别混 Tab；中文引号必报错；报错先看最后一行</li>
+    </ul></details>
+    <details class="kb" style="--c:var(--orange)"><summary>☁ AWS 必会 <span class="arrow">▶</span></summary><ul>
+      <li>区域：美国东部（弗吉尼亚北部）<code>us-east-1</code>；命令格式 <code>aws 服务 动作 参数</code></li>
+      <li>看：<code>aws ec2 describe-vpcs --output table</code>、<code>describe-subnets</code>、<code>describe-instances</code>、<code>describe-security-groups</code></li>
+      <li>建：<code>create-vpc --cidr-block 10.99.0.0/16</code> → <code>create-tags --resources ID --tags Key=Name,Value=名字</code> → <code>create-subnet --vpc-id ID --cidr-block ...</code></li>
+      <li>安全组：<code>create-security-group --group-name lab-web-sg --description "..." --vpc-id ID</code></li>
+      <li>入站放行：<code>authorize-security-group-ingress --group-name lab-web-sg --protocol tcp --port 80 --cidr 0.0.0.0/0</code></li>
+      <li>密钥对：<code>aws ec2 create-key-pair --key-name lab-key</code> · 身份：<code>aws sts get-caller-identity</code></li>
+      <li>S3：<code>aws s3 mb s3://桶</code> · <code>aws s3 ls</code> · <code>aws s3 cp 文件 s3://桶/</code> · <code>aws s3 sync</code> · <code>aws s3 presign s3://桶/文件 --expires-in 600</code></li>
+      <li>认架构：VPC → 公有/私有子网 → 路由表（私有走 NAT 出网）→ 安全组 → EC2 → ALB → ASG → RDS → EFS</li>
+      <li>安全组口诀：ALB 对世界开 80；EC2 只信 ALB；RDS 的 3306、EFS 的 2049 只信 EC2</li>
+      <li><code>--query</code> 只取字段，<code>--output table/json/text</code> 选输出格式，<code>--dryrun</code> 空跑演练</li>
+    </ul></details>
+    <details class="kb" style="--c:var(--teal)"><summary>⬇ 下载与传输必会 <span class="arrow">▶</span></summary><ul>
+      <li><code>curl -LO URL</code> 下载并保留原文件名 · <code>curl -L -o 新名字 URL</code> 自己起名 · <code>-L</code> 跟随跳转</li>
+      <li><code>curl -I URL</code> 看响应头 · <code>curl -s -o /dev/null -w "%{http_code}" URL</code> 只看状态码（200 成功）</li>
+      <li><code>curl -C - -O URL</code> 断点续传 · <code>curl -u 用户:密码 -O URL</code> 带账号密码</li>
+      <li><code>wget URL</code> / <code>wget -O 名字 URL</code> / <code>wget -c URL</code>（本机训练容器没装 wget，用 curl）</li>
+      <li>下载后校验：<code>sha256sum 文件</code>，和官方给的哈希值一字不差才算好</li>
+      <li>解压 <code>tar -xzf 包.tar.gz -C 目录</code> · 只看包里 <code>tar -tzf 包.tar.gz</code></li>
+      <li>传给别人：<code>scp 文件 root@IP:/tmp/</code> · 增量同步：<code>rsync -avz root@IP:/路径 ./本地目录/</code></li>
+      <li>AWS 下载：<code>aws s3 cp s3://桶/文件 本地路径</code> · 整桶 <code>aws s3 sync s3://桶 本地目录</code></li>
+      <li>AWS 上传：<code>aws s3 cp 本地文件 s3://桶/名字</code> · 目录加 <code>--recursive</code> · 只传变化 <code>aws s3 sync 本地目录 s3://桶</code></li>
+      <li>临时链接：<code>aws s3 presign s3://桶/文件 --expires-in 600</code>（10 分钟有效，对方不用 AWS 账号）</li>
+      <li>方向口诀：<code>s3://</code> 在前 = 下载；本地路径在前 = 上传</li>
+    </ul></details>
+  </div>
+</section>
+
+<section id="labs" class="section">
+  <div class="sechead"><h2>本地实训入口</h2><p>以下入口需要本机运行「美国区赛场」服务（双击 <b>启动美国区赛场.bat</b>）后才有内容；在 GitHub Pages 上只能看不能连，但本页的速查和闯关随时能用。</p></div>
+  <div class="labs">
+    <a class="lab" target="_blank" href="http://127.0.0.1:8766/coach"><b>手把手带学</b><small>一次只做一步，自动弹窗</small></a>
+    <a class="lab" target="_blank" href="http://127.0.0.1:8766/study"><b>一体化学习中心</b><small>五科讲解 + 五科总分进度</small></a>
+    <a class="lab" target="_blank" href="http://127.0.0.1:8766/linux"><b>Linux 实训</b><small>23 项 · 真实服务器判分</small></a>
+    <a class="lab" target="_blank" href="http://127.0.0.1:8766/docker"><b>Docker 实训</b><small>25 项 · 真实 Docker 引擎</small></a>
+    <a class="lab" target="_blank" href="http://127.0.0.1:8766/sql"><b>SQL 实训</b><small>20 项 · 真实 MySQL 判分</small></a>
+    <a class="lab" target="_blank" href="http://127.0.0.1:8766/python"><b>Python 实训</b><small>10 项 · 真实运行判分</small></a>
+    <a class="lab" target="_blank" href="http://127.0.0.1:8766/aws-cli"><b>AWS CLI 实训</b><small>10 项 · us-east-1 判分</small></a>
+    <a class="lab" target="_blank" href="http://127.0.0.1:8766/download"><b>下载命令专项</b><small>10 项 · curl + S3 下载</small></a>
+    <a class="lab" target="_blank" href="http://127.0.0.1:8766/aws-console"><b>AWS 真实控制台</b><small>现场读资源状态</small></a>
+    <a class="lab" target="_blank" href="http://127.0.0.1:8766/start"><b>零基础通关路线</b><small>10 关总路线</small></a>
+    <a class="lab" target="_blank" href="http://127.0.0.1:8766/learn"><b>13 小时完整教程</b><small>系统学一遍</small></a>
+    <a class="lab" target="_blank" href="http://127.0.0.1:8766/"><b>全真赛场首页</b><small>高可用演示 / 压测 / 故障注入</small></a>
+  </div>
+  <div class="callout">本地实训做真操作、判真状态；本页闯关练“看到现象知道怎么查、怎么修”。两个搭配：先闯关把思路练熟，再去实训里亲手敲一遍。</div>
+</section>
+</main>
+<footer>
+云计算比赛 · 一体化学习闯关 · 单文件离线可用 · 进度保存在本机浏览器<br>
+提醒：正式比赛禁止使用 AI / AIGC；本页只用于赛前学习。
+</footer>
+
+<script>
+const BANK = [
+{id:'linux',name:'Linux 排障',icon:'🐧',color:'#3fb950',desc:'文件、权限、服务、日志、磁盘、网络排查',qs:[
+{q:`你登录 Linux 服务器后，想知道自己当前在哪个目录，应该敲哪条命令？`,opts:[`pwd`,`ls`,`cd`,`whoami`],a:0,exp:`<code>pwd</code> 是 Print Working Directory，打印当前路径。<code>ls</code> 是看目录里有什么，<code>cd</code> 是切换目录，<code>whoami</code> 是看当前用户。`},
+{q:`访问日志在 /var/log/efs/access.jsonl，你想不停刷新、实时盯住最新写进来的日志，用哪条？`,opts:[`cat 文件`,`head -n 20 文件`,`tail -f 文件`,`grep 文件`],a:2,exp:`<code>tail -f</code> 会一直跟着文件，有新内容就显示。只看最后 20 行是 <code>tail -n 20 文件</code>，加 <code>-f</code> 就是持续刷新；<code>head</code> 看不到结尾，<code>cat</code> 一次性全输出。`},
+{q:`改完配置后要重启 gameday 服务并确认它真的活着，正确的一组命令是？`,opts:[`systemctl status gameday → systemctl stop gameday`,`systemctl restart gameday → systemctl is-active gameday`,`systemctl enable gameday → reboot`,`docker restart gameday → docker ps`],a:1,exp:`<code>systemctl restart</code> 重启，<code>is-active</code> 返回 active 说明活着。<code>status</code> 只是查看状态，<code>stop</code> 是停掉，<code>enable</code> 只管开机自启。`},
+{q:`服务器报错 No space left on device（磁盘满了），第一步敲什么看哪个分区满了？`,opts:[`free -m`,`df -h`,`ps -ef`,`ip a`],a:1,exp:`<code>df -h</code> 看各分区总容量和已用比例；<code>free -m</code> 看内存，<code>ps -ef</code> 看进程，<code>ip a</code> 看网卡。想看谁占空间用 <code>du -sh 目录</code>。`},
+{q:`要统计 /var/log/efs/access.jsonl 里包含 "status":503 的行数，用哪条？`,opts:[`grep -c '"status":503' /var/log/efs/access.jsonl`,`grep -n '"status":503' /var/log/efs/access.jsonl`,`wc -l /var/log/efs/access.jsonl`,`find /var/log -name 503`],a:0,exp:`<code>grep -c</code> 只输出匹配行数；<code>-n</code> 输出行号和内容而不是数量；<code>wc -l</code> 是整个文件总行数。`},
+{q:`比赛要求日志集中写到共享存储。确认 /var/log/efs 真的是 NFS 挂载点，敲哪条最直接？`,opts:[`ls -l /var/log/efs`,`findmnt /var/log/efs`,`free -m`,`systemctl status nfs`],a:1,exp:`<code>findmnt 挂载点</code> 会显示文件系统类型、来源和设备，看到 nfs4 就对了；<code>ls</code> 只能看到目录里的文件。`},
+{q:`想快速检查本机网站是否存活（返回 200 和 JSON），最常用哪条命令？`,opts:[`ping 127.0.0.1`,`curl -s http://127.0.0.1/health`,`ssh 127.0.0.1`,`tar -tzf http://127.0.0.1`],a:1,exp:`<code>curl</code> 发 HTTP 请求，<code>-s</code> 安静模式只显示返回内容；返回 {"status":"ok"} 说明服务活着。<code>ping</code> 只能证明网络通，不能证明网页服务正常。`},
+{q:`执行 chmod 600 hello.txt 后权限是 -rw-------，它代表什么？`,opts:[`所有人都能读写`,`只有文件属主能读写，其他人无权访问`,`只有属主能执行`,`文件只读，谁都不能改`],a:1,exp:`三位数字分别代表 属主/同组/其他人：6 = 读+写，0 = 无权限。所以 600 就是只有你自己能读能写。`},
+{q:`把 /opt/lab 整个目录打包压缩成 /tmp/lab.tar.gz，正确的是？`,opts:[`tar -xzf /tmp/lab.tar.gz /opt/lab`,`tar -czf /tmp/lab.tar.gz /opt/lab`,`tar -tzf /tmp/lab.tar.gz /opt/lab`,`cp -r /opt/lab /tmp/lab.tar.gz`],a:1,exp:`<code>-c</code> 新建压缩包，<code>-z</code> 用 gzip，<code>-f</code> 指定文件名；<code>-x</code> 是解压，<code>-t</code> 只是查看包里的内容。`},
+{q:`你改了 systemd 的服务配置文件（.service），想让修改生效并重启服务，顺序是？`,opts:[`直接 reboot`,`systemctl daemon-reload，然后 systemctl restart 服务名`,`systemctl enable 服务名`,`删掉 /etc/systemd 缓存`],a:1,exp:`改过 unit 文件必须先 <code>daemon-reload</code> 让 systemd 重新读配置，再 <code>restart</code> 重启服务；<code>enable</code> 只管开机自启。`}
+]},
+{id:'docker',name:'Docker 排障',icon:'🐳',color:'#4da3ff',desc:'容器、镜像、端口、卷、网络、Compose',qs:[
+{q:`你想看看本机所有容器（包括已经停止的），应该敲？`,opts:[`docker ps`,`docker ps -a`,`docker images`,`docker stats`],a:1,exp:`<code>docker ps</code> 只列正在运行的，加 <code>-a</code> 才包含已停止的；<code>docker images</code> 看镜像，<code>docker stats</code> 看资源占用。`},
+{q:`把 nginx 容器放到后台运行，起名 web，并把本机 8080 端口映射到容器 80 端口，命令是？`,opts:[`docker run -d --name web -p 80:8080 nginx`,`docker run -d --name web -p 8080:80 nginx`,`docker run --name web -p 8080:80 nginx -d=false`,`docker start -p 8080:80 web`],a:1,exp:`<code>-d</code> 后台运行；<code>-p</code> 的写法是 本机端口:容器端口，所以是 8080:80；<code>--name</code> 给容器起名字。`},
+{q:`容器 dl-web 正在运行，你想在它里面执行一条命令看文件，用哪个？`,opts:[`docker run dl-web sh`,`docker exec dl-web ls /usr/share/nginx/html`,`docker logs dl-web`,`docker inspect dl-web`],a:1,exp:`<code>docker exec</code> 在运行中的容器里执行命令；想进交互终端用 <code>docker exec -it dl-web sh</code>。<code>docker run</code> 是新建并启动一个新容器。`},
+{q:`容器 dl-web 启动后网站打不开，第一步最应该做什么？`,opts:[`直接删掉重来`,`docker logs dl-web 看报错`,`docker rm -f dl-web`,`重装 Docker`],a:1,exp:`排错先看日志：<code>docker logs 容器名</code>。看是配置错、端口占用还是根本没起来，再决定下一步。`},
+{q:`要删除一个正在运行的容器 dl-temp，一条命令搞定用哪个？`,opts:[`docker rm dl-temp`,`docker rm -f dl-temp`,`docker rmi dl-temp`,`docker stop dl-temp`],a:1,exp:`运行中的容器要先停再删（stop 再 rm），加 <code>-f</code> 可以强制一步删除；<code>rmi</code> 是删镜像，<code>stop</code> 只停止不删除。`},
+{q:`容器删了数据就丢。要让容器里的 /data 数据持久保存，运行时应该加什么？`,opts:[`-e DATA=/data`,`-p 8080:80`,`-v dl-vol:/data（先用 docker volume create dl-vol）`,`--rm`],a:2,exp:`<code>-v 卷名:容器路径</code> 把数据存进 Docker 管理的命名卷，容器删了卷还在；<code>--rm</code> 是容器退出即删，正好相反。`},
+{q:`两个容器都接入了同一个自定义网络 dl-net，dl-net-a 想访问 dl-net-b 的网页，应该用什么地址？`,opts:[`只能用 dl-net-b 容器的 IP`,`可以用容器名 dl-net-b 当主机名访问`,`必须写 localhost`,`必须写宿主机的公网 IP`],a:1,exp:`自定义 bridge 网络自带 DNS，同一网络里的容器可以直接用容器名互相访问，比如 http://dl-net-b；默认 bridge 网络没这个能力，只能用 IP。`},
+{q:`docker run -d --name dl-env -e DL_ROLE=student alpine sleep 600 里的 -e 是什么作用？`,opts:[`限制 CPU`,`给容器设置环境变量 DL_ROLE=student`,`把容器改名`,`挂载一个数据卷`],a:1,exp:`<code>-e KEY=VALUE</code> 往容器里传环境变量，程序可以读到它当配置用；限制资源用 <code>--memory/--cpus</code>，挂载用 <code>-v</code>。`},
+{q:`按 compose.yaml 里定义的服务，在后台一次性启动（项目名 dl）的正确命令是？`,opts:[`docker compose -p dl -f compose.yaml up -d`,`docker compose down`,`docker run compose.yaml`,`docker build -p dl`],a:0,exp:`<code>docker compose -p 项目名 -f 文件 up -d</code> 在后台创建并启动所有服务；<code>down</code> 是停掉并删除，<code>build</code> 只是构建镜像。`},
+{q:`关于“镜像（image）”和“容器（container）”，下面哪种说法对？`,opts:[`镜像就是正在运行的容器`,`镜像是只读模板，容器是按镜像运行起来的实例`,`一个镜像只能跑一个容器`,`容器重启后里面的修改会自动写回镜像`],a:1,exp:`镜像是模板（只读），容器是镜像跑起来的实例；一个镜像可以跑很多个容器。容器里改文件不会自动写回镜像，除非 docker commit。`}
+]},
+{id:'sql',name:'SQL 实战',icon:'🗄',color:'#e3b341',desc:'建表、增删改查、分组、权限、比赛表',qs:[
+{q:`比赛要求在 test 库中建表 RdsKillsTest，字段是 id 和 value，类型都是 varchar(255)。正确语句是？`,opts:[`CREATE TABLE RdsKillsTest (id varchar(255), value varchar(255));`,`CREATE DATABASE RdsKillsTest (id, value);`,`INSERT INTO RdsKillsTest (id, value);`,`CREATE TABLE test (id int, value text);`],a:0,exp:`<code>CREATE TABLE 表名 (列名 类型, ...);</code> 表名和字段名必须一字不差。`},
+{q:`比赛指定必须建在哪里的表？`,opts:[`MySQL 的 test 库里的 RdsKillsTest 表`,`S3 里的 RdsKillsTest 对象`,`EFS 里的 test.db 文件`,`Docker 镜像里的 RdsKillsTest`],a:0,exp:`数据库是 RDS 上的 MySQL，库名 test，表名 RdsKillsTest，字段 id 和 value（都是 varchar(255)）。程序靠这张表做缓存，能命中就额外加分。`},
+{q:`从 students 表里查出分数 score 大于等于 85 的学生姓名 name，正确的是？`,opts:[`SELECT name FROM students WHERE score >= 85;`,`SELECT * FROM students IF score >= 85;`,`SHOW students WHERE score >= 85;`,`GET name FROM students WHEN score >= 85;`],a:0,exp:`查询用 <code>SELECT 列 FROM 表 WHERE 条件;</code>，字符串要用单引号，数字不用。`},
+{q:`把 students 表里 name 是 bob 的那个学生的 score 改成 95，正确的是？`,opts:[`UPDATE students SET score = 95;`,`UPDATE students SET score = 95 WHERE name = 'bob';`,`ALTER TABLE students score = 95;`,`INSERT students score 95 WHERE name = 'bob';`],a:1,exp:`<code>UPDATE 表 SET 列=值 WHERE 条件;</code> 千万别漏 WHERE——第一条语句会把全表所有人的分数都改成 95。`},
+{q:`只想删除 requests 表里 id 等于 5 的那一条记录，用哪条？`,opts:[`DROP TABLE requests;`,`DELETE FROM requests;`,`DELETE FROM requests WHERE id = 5;`,`TRUNCATE TABLE requests;`],a:2,exp:`<code>DELETE FROM 表 WHERE 条件;</code> 不带 WHERE 是删全表，DROP/TRUNCATE 连表都没了，绝对不能用在只想删一行的时候。`},
+{q:`想统计 requests 表里每种 status 各有多少条请求，正确的语句是？`,opts:[`SELECT status, COUNT(*) FROM requests GROUP BY status;`,`SELECT status FROM requests ORDER BY COUNT;`,`SELECT COUNT(status) FROM requests;`,`SELECT DISTINCT status FROM requests;`],a:0,exp:`<code>GROUP BY status</code> 把相同状态分成一组，<code>COUNT(*)</code> 数每组行数。`},
+{q:`students 表已经有了，现在要新增一列 grade（最长 10 个字符），正确的是？`,opts:[`ALTER TABLE students ADD COLUMN grade VARCHAR(10);`,`UPDATE students ADD grade VARCHAR(10);`,`INSERT INTO students (grade) VARCHAR(10);`,`CREATE COLUMN grade ON students;`],a:0,exp:`给已有表加减列用 <code>ALTER TABLE 表 ADD COLUMN 列名 类型;</code>`},
+{q:`只允许监控账号 monitor 查询 sql_lab 库（只读），正确的授权是？`,opts:[`GRANT ALL ON *.* TO 'monitor'@'%';`,`GRANT SELECT ON sql_lab.* TO 'monitor'@'%';`,`CREATE USER monitor;`,`REVOKE SELECT ON sql_lab.* FROM monitor;`],a:1,exp:`先 <code>CREATE USER</code> 建账号，再 <code>GRANT SELECT ON 库.*</code> 只给读权限。最小权限原则：够用就好，别给 ALL 和 *.*。`},
+{q:`为什么比赛要求同一个请求第二次访问“命中数据库缓存”会额外加分？`,opts:[`缓存命中后不用重新查库，响应更快，评分程序检测到命中就加分`,`把数据库删了更快`,`第二次请求会自动重启服务器`,`缓存会让请求返回 503`],a:0,exp:`第一次请求把结果写进 RdsKillsTest，第二次同样的 key 直接从表里取，响应更快——这就是命中缓存，是评分里的加分项。`},
+{q:`下面哪条 SQL 最危险，执行后会把整张表的数据全改掉？`,opts:[`UPDATE students SET score = 0 WHERE id = 3;`,`DELETE FROM requests WHERE id = 5;`,`UPDATE students SET score = 0;`,`SELECT * FROM students WHERE id = 3;`],a:2,exp:`UPDATE 不带 WHERE 会把每一行都改掉；DELETE 不带 WHERE 会清空全表。写 UPDATE/DELETE 前先写 WHERE，执行前再读一遍。`}
+]},
+{id:'python',name:'Python 编程',icon:'🐍',color:'#bc8cff',desc:'print、循环、函数、文件、JSON、接口',qs:[
+{q:`写一个脚本 01_hello.py，运行后输出一行 hello cloud，代码应该是？`,opts:[`echo("hello cloud")`,`print("hello cloud")`,`console.log("hello cloud")`,`printf "hello cloud"`],a:1,exp:`Python 输出用 <code>print()</code>，字符串用英文引号。`},
+{q:`name = "cloud"、year = 2026，想输出 cloud 2026，正确的写法是？`,opts:[`print(name + " " + year)`,`print(f"{name} {year}")`,`print("{name} {year}")`,`print(name, year, sep="-")`],a:1,exp:`f-string 在字符串前加 f，大括号里的变量会被替换成值；字符串和整数直接用 <code>+</code> 会报类型错误。`},
+{q:`用 for 循环求 1 到 10 的和并输出，正确的是？`,opts:[`for i in range(1, 10): total += i`,`total = 0; for i in range(1, 11): total += i; print(total)`,`for i in 1..10: total += i`,`print(sum(10))`],a:1,exp:`<code>range(1, 11)</code> 才包含 1 到 10（不含终点），循环前先把 total 设为 0，结束 print，结果是 55。`},
+{q:`定义函数 add(a, b) 返回两数之和并输出 add(3, 4)，正确的是？`,opts:[`def add(a, b): return a + b; print(add(3, 4))`,`function add(a, b) { return a + b }`,`def add(a, b): print(a + b) 之后 print(add(3, 4)) 会输出 7`,`add = (a, b) => a + b`],a:0,exp:`<code>def 函数名(参数):</code> 冒号下面缩进写函数体，<code>return</code> 把结果返回给调用处。`},
+{q:`nums = [3, 1, 4, 1, 5, 9, 2, 6]，要输出平均值（保留两位小数），写法是？`,opts:[`print(f"{sum(nums)/len(nums):.2f}")`,`print(avg(nums))`,`print(sum(nums).2f)`,`print(mean = sum(nums)/8.00)`],a:0,exp:`<code>sum()</code> 求和、<code>len()</code> 求个数；f-string 里的 <code>:.2f</code> 表示保留两位小数。最大值 <code>max(nums)</code>、最小值 <code>min(nums)</code>。`},
+{q:`要统计字符串 "abracadabra" 里每个字母出现的次数，最合适的做法是？`,opts:[`用列表 append 每个字母`,`用字典：counts[ch] = counts.get(ch, 0) + 1`,`用 set 去重后求和`,`用 len() 直接得到次数`],a:1,exp:`字典适合“键→次数”的统计：遍历每个字符，<code>counts.get(ch, 0)</code> 取出旧次数加 1 再存回去。集合 set 会去重，拿不到次数。`},
+{q:`读取同目录 access.jsonl，统计包含 "status":503 的行数并输出，核心写法是？`,opts:[`for line in open("access.jsonl", encoding="utf-8"): 判断后计数`,`print(open("access.jsonl").count(503))`,`os.system("wc access.jsonl")`,`json.dump("access.jsonl")`],a:0,exp:`<code>open</code> 后逐行遍历，行里包含目标字符串就 count += 1，最后 print(count)。`},
+{q:`读取 servers.json（结构是 {"servers": [{"status": "running"}, ...]}），统计 status 为 running 的服务器数量，正确的是？`,opts:[`data = json.load(open("servers.json")); 统计 data["servers"] 里 status=="running" 的数量`,`json.load 直接返回数量`,`open("servers.json")["running"]`,`len(servers.json)`],a:0,exp:`先用 <code>json.load</code> 把文件内容变成 Python 字典/列表，再遍历 <code>data["servers"]</code>，条件是 <code>s["status"] == "running"</code>，计数后输出。`},
+{q:`用 urllib 请求 http://127.0.0.1:18101/health，返回 JSON 里有 status 字段，想打印它的值，关键是哪一步？`,opts:[`直接 print(响应内容) 就只得到 ok`,`json.load(响应) 解析成字典后取 ["status"]`,`用 open() 打开这个网址`,`把网址写进文件再读`],a:1,exp:`接口返回的是一串 JSON 文本，要先用 <code>json.load()</code> 解析成字典，再取 <code>data["status"]</code> 得到 ok。`},
+{q:`运行脚本时报错 IndentationError: unexpected indent，通常是什么原因？`,opts:[`文件名起错了`,`缩进不对：同一层代码空格数不一致，或混用了 Tab 和空格`,`电脑没装 Python`,`字符串没加引号`],a:1,exp:`Python 用缩进表示代码块，同一层级必须对齐（推荐统一 4 个空格），不要混用 Tab 和空格。`}
+]},
+{id:'aws',name:'AWS 云架构',icon:'☁',color:'#ff9900',desc:'us-east-1、CLI、安全组、S3 下载上传',qs:[
+{q:`比赛使用的 AWS 区域是“美国东部（弗吉尼亚北部）”，它的区域代码是？`,opts:[`us-west-2`,`us-east-1`,`eu-west-1`,`ap-northeast-1`],a:1,exp:`弗吉尼亚北部 = <code>us-east-1</code>；俄勒冈是 us-west-2，爱尔兰是 eu-west-1，东京是 ap-northeast-1。`},
+{q:`AWS CLI 命令的标准格式是？`,opts:[`服务 aws 动作 参数`,`aws 服务 动作 参数`,`aws 参数 动作 服务`,`action aws service`],a:1,exp:`永远是 <code>aws 服务 动作 参数</code>，比如 <code>aws ec2 describe-vpcs --output table</code>、<code>aws s3 ls</code>。`},
+{q:`你想看当前区域有哪些 VPC，并且输出成更易读的表格，命令是？`,opts:[`aws ec2 describe-vpcs --output table`,`aws vpc list`,`aws ec2 create-vpc`,`aws s3 ls vpc`],a:0,exp:`<code>describe-vpcs</code> 是查看；<code>--output table</code> 把结果排版成表格（默认 json）。想只看 VPC ID 可以加 <code>--query</code>。`},
+{q:`给安全组 lab-web-sg 放行 TCP 80 端口、来源 0.0.0.0/0 的正确命令是？`,opts:[`aws ec2 authorize-security-group-ingress --group-name lab-web-sg --protocol tcp --port 80 --cidr 0.0.0.0/0`,`aws ec2 create-security-group --group-name lab-web-sg --port 80`,`aws ec2 authorize-security-group-ingress --group-name lab-web-sg --port 3306`,`aws s3 cp 80 s3://lab-web-sg`],a:0,exp:`<code>authorize-security-group-ingress</code> 是加入站规则的动作，四个参数：<code>--group-name</code>、<code>--protocol</code>、<code>--port</code>、<code>--cidr</code>，缺一不可。`},
+{q:`要把 S3 桶 dl-bucket-gameday-2026 里的 hello.txt 下载到本机 download_lab/downloaded.txt，正确的是？`,opts:[`aws s3 cp s3://dl-bucket-gameday-2026/hello.txt download_lab/downloaded.txt`,`aws s3 cp download_lab/downloaded.txt s3://dl-bucket-gameday-2026/hello.txt`,`aws s3 sync s3://dl-bucket-gameday-2026/hello.txt`,`aws s3 ls s3://dl-bucket-gameday-2026`],a:0,exp:`<code>s3 cp</code> 的方向看谁在前面：<code>s3://</code> 在前 = 从 S3 下到本地；本地路径在前 = 上传。`},
+{q:`要把本地的 upload.tar.gz 上传到 S3 桶 dl-bucket-gameday-2026，正确的是？`,opts:[`aws s3 cp s3://dl-bucket-gameday-2026/upload.tar.gz upload.tar.gz`,`aws s3 cp upload.tar.gz s3://dl-bucket-gameday-2026/upload.tar.gz`,`aws s3 mv upload.tar.gz s3://dl-bucket-gameday-2026/`,`aws ec2 upload upload.tar.gz`],a:1,exp:`本地路径在前 = 上传。传整个目录还要加 <code>--recursive</code>；只传变化用 <code>aws s3 sync</code>。`},
+{q:`要把整个 S3 桶同步到本地目录（只下载有变化的新文件），用哪条？`,opts:[`aws s3 cp s3://桶 本地目录`,`aws s3 sync s3://桶名 本地目录`,`aws s3 mb 本地目录`,`aws s3 ls 本地目录`],a:1,exp:`sync 是把两边对齐、增量传输；再执行一次时已经有的且没变的不重复下载。`},
+{q:`要给别人一个 10 分钟内有效、不用 AWS 账号就能直接下载的链接，用哪条命令？`,opts:[`aws s3 presign s3://桶/文件 --expires-in 600`,`aws s3 cp s3://桶/文件 链接`,`aws s3api delete-object --bucket 桶`,`aws sts get-caller-identity`],a:0,exp:`<code>presign</code> 生成带签名的临时链接，<code>--expires-in</code> 是有效秒数（600 秒 = 10 分钟）。拿到链接的人不需要任何 AWS 凭据就能下载。`},
+{q:`按照最小权限原则，私有子网里的 EC2 服务器安全组，80 端口应该对谁开放？`,opts:[`0.0.0.0/0（全世界）`,`只对负载均衡器 ALB 的安全组开放`,`对所有 VPC 开放`,`干脆全部关闭，什么都不放`],a:1,exp:`ALB 对 0.0.0.0/0 开 80，EC2 只信任 ALB 的安全组；RDS 的 3306 和 EFS 的 2049 又只信任 EC2 的安全组。一层信一层，这就是分层安全组。`},
+{q:`私有子网里的 EC2 要主动访问外网（比如下载软件包），需要靠什么？`,opts:[`互联网网关 IGW 直接连私有子网`,`NAT 网关（部署在公有子网，私有子网的路由指过去）`,`把 EC2 的 IP 改成公网 IP`,`删掉安全组`],a:1,exp:`私有子网没有公网 IP，出网流量走路由表指向 NAT 网关，由 NAT 在公有子网转出去；外部想主动进私有子网是进不来的。`}
+]},
+{id:'ops',name:'综合故障排查',icon:'🛠',color:'#f85149',desc:'把五科串起来：看现象→按顺序查→修好复测',qs:[
+{q:`压测时网页开始大量返回 503，实例却显示都在运行。最可能的原因和处理是？`,opts:[`数据库密码错了；去改密码`,`单台 Server 只能同时处理 5 个请求，队列也满了；应靠 ALB 分流 + ASG 扩容加机器`,`磁盘坏了；直接重装系统`,`503 说明域名解析失败；改 DNS`],a:1,exp:`题面设定 Server 有 5 并发限制，请求超出就返回 503。正确做法是负载均衡把请求分到多台机器，并由 ASG 自动扩容；扩容后 503 才会降下来。`},
+{q:`用户访问网站打不开，ALB 显示目标 unhealthy，按排查顺序第一步应该？`,opts:[`先重启数据库`,`查后端服务是否在运行（systemctl status）、健康检查端口和路径是否返回 200、安全组是否允许 ALB 访问 EC2 的端口`,`先把 ALB 删了`,`直接扩大实例规格`],a:1,exp:`unhealthy 就是 ALB 的健康检查过不去。按顺序查：服务活没活 → 端口对不对 → 健康检查路径返回是不是 200 → 安全组放没放行 ALB。`},
+{q:`“健康检查一直 unhealthy，但手动 curl 后端服务是好的”，最可能是？`,opts:[`后端服务代码有 bug`,`健康检查路径写错了（比如写成 /helth），或者安全组没允许 ALB 访问，或者返回的状态码不是 200`,`数据库磁盘满了`,`浏览器缓存问题`],a:1,exp:`ALB 只认配置的健康检查路径和期望状态码。手动访问 /health 是好的，但 ALB 查的是 /helth 就会一直失败；也要确认安全组放行了 ALB 到 EC2 的端口。`},
+{q:`程序报错连接数据库失败，下面哪一项不是数据库连接问题的常见原因？`,opts:[`安全组没有允许 EC2 访问 RDS 的 3306 端口`,`账号/密码/库名写错，或者要用的表 RdsKillsTest 没建`,`RDS 在私有子网，需要确认路由和安全组`,`EC2 的 HTTP 端口写成了 8080`],a:3,exp:`数据库连接看：网络通不通（安全组 3306、子网路由）、账号密码对不对、库和表在不在。EC2 的 HTTP 端口跟数据库连接没关系。`},
+{q:`两台 EC2 上的日志文件只看得到各自那部分请求，看不到另一台的。最可能的原因？`,opts:[`日志格式写错了`,`两台机器没有挂载到同一个共享文件系统（EFS），或者一台没挂上/权限不对`,`RDS 没开 Multi-AZ`,`ALB 没开跨可用区`],a:1,exp:`要让多台实例看到同一份日志，必须都挂载同一个 EFS，且挂载成功、目录权限一致；<code>findmnt /var/log/efs</code> 可以确认挂没挂上。`},
+{q:`数据库报错 Table 'test.RdsKillsTest' doesn't exist，应该是哪一步没做？`,opts:[`没在 test 库里按题目建表 RdsKillsTest(id varchar(255), value varchar(255))`,`没重启 ALB`,`没给 S3 开权限`,`没装 Docker`],a:0,exp:`比赛要求先在 RDS 的 test 库里建表，字段名类型都不能改；建好之后程序才能写入和命中缓存，缓存命中是加分项。`},
+{q:`你改了 gameday 的配置文件，发现接口返回还是老行为。最应该先做什么？`,opts:[`重启整个操作系统`,`systemctl restart gameday，再用 systemctl is-active 和 curl 健康检查确认`,`重装 Docker`,`删除日志文件`],a:1,exp:`Linux 下改配置后要重启对应服务才会生效：<code>systemctl restart gameday</code> → <code>is-active</code> 看活着 → <code>curl</code> 看返回是否正确。`},
+{q:`服务器上容器突然访问不了，怀疑容器停了，第一步应该敲什么？`,opts:[`docker ps -a 看容器状态`,`docker rmi 删镜像`,`systemctl reboot`,`rm -rf /var/lib/docker`],a:0,exp:`<code>docker ps -a</code> 能列出所有容器（含已停止的），看状态是 Up 还是 Exited，再 <code>docker logs</code> 看原因，必要时 <code>docker start</code> 启动。`},
+{q:`S3 下载下来的压缩包解压报错 “unexpected end of file”，最可能是？`,opts:[`Linux 不支持 gzip`,`文件没下完整或下载过程中被截断；应重新下载并 sha256sum 核对`,`tar 命令写错了`,`文件名带空格`],a:1,exp:`这种报错多半是压缩包不完整。重新下载后用 <code>sha256sum</code> 跟官方哈希比对，一致再解压；下载时可以用 <code>curl -C -</code> 断点续传。`},
+{q:`关于比赛结束离场，正确的做法是？`,opts:[`关闭所有虚拟机并关机，省电`,`退出账号，不关机，评分资源与电脑保持运行，只清理无关临时项`,`删掉整个项目文件夹`,`把数据库清空证明干净`],a:1,exp:`官方纪律：离场退出账号，评分资源和电脑保持运行、不要关机；交卷前只清理无关临时项，绝不能动评分资源。正式比赛禁止使用 AI。`}
+]}
+];
+
+const KEY_PROG='cq_progress_v1', KEY_WRONG='cq_wrong_v1';
+let progress={}, wrongbook=[];
+try{progress=JSON.parse(localStorage.getItem(KEY_PROG)||'{}')||{}}catch(e){progress={}}
+try{wrongbook=JSON.parse(localStorage.getItem(KEY_WRONG)||'[]')||[]}catch(e){wrongbook=[]}
+function saveProg(){localStorage.setItem(KEY_PROG,JSON.stringify(progress))}
+function saveWrong(){localStorage.setItem(KEY_WRONG,JSON.stringify(wrongbook))}
+const $=s=>document.querySelector(s);
+const LETTERS=['A','B','C','D'];
+let session=null;
+
+function findLevel(id){return BANK.find(l=>l.id===id)}
+function starsHTML(n){let s='';for(let i=1;i<=3;i++)s+=`<span class="${i<=n?'on':''}">★</span>`;return s}
+
+function refreshHome(){
+  let passed=0;
+  $('#levelGrid').innerHTML=BANK.map(l=>{
+    const p=progress[l.id]||{best:0,stars:0,passed:false,plays:0};
+    if(p.passed)passed++;
+    const st=p.stars||0;
+    return `<div class="lv" style="--c:${l.color}"><span class="ico">${l.icon}</span><h3>${l.name}</h3><p>${l.desc} · 共 ${l.qs.length} 题</p>
+      <div class="stars">${starsHTML(st)}</div>
+      <div class="meta"><span class="pill ${p.passed?'pass':'nopass'}">${p.passed?'已通关':'未通关'}</span><span>最佳 ${p.best||0} / ${l.qs.length}</span></div>
+      <div><button class="btn ${p.passed?'':'primary'} small" onclick="startLevel('${l.id}')">${p.plays?'再练一次':'开始闯关'}</button></div></div>`;
+  }).join('');
+  $('#passCount').textContent=passed;
+  $('#passBar').style.width=(passed/BANK.length*100)+'%';
+  $('#navProgress').textContent=`通关 ${passed} / ${BANK.length}`;
+  $('#wrongCount').textContent=wrongbook.length;
+}
+function showView(name){
+  $('#quizHome').hidden=name!=='home';$('#quizPlay').hidden=name!=='play';$('#quizResult').hidden=name!=='result';
+}
+function startLevel(levelId){
+  const l=findLevel(levelId);
+  session={title:`${l.icon} ${l.name}`,color:l.color,levelId:l.id,items:l.qs.map((_,i)=>({l:l.id,q:i})),pos:0,correct:0,answers:[],review:false};
+  showView('play');renderQ();
+}
+function startWrong(){
+  if(!wrongbook.length)return;
+  session={title:'📕 错题重练',color:'#e3b341',levelId:null,items:wrongbook.map(x=>({l:x.l,q:x.q})),pos:0,correct:0,answers:[],review:true};
+  showView('play');renderQ();
+}
+function curQ(){const it=session.items[session.pos];const lv=findLevel(it.l);return {it,lv,q:lv.qs[it.q]}}
+function renderQ(){
+  const {it,lv,q}=curQ();
+  $('#playTag').innerHTML=`<b style="color:${session.color}">${session.title}</b> · 第 ${session.pos+1} / ${session.items.length} 题`;
+  $('#qText').innerHTML=`<span style="color:${session.color};font-weight:700">[${lv.name}]</span> ${q.q}`;
+  $('#opts').innerHTML=q.opts.map((o,i)=>`<button class="opt" data-i="${i}" onclick="choose(${i})"><span class="k">${LETTERS[i]}</span><span>${o}</span></button>`).join('');
+  const exp=$('#exp');exp.className='exp';exp.innerHTML='';
+  $('#nextBtn').hidden=true;
+  $('#nextBtn').textContent=(session.pos===session.items.length-1)?'查看成绩':'下一题';
+  window.scrollTo({top:document.getElementById('quiz').offsetTop-70,behavior:'smooth'});
+}
+window.choose=function(i){
+  const {it,lv,q}=curQ();
+  const correct=q.a;
+  const ok=i===correct;
+  document.querySelectorAll('.opt').forEach(b=>{
+    const bi=Number(b.dataset.i);b.disabled=true;
+    if(bi===correct)b.classList.add('correct');
+    if(bi===i&&!ok)b.classList.add('wrong');
+  });
+  session.answers.push({l:it.l,q:it.q,picked:i,ok});
+  if(ok)session.correct++;
+  // 错题本维护
+  const exists=wrongbook.some(w=>w.l===it.l&&w.q===it.q);
+  if(session.review){
+    if(ok&&exists){wrongbook=wrongbook.filter(w=>!(w.l===it.l&&w.q===it.q));saveWrong();}
+    if(!ok&&!exists){wrongbook.push({l:it.l,q:it.q});saveWrong();}
+  }else if(!ok&&!exists){wrongbook.push({l:it.l,q:it.q});saveWrong();}
+  const exp=$('#exp');
+  exp.className='exp show '+(ok?'ok':'bad');
+  exp.innerHTML=`<b>${ok?'✅ 答对了':'❌ 答错了，正确答案是 '+LETTERS[correct]+'：'+q.opts[correct]}</b><div>${q.exp}</div>`;
+  $('#nextBtn').hidden=false;
+};
+$('#nextBtn').onclick=()=>{
+  session.pos++;
+  if(session.pos>=session.items.length){finish()}else{renderQ()}
+};
+$('#quitBtn').onclick=()=>{session=null;showView('home');refreshHome()};
+function finish(){
+  const total=session.items.length,score=session.correct;
+  const wrongs=session.answers.filter(a=>!a.ok);
+  let stars=0,passed=false,isReview=session.review;
+  if(!isReview){
+    stars=score>=total?3:(score>=total-1?2:(score>=total-2?1:0));
+    passed=score>=total-2;
+    const prev=progress[session.levelId]||{best:0,stars:0,played:0,plays:0};
+    progress[session.levelId]={best:Math.max(prev.best||0,score),stars:Math.max(prev.stars||0,stars),passed:!!(prev.passed||passed),plays:(prev.plays||0)+1};
+    saveProg();
+  }
+  refreshHome();
+  const wrongHtml=wrongs.map(w=>{
+    const lv=findLevel(w.l),q=lv.qs[w.q];
+    return `<div class="rev"><div class="rq">[${lv.name}] ${q.q}</div><div class="ra">你选了：${LETTERS[w.picked]}. ${q.opts[w.picked]}<br>正确答案：<b>${LETTERS[q.a]}. ${q.opts[q.a]}</b></div><div class="rx">解析：${q.exp}</div></div>`;
+  }).join('');
+  const canRetryWrong=wrongs.length>0;
+  $('#quizResult').innerHTML=`<div class="result">
+    <div class="big ${passed||isReview?'':'fail'}">${score} / ${total}</div>
+    <div class="stars">${isReview?'':starsHTML(stars)}</div>
+    <h3>${isReview?'错题重练完成':(passed?'🎉 通关成功！':'差一点，再来一次就过了')}</h3>
+    <p>${isReview?'答对的已从错题本移出，答错的继续留在错题本。':(passed?`${stars>=3?'满分三星，太稳了！':'答对 '+score+' 题，达到通关线（答对 '+(total-2)+' 题通关）。'}`:'通关线是答对 '+(total-2)+' 题。看看下面的解析，弄懂再练一遍。')}</p>
+    <div class="centerBtns">
+      ${isReview?'':`<button class="btn primary" onclick="startLevel('${session.levelId}')">再练一次</button>`}
+      ${isReview?'':`<button class="btn" onclick="startLevel('${session.levelId}')">重刷本关</button>`}
+      ${canRetryWrong?`<button class="btn warn" onclick="startWrong()">${isReview?'继续重练错题':'只练本次错题'}</button>`:''}
+      <button class="btn" onclick="goHome()">回闯关大厅</button>
+    </div></div>
+    ${wrongHtml?`<div class="reviewList"><h3 style="margin:12px 0 2px;font-size:16px">错题回顾（${wrongs.length} 题）</h3>${wrongHtml}</div>`:'<p class="muted" style="text-align:center;margin-top:12px">全部答对，没有错题。</p>'}`;
+  showView('result');
+  window.scrollTo({top:document.getElementById('quiz').offsetTop-70,behavior:'smooth'});
+}
+window.goHome=function(){session=null;showView('home');refreshHome();window.scrollTo({top:document.getElementById('quiz').offsetTop-70,behavior:'smooth'})};
+$('#wrongBtn').onclick=startWrong;
+$('#resetProgress').onclick=()=>{
+  if(!confirm('会清空所有通关记录、星级和错题本，确定吗？'))return;
+  progress={};wrongbook=[];saveProg();saveWrong();refreshHome();
+};
+refreshHome();
+</script>
+</body>
+</html>
