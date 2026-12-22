@@ -6,486 +6,230 @@
 <title>云梯 · 云计算一体化学习平台</title>
 <style>
 :root{
-  --aws-navy:#232f3e; --aws-navy2:#161d26; --aws-orange:#ec7211; --aws-orange-hover:#d65d00; --aws-orange-light:#fff4e8;
-  --aws-blue:#0972d3; --aws-blue-hover:#065299; --aws-blue-light:#f1f8ff; --aws-bg:#f2f3f3; --aws-surface:#ffffff;
-  --aws-border:#e1e4e9; --aws-border2:#c6cbd1; --aws-text:#16191f; --aws-text2:#414d5c; --aws-muted:#687078; --aws-dim:#8c959f;
-  --aws-green:#037f0c; --aws-green-bg:#e6f6e8; --aws-red:#c9151e; --aws-red-bg:#fbe9ea; --aws-amber:#8d6605; --aws-amber-bg:#fff7e0;
-  --aws-purple:#6b3fa0; --aws-purple-bg:#f4effa; --aws-teal:#0f6b6b; --aws-teal-bg:#e6f7f5;
-  --radius:10px;
+  --bg:#f6f8fa; --surface:#ffffff; --border:#d0d7de; --border2:#afb8c1;
+  --text:#1f2328; --text2:#424a53; --muted:#59636e; --dim:#6e7781;
+  --blue:#0969da; --blue-hover:#0550ae; --blue-bg:#ddf4ff; --blue-border:#54aeff;
+  --green:#1a7f37; --green-bg:#dafbe1; --red:#cf222e; --red-bg:#ffebe9; --amber:#9a6700; --amber-bg:#fff8c5;
+  --radius:8px;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--aws-bg);color:var(--aws-text);font-family:"Open Sans","Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
-a{color:var(--aws-blue);text-decoration:none}
-a:hover{text-decoration:underline;color:var(--aws-blue-hover)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Microsoft YaHei","Segoe UI","PingFang SC","Noto Sans SC",system-ui,sans-serif;font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
 button{font-family:inherit;cursor:pointer}
 ::-webkit-scrollbar{width:9px;height:9px}
-::-webkit-scrollbar-thumb{background:#c6cbd1;border-radius:6px}
+::-webkit-scrollbar-thumb{background:#c6cbd1;border-radius:5px}
 ::-webkit-scrollbar-track{background:transparent}
 
-/* ===== 顶部 AWS 风格导航 ===== */
-.aws-top{height:52px;background:var(--aws-navy);color:#fff;display:flex;align-items:center;gap:14px;padding:0 18px;position:sticky;top:0;z-index:50}
-.top-left{display:flex;align-items:center;gap:6px;flex:0 0 auto}
-.aws-logo{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
-.logo-mark{width:30px;height:30px;border-radius:7px;background:linear-gradient(135deg,#ff9900,#ec7211);display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff}
-.logo-txt{font-size:17px;font-weight:800;color:#fff;letter-spacing:.5px}
-.logo-sub{font-size:11.5px;color:#c5cfdc;border-left:1px solid #4a5b70;padding-left:8px;margin-left:2px}
-.services-btn{border:0;background:transparent;color:#fff;font-size:13px;padding:7px 10px;border-radius:6px;margin-left:10px;display:flex;align-items:center;gap:5px}
-.services-btn:hover{background:#33465e}
-.top-search{flex:1;max-width:520px;position:relative;margin-left:8px}
-.top-search input{width:100%;height:34px;border-radius:7px;border:1px solid #4a5b70;background:#2c3b4f;color:#fff;padding:0 36px 0 12px;font-size:13px;outline:none}
-.top-search input::placeholder{color:#9aa8ba}
-.top-search input:focus{border-color:#55b2ff;background:#1d2b3d;box-shadow:0 0 0 2px rgba(9,114,211,.35)}
-.top-search .s-ico{position:absolute;right:11px;top:7px;font-size:13px;color:#9aa8ba;pointer-events:none}
-.top-right{display:flex;align-items:center;gap:14px;margin-left:auto;font-size:12.5px;color:#d5dbe3;flex:0 0 auto}
-.region{display:flex;align-items:center;gap:6px;white-space:nowrap}
-.region b{color:#fff;font-weight:600}
-.region .dot{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18)}
-.countdown{background:#3b2a14;border:1px solid #6b4a1b;color:#ffc46b;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap;font-size:12px}
-.top-link{color:#fff;font-size:12.5px;border:1px solid #54677f;border-radius:7px;padding:5px 10px;white-space:nowrap}
-.top-link:hover{background:#33465e;text-decoration:none;color:#fff}
+/* ===== 简洁顶栏（单行导航） ===== */
+.topbar-min{min-height:52px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;padding:0 20px;position:sticky;top:0;z-index:50}
+.brand-min{font-weight:700;font-size:16px;color:var(--text);white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:8px}
+.brand-min small{font-weight:400;font-size:12px;color:var(--muted);margin-left:2px}
+.nav-min{display:flex;align-items:center;gap:2px;overflow-x:auto;flex:1;scrollbar-width:none}
+.nav-min::-webkit-scrollbar{display:none}
+.nav-min button{border:0;background:transparent;color:var(--text);padding:8px 10px;font-size:13px;border-bottom:2px solid transparent;white-space:nowrap;border-radius:6px 6px 0 0}
+.nav-min button:hover{background:#f3f4f6}
+.nav-min button.on{color:var(--blue);border-bottom-color:var(--blue);font-weight:600}
+.top-right-min{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);white-space:nowrap}
+.top-right-min .online{color:var(--green)}
+.top-right-min #crumb{color:var(--text);font-weight:600}
 
-.aws-subbar{height:40px;background:#fff;border-bottom:1px solid var(--aws-border);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;position:sticky;top:52px;z-index:40;font-size:12.5px}
-.crumbs{color:var(--aws-muted);display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.crumbs span:first-child{cursor:pointer;color:var(--aws-blue)}
-.crumbs .sep{color:#aab4bf}
-.crumbs b{color:var(--aws-text)}
-.sub-right{display:flex;align-items:center;gap:12px;white-space:nowrap}
-.status-ok{color:var(--aws-green);font-weight:600}
-.sub-sep{color:#c6cbd1}
-.sub-right a{color:var(--aws-blue)}
-
-/* ===== 主体布局 ===== */
-.app-body{display:flex;min-height:calc(100vh - 92px)}
-.side{width:226px;flex:0 0 226px;background:#fff;border-right:1px solid var(--aws-border);position:sticky;top:92px;height:calc(100vh - 92px);overflow-y:auto;display:flex;flex-direction:column;z-index:30}
-.side-head{font-size:11px;letter-spacing:1.4px;color:var(--aws-muted);padding:14px 16px 4px;font-weight:700;text-transform:uppercase}
-.nav{display:flex;flex-direction:column;padding:2px 0 10px}
-.nav .navlab{font-size:10.5px;color:var(--aws-muted);letter-spacing:1.2px;padding:12px 16px 4px;font-weight:700}
-.nav button{border:0;background:transparent;color:var(--aws-text);text-align:left;padding:8px 14px 8px 16px;font-size:13px;display:flex;align-items:center;gap:9px;border-left:3px solid transparent;transition:.12s;width:100%}
-.nav button i{font-style:normal;width:18px;text-align:center;font-size:14px}
-.nav button:hover{background:#f2f4f6}
-.nav button.on{background:#e9f3ff;color:var(--aws-blue);border-left-color:var(--aws-blue);font-weight:700}
-.side-foot{margin-top:auto;padding:12px 15px;border-top:1px solid var(--aws-border);font-size:11px;color:var(--aws-muted);line-height:1.8;background:#fafbfc}
-.side-foot b{color:var(--aws-green)}
-
-.main{flex:1;min-width:0}
-.content{padding:20px 24px 60px;max-width:1400px;width:100%}
+.content{max-width:1480px;margin:0 auto;padding:16px 20px 50px;width:100%}
 .view{display:none}
 .view.on{display:block}
-@keyframes fadeUp{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 
-/* ===== 通用组件（Cloudscape 风格：细边框 + 蓝/橙动作色） ===== */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--aws-border2);background:#fff;color:var(--aws-text);padding:7px 13px;border-radius:8px;font-size:13px;font-weight:600;transition:.12s;text-decoration:none;white-space:nowrap;line-height:1.4}
-.btn:hover{background:#f7f8f8;border-color:#8c959f;text-decoration:none;color:var(--aws-text)}
-.btn.primary{background:var(--aws-orange);border-color:var(--aws-orange);color:#fff}
-.btn.primary:hover{background:var(--aws-orange-hover);border-color:var(--aws-orange-hover);color:#fff}
-.btn.blue{background:var(--aws-blue);border-color:var(--aws-blue);color:#fff}
-.btn.blue:hover{background:var(--aws-blue-hover);border-color:var(--aws-blue-hover);color:#fff}
-.btn.amber{background:#ff9900;border-color:#e88b00;color:#16191f}
-.btn.amber:hover{background:#e88b00;color:#16191f}
+/* ===== 基础组件 ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--border2);background:#fff;color:var(--text);padding:6px 12px;border-radius:7px;font-size:13px;font-weight:500;transition:.12s;text-decoration:none;white-space:nowrap;line-height:1.4}
+.btn:hover{background:#f3f4f6;text-decoration:none;color:var(--text)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{background:var(--blue-hover);border-color:var(--blue-hover);color:#fff}
+.btn.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.blue:hover{background:var(--blue-hover);color:#fff}
+.btn.amber{background:#fff;border-color:var(--border2);color:var(--text)}
 .btn.ghost{background:transparent;border-color:transparent}
-.btn.sm{padding:4px 10px;font-size:12px;border-radius:7px}
-.btn.lg{padding:10px 18px;font-size:14px;border-radius:9px}
-.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:1px 8px;border-radius:999px;background:#e9f3ff;color:var(--aws-blue);border:1px solid #b8d6f5;font-weight:600;white-space:nowrap}
-.badge.green{background:var(--aws-green-bg);color:var(--aws-green);border-color:#a8dbb0}
-.badge.amber{background:var(--aws-amber-bg);color:var(--aws-amber);border-color:#e6c76a}
-.badge.red{background:var(--aws-red-bg);color:var(--aws-red);border-color:#f0a3a7}
-.badge.purple{background:var(--aws-purple-bg);color:var(--aws-purple);border-color:#cdb6e6}
-h2.sec{font-size:18px;margin:26px 0 12px;display:flex;align-items:center;gap:8px;color:var(--aws-text);font-weight:700;letter-spacing:.1px}
-h2.sec::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--aws-orange)}
-h2.sec small{font-weight:400;font-size:12px;color:var(--aws-muted);margin-left:2px}
+.btn.sm{padding:4px 10px;font-size:12px}
+.btn.lg{padding:8px 16px;font-size:13.5px}
+.badge{display:inline-flex;align-items:center;font-size:11px;padding:1px 7px;border-radius:999px;background:#eff1f3;color:var(--text2);border:1px solid var(--border);white-space:nowrap}
+.badge.green{background:var(--green-bg);color:var(--green);border-color:#aceebb}
+.badge.amber{background:var(--amber-bg);color:var(--amber);border-color:#eac54f}
+.badge.red{background:var(--red-bg);color:var(--red);border-color:#ff8182}
+.badge.purple{background:#fbefff;color:#8250df;border-color:#d8b9ff}
+h2.sec{font-size:17px;margin:24px 0 12px;display:flex;align-items:baseline;gap:8px;color:var(--text);font-weight:700}
+h2.sec small{font-weight:400;font-size:12px;color:var(--muted)}
 .grid{display:grid;gap:12px}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.card{background:var(--aws-surface);border:1px solid var(--aws-border);border-radius:var(--radius);padding:16px;transition:.12s}
-.card:hover{border-color:#b6c2d0;box-shadow:0 3px 10px rgba(22,25,31,.06)}
-a.card{display:block;color:var(--aws-text);text-decoration:none}
-a.card:hover{border-color:var(--aws-blue);box-shadow:0 4px 12px rgba(9,114,211,.1)}
-.card h3{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:7px;color:var(--aws-text)}
-.card p{margin:0;color:var(--aws-text2);font-size:12.8px;line-height:1.75}
-.card code,.doc code,code{background:#f1f3f5;color:#c7254e;padding:1px 5px;border-radius:4px;font-family:Consolas,"Cascadia Code",monospace;font-size:12.2px}
-.hint{font-size:12px;color:var(--aws-muted)}
-.empty{padding:40px 20px;text-align:center;color:var(--aws-muted)}
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.card:hover{border-color:var(--border2)}
+a.card{display:block;color:var(--text);text-decoration:none}
+a.card:hover{border-color:var(--blue)}
+.card h3{margin:0 0 5px;font-size:14.5px;font-weight:600;color:var(--text)}
+.card p{margin:0;color:var(--text2);font-size:12.8px;line-height:1.75}
+code{background:#eff1f3;color:#1f2328;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:12.2px}
+.hint{font-size:12px;color:var(--muted)}
+.empty{padding:36px 16px;text-align:center;color:var(--muted)}
+.hero{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px}
+.hero h1{margin:0 0 6px;font-size:19px;color:var(--text);font-weight:700}
+.hero p{margin:0;color:var(--text2);font-size:13px;max-width:900px}
+.hero .hb{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 
-/* ===== 首页欢迎区 ===== */
-.hero{background:linear-gradient(135deg,#ffffff 0%,#f4f9ff 65%,#fff4e8 100%);border:1px solid var(--aws-border);border-left:5px solid var(--aws-orange);border-radius:12px;padding:22px 24px;box-shadow:0 2px 6px rgba(22,25,31,.04)}
-.hero h1{margin:0 0 8px;font-size:24px;letter-spacing:-.2px;color:var(--aws-navy);line-height:1.35}
-.hero p{margin:0;color:var(--aws-text2);font-size:13.5px;max-width:860px;line-height:1.8}
-.hero .hb{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
-.welcome{display:flex;gap:24px;justify-content:space-between;align-items:center;padding:24px 26px}
-.welcome-left{flex:1;min-width:0}
-.eyebrow{font-size:11.5px;font-weight:700;letter-spacing:1.2px;color:var(--aws-orange);margin-bottom:6px;text-transform:uppercase}
-.hero-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:12px;color:var(--aws-muted)}
-.welcome-right{flex:0 0 210px}
-.countdown-card{background:var(--aws-navy);color:#fff;border-radius:12px;padding:18px 18px 14px;text-align:center;border:1px solid #34465d;box-shadow:0 6px 16px rgba(22,25,31,.15);position:relative;overflow:hidden}
-.countdown-card::after{content:"";position:absolute;right:-28px;top:-28px;width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,rgba(236,114,17,.35),transparent 70%)}
-.cd-label{font-size:12px;color:#c5cfdc;letter-spacing:1px}
-.cd-num{font-size:46px;font-weight:800;line-height:1.15;color:#ffb84d;font-family:"Segoe UI",Consolas,sans-serif}
-.cd-unit{font-size:12px;color:#c5cfdc;margin-top:-4px}
-.cd-date{font-size:11px;color:#9aa8ba;margin-top:6px;border-top:1px solid #3b4d63;padding-top:7px}
-.cd-tip{font-size:11px;color:#ffd79c;margin-top:6px;line-height:1.5}
-
-/* ===== 指标卡 ===== */
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
-.stat{background:var(--aws-surface);border:1px solid var(--aws-border);border-radius:10px;padding:14px 16px 13px;position:relative}
-.stat-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
-.stat .l{font-size:12px;color:var(--aws-muted);font-weight:600}
-.stat .stat-ico{font-size:15px;width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center}
-.stat-ico.blue{background:#e9f3ff}.stat-ico.green{background:var(--aws-green-bg)}.stat-ico.amber{background:var(--aws-amber-bg)}.stat-ico.red{background:var(--aws-red-bg)}
-.stat .n{font-size:25px;font-weight:800;color:var(--aws-text);letter-spacing:.2px;line-height:1.25}
-.stat .n small{font-size:13px;color:var(--aws-muted);font-weight:500;margin-left:2px}
-.bar{height:6px;border-radius:6px;background:#e9ebed;overflow:hidden;margin-top:8px}
-.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#0972d3,#38a3ff);transition:width .25s}
-.bar i.g-green{background:linear-gradient(90deg,#037f0c,#34a853)}
-.bar i.g-amber{background:linear-gradient(90deg,#d97706,#f59e0b)}
-.bar i.g-red{background:linear-gradient(90deg,#c9151e,#ef4444)}
-
-/* ===== 首页两列 ===== */
-.home-cols{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;margin-top:2px}
-.plan-card{background:#fff;border:1px solid var(--aws-border);border-radius:12px;overflow:hidden}
-.plan-head{background:linear-gradient(100deg,#232f3e 0%,#1d4b7a 70%,#0f6b6b 100%);color:#fff;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:16px}
-.plan-badge{display:inline-block;background:var(--aws-orange);color:#fff;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;margin-bottom:6px}
-.plan-head h3{margin:0 0 4px;font-size:17px;color:#fff}
-.plan-head p{margin:0;color:#c5d4e6;font-size:12.5px}
-.plan-ring{width:68px;height:68px;border-radius:50%;flex:0 0 68px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff;background:conic-gradient(#ff9900 0deg,#33465e 0deg);position:relative}
-.plan-ring::before{content:"";position:absolute;inset:6px;border-radius:50%;background:#1b2a3d}
-.plan-ring span{position:relative;z-index:1}
-.plan-steps{padding:14px 18px 4px}
-.plan-step{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #edf0f2}
-.plan-step:last-child{border-bottom:0}
-.ps-num{width:26px;height:26px;border-radius:7px;background:#eef3f8;color:var(--aws-blue);font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;flex:0 0 26px}
-.ps-info{flex:1;min-width:0}
-.ps-info b{font-size:13px;display:block;color:var(--aws-text)}
-.ps-info small{font-size:11.5px;color:var(--aws-muted)}
-.ps-bar{height:5px;background:#e9ebed;border-radius:5px;overflow:hidden;margin-top:4px}
-.ps-bar i{display:block;height:100%;border-radius:5px;background:var(--aws-blue);transition:width .25s}
-.plan-foot{padding:10px 18px 16px;display:flex;gap:8px;flex-wrap:wrap}
-
-/* ===== 服务网格 ===== */
-.services-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.svc-card{display:flex;gap:12px;align-items:flex-start;text-align:left;background:#fff;border:1px solid var(--aws-border);border-radius:10px;padding:13px 14px;transition:.12s;width:100%;font-family:inherit}
-.svc-card:hover{border-color:var(--aws-blue);box-shadow:0 4px 12px rgba(9,114,211,.1);transform:translateY(-1px)}
-.svc-icon{width:40px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 40px}
-.svc-icon.blue{background:#e9f3ff}.svc-icon.orange{background:#fff0e1}.svc-icon.amber{background:#fff7e0}.svc-icon.purple{background:#f4effa}.svc-icon.red{background:#fbe9ea}.svc-icon.teal{background:#e6f7f5}.svc-icon.cyan{background:#e6f6fb}.svc-icon.slate{background:#eef1f5}.svc-icon.violet{background:#f0ecfb}.svc-icon.green{background:#e6f6e8}
-.svc-body{flex:1;min-width:0}
-.svc-body b{font-size:13.5px;color:var(--aws-text);display:block;line-height:1.35}
-.svc-body .svc-tag{font-size:10.5px;color:var(--aws-blue);background:#eef6ff;border:1px solid #cfe4fa;border-radius:999px;padding:0 6px;margin-left:5px;font-weight:600;white-space:nowrap}
-.svc-body p{margin:4px 0 0;font-size:12px;color:var(--aws-muted);line-height:1.55}
-
-/* ===== 右侧 TODO ===== */
-.todo-card{background:#fff;border:1px solid var(--aws-border);border-radius:12px;overflow:hidden}
-.todo-item{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #edf0f2;cursor:pointer;transition:.12s}
-.todo-item:last-child{border-bottom:0}
-.todo-item:hover{background:#f4f9ff}
-.todo-num{width:26px;height:26px;border-radius:50%;background:var(--aws-orange);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex:0 0 26px}
-.todo-item b{font-size:13px;display:block}
-.todo-item p{margin:0;font-size:11.5px;color:var(--aws-muted)}
-.todo-item .arrow{margin-left:auto;color:var(--aws-blue);font-weight:700}
-.quick-local{display:flex;flex-direction:column;gap:7px}
-.quick-local a{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--aws-border);border-radius:9px;padding:9px 12px;color:var(--aws-text);text-decoration:none;font-size:12.5px;transition:.12s}
-.quick-local a:hover{border-color:var(--aws-blue);background:var(--aws-blue-light)}
-.quick-local a>span:first-child{font-size:18px}
-.quick-local b{display:block;font-size:12.5px}
-.quick-local small{color:var(--aws-muted);font-size:11px}
-.quick-local a>span:last-child{margin-left:auto;color:var(--aws-blue);font-weight:700}
-.tip-card{margin-top:10px;background:#fffaf2;border:1px solid #f1d8b0;border-radius:10px;padding:12px 14px;font-size:12px;color:#5c4a2a;line-height:1.8}
-.tip-card b{display:block;color:#8d5b0a;margin-bottom:3px}
-
-/* ===== 六科真机卡 ===== */
-.track{display:flex;flex-direction:column;gap:8px;padding:14px 15px}
-.track .ic{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:19px;background:#eef4fb;border:1px solid #d5e4f0;flex:0 0 auto}
-.track .top{display:flex;align-items:center;gap:10px}
-.track .meta{flex:1;min-width:0}
-.track .meta b{display:block;font-size:13.5px;color:var(--aws-text)}
-.track .meta span{font-size:11.8px;color:var(--aws-muted);display:block;line-height:1.5}
-.track .cta{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:auto;padding-top:4px}
+/* ===== 真机工作台（主页面） ===== */
+.wb{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;align-items:start}
+.wb-side{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:10px;position:sticky;top:66px}
+.wb-side-title{font-size:12px;color:var(--muted);padding:4px 8px 8px;border-bottom:1px solid var(--border);margin-bottom:6px}
+.wb-tabs{display:flex;flex-direction:column;gap:2px}
+.wb-tab{width:100%;text-align:left;border:0;background:transparent;color:var(--text);padding:8px 10px;border-radius:6px;font-size:13px;border-left:3px solid transparent;line-height:1.35}
+.wb-tab:hover{background:#f3f4f6}
+.wb-tab.on{background:var(--blue-bg);color:var(--blue);border-left-color:var(--blue);font-weight:600}
+.wb-tab small{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:1px}
+.wb-help{margin-top:10px;padding:10px 8px 2px;border-top:1px solid var(--border);font-size:11.5px;color:var(--muted);line-height:1.7}
+.wb-help b{color:var(--text)}
+.wb-help p{margin:4px 0}
+.wb-help code{display:inline-block;word-break:break-all;line-height:1.5;margin-top:2px}
+.wb-main{background:#fff;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;min-width:0}
+.wb-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.wb-title b{font-size:15px;color:var(--text)}
+.wb-title span{font-size:12px;color:var(--muted);margin-left:8px}
+.wb-actions{display:flex;gap:6px}
+.lab-status{display:flex;align-items:center;gap:7px;padding:6px 14px;font-size:12px;color:var(--green);background:#f3faf4;border-bottom:1px solid var(--border)}
+.lab-status .dot{width:7px;height:7px;border-radius:50%;background:#1a7f37;flex:0 0 7px}
+.lab-status.warn{background:var(--amber-bg);color:var(--amber)}
+.lab-status.warn .dot{background:#9a6700}
+#labFrame{width:100%;height:calc(100vh - 185px);min-height:560px;border:0;background:#fff;display:block}
 
 /* ===== 7天路线 ===== */
-.day{display:flex;gap:14px;padding:15px 16px;margin-bottom:11px;background:#fff;border:1px solid var(--aws-border);border-radius:11px}
-.day.done{border-color:#a8dbb0;background:linear-gradient(90deg,#f3fbf4,#fff 55%)}
-.day .num{width:54px;flex:0 0 54px;height:54px;border-radius:10px;background:linear-gradient(135deg,#232f3e,#1d4b7a);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;color:#fff}
-.day.done .num{background:linear-gradient(135deg,#037f0c,#2e9e4f)}
-.day .num b{font-size:17px}.day .num span{font-size:9px;color:#c9d8e8;letter-spacing:1px}.day.done .num span{color:#d6f5da}
+.day{display:flex;gap:14px;padding:14px 16px;margin-bottom:10px;background:#fff;border:1px solid var(--border);border-radius:var(--radius)}
+.day.done{border-color:#aceebb;background:#f6fdf7}
+.day .num{width:52px;flex:0 0 52px;height:52px;border-radius:8px;background:#eff1f3;border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;color:var(--text)}
+.day.done .num{background:var(--green-bg);border-color:#aceebb;color:var(--green)}
+.day .num b{font-size:15px}.day .num span{font-size:9px;letter-spacing:.5px}
 .day .body{flex:1;min-width:0}
-.day h3{margin:0 0 3px;font-size:14.5px;color:var(--aws-text)}
-.day .goal{font-size:12.5px;color:var(--aws-text2);margin-bottom:6px}
-.day ul{list-style:none;margin:8px 0 10px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 18px}
-.day li{font-size:12.5px;color:#2c3e50;display:flex;gap:7px;align-items:flex-start;cursor:pointer;padding:1px 0}
-.day li input{margin-top:3px;accent-color:var(--aws-blue)}
-.day li.ck{color:var(--aws-dim);text-decoration:line-through}
+.day h3{margin:0 0 3px;font-size:14.5px;font-weight:600}
+.day .goal{font-size:12.5px;color:var(--text2);margin-bottom:5px}
+.day ul{list-style:none;margin:8px 0 10px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px}
+.day li{font-size:12.5px;color:var(--text);display:flex;gap:7px;align-items:flex-start;cursor:pointer}
+.day li input{margin-top:3px;accent-color:var(--blue)}
+.day li.ck{color:var(--dim);text-decoration:line-through}
 .day .links{display:flex;gap:6px;flex-wrap:wrap}
+.bar{height:6px;border-radius:5px;background:#e6e9ed;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;border-radius:5px;background:var(--blue);transition:width .25s}
 
-/* ===== 课程中心 / 考场模拟 split ===== */
-.split{display:grid;grid-template-columns:270px minmax(0,1fr);gap:14px;align-items:start}
-.listbox{background:#fff;border:1px solid var(--aws-border);border-radius:11px;max-height:76vh;overflow:auto;padding:6px}
-.listbox .grp{font-size:10.5px;color:var(--aws-muted);padding:10px 9px 4px;letter-spacing:1.2px;font-weight:700;text-transform:uppercase}
-.item{display:flex;gap:8px;width:100%;text-align:left;border:0;background:transparent;color:var(--aws-text);padding:8px 10px;border-radius:8px;font-size:12.6px;line-height:1.5;align-items:flex-start}
-.item:hover{background:#f2f4f6}
-.item.on{background:#e9f3ff;color:var(--aws-blue);font-weight:600;box-shadow:inset 3px 0 0 var(--aws-blue)}
+/* ===== 课程中心 / 模拟考场 split ===== */
+.split{display:grid;grid-template-columns:260px minmax(0,1fr);gap:12px;align-items:start}
+.listbox{background:#fff;border:1px solid var(--border);border-radius:var(--radius);max-height:76vh;overflow:auto;padding:6px}
+.listbox .grp{font-size:11px;color:var(--muted);padding:10px 8px 4px;font-weight:600}
+.item{display:flex;gap:7px;width:100%;text-align:left;border:0;background:transparent;color:var(--text);padding:8px 9px;border-radius:6px;font-size:12.8px;line-height:1.5;align-items:flex-start}
+.item:hover{background:#f3f4f6}
+.item.on{background:var(--blue-bg);color:var(--blue);font-weight:600}
 .item .ico{flex:0 0 auto}
-.item .dot{margin-left:auto;color:var(--aws-green);font-size:12px;font-weight:700}
-.viewer{background:#fff;border:1px solid var(--aws-border);border-radius:11px;overflow:hidden;min-height:420px}
-.viewer .vhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 15px;border-bottom:1px solid var(--aws-border);background:#fafbfc;flex-wrap:wrap}
-.viewer .vhead b{font-size:14px;color:var(--aws-text)}
+.item .dot{margin-left:auto;color:var(--green);font-size:12px}
+.viewer{background:#fff;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;min-height:420px}
+.viewer .vhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border);background:#f6f8fa;flex-wrap:wrap}
+.viewer .vhead b{font-size:14px}
 .viewer iframe{width:100%;height:73vh;border:0;background:#fff;display:block}
-.doc{padding:22px 28px 40px;max-height:76vh;overflow:auto;line-height:1.85;font-size:14px;color:var(--aws-text);background:#fff}
-.doc h1{font-size:22px;border-bottom:1px solid var(--aws-border);padding-bottom:10px;margin-top:4px;color:var(--aws-navy)}
-.doc h2{font-size:18px;margin-top:26px;color:var(--aws-navy)}
-.doc h3{font-size:15.5px;margin-top:20px;color:#1d3550}
-.doc h4{font-size:14px;color:#294a68}
-.doc p{color:#26323f}
-.doc code{background:#f1f3f5;color:#b42318;padding:1px 6px;border-radius:4px;font-family:Consolas,"Cascadia Code",monospace;font-size:12.5px}
-.doc pre{background:#161d26;border:1px solid #2a3a4d;border-radius:9px;padding:13px 15px;overflow:auto;margin:12px 0}
-.doc pre code{background:transparent;padding:0;color:#c9f2e3;font-size:12.5px;white-space:pre}
-.doc blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid var(--aws-blue);background:var(--aws-blue-light);border-radius:0 7px 7px 0;color:#27445f}
-.doc blockquote p{margin:4px 0;color:#27445f}
+.doc{padding:20px 26px 36px;max-height:76vh;overflow:auto;line-height:1.85;font-size:14px;color:var(--text);background:#fff}
+.doc h1{font-size:21px;border-bottom:1px solid var(--border);padding-bottom:9px;margin-top:4px}
+.doc h2{font-size:18px;margin-top:24px}
+.doc h3{font-size:15.5px;margin-top:18px}
+.doc h4{font-size:14px}
+.doc p{color:var(--text2)}
+.doc code{background:#eff1f3;color:#1f2328;padding:1px 6px;border-radius:4px;font-family:Consolas,monospace;font-size:12.5px}
+.doc pre{background:#f6f8fa;border:1px solid var(--border);border-radius:7px;padding:12px 14px;overflow:auto;margin:12px 0}
+.doc pre code{background:transparent;padding:0;color:var(--text);font-size:12.5px;white-space:pre}
+.doc blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid var(--border2);background:#f6f8fa;color:var(--text2)}
+.doc blockquote p{margin:4px 0}
 .doc table{border-collapse:collapse;width:100%;margin:12px 0;font-size:12.8px}
-.doc th,.doc td{border:1px solid var(--aws-border2);padding:7px 9px;text-align:left;vertical-align:top}
-.doc th{background:#f1f4f8;color:var(--aws-navy)}
+.doc th,.doc td{border:1px solid var(--border);padding:7px 9px;text-align:left;vertical-align:top}
+.doc th{background:#f6f8fa}
 .doc tr:nth-child(even) td{background:#fafbfc}
-.doc ul,.doc ol{padding-left:22px;color:#26323f}
+.doc ul,.doc ol{padding-left:22px;color:var(--text2)}
 .doc li{margin:3px 0}
-.doc hr{border:0;border-top:1px solid var(--aws-border);margin:20px 0}
-.doc a{color:var(--aws-blue);word-break:break-all}
+.doc hr{border:0;border-top:1px solid var(--border);margin:18px 0}
+.doc a{color:var(--blue)}
 
 /* ===== 题库 ===== */
 .bankbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
-.seg{display:inline-flex;background:#fff;border:1px solid var(--aws-border);border-radius:9px;padding:3px;gap:2px;flex-wrap:wrap}
-.seg button{border:0;background:transparent;color:var(--aws-text2);padding:6px 12px;border-radius:7px;font-size:12.5px;font-weight:600}
-.seg button.on{background:#e9f3ff;color:var(--aws-blue)}
-.seg button:hover{color:var(--aws-blue)}
-select{background:#fff;border:1px solid var(--aws-border2);color:var(--aws-text);border-radius:8px;padding:7px 10px;font-size:12.5px;outline:none}
-select:focus{border-color:var(--aws-blue);box-shadow:0 0 0 2px rgba(9,114,211,.15)}
-.qcard{background:#fff;border:1px solid var(--aws-border);border-radius:12px;padding:22px 24px;min-height:330px}
-.qmeta{display:flex;gap:8px;align-items:center;color:var(--aws-muted);font-size:12px;margin-bottom:12px;flex-wrap:wrap}
-.qtext{font-size:16.5px;font-weight:700;line-height:1.75;margin-bottom:16px;color:var(--aws-text)}
-.opts{display:flex;flex-direction:column;gap:9px}
-.opt{display:flex;align-items:flex-start;gap:10px;text-align:left;border:1px solid var(--aws-border2);background:#fff;color:var(--aws-text);border-radius:9px;padding:11px 14px;font-size:14px;line-height:1.65;transition:.12s;width:100%}
-.opt:hover{border-color:var(--aws-blue);background:var(--aws-blue-light)}
-.opt .key{flex:0 0 24px;height:24px;border-radius:6px;background:#eef1f5;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--aws-text2)}
-.opt.sel{border-color:var(--aws-blue);background:#e9f3ff}
-.opt.sel .key{background:var(--aws-blue);color:#fff}
-.opt.ok{border-color:#34a853;background:#e6f4ea;color:#0d652d}
-.opt.ok .key{background:#34a853;color:#fff}
-.opt.bad{border-color:#d93025;background:#fce8e6;color:#a50e0e}
-.opt.bad .key{background:#d93025;color:#fff}
+.seg{display:inline-flex;background:#fff;border:1px solid var(--border);border-radius:7px;padding:2px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;color:var(--text2);padding:6px 12px;border-radius:5px;font-size:12.5px}
+.seg button.on{background:var(--blue-bg);color:var(--blue);font-weight:600}
+select{background:#fff;border:1px solid var(--border2);color:var(--text);border-radius:6px;padding:6px 9px;font-size:12.5px;outline:none}
+.qcard{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;min-height:320px}
+.qmeta{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:12px;margin-bottom:10px;flex-wrap:wrap}
+.qtext{font-size:16px;font-weight:600;line-height:1.7;margin-bottom:14px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:flex-start;gap:10px;text-align:left;border:1px solid var(--border2);background:#fff;color:var(--text);border-radius:7px;padding:10px 13px;font-size:14px;line-height:1.6;transition:.1s;width:100%}
+.opt:hover{border-color:var(--blue);background:#f6fbff}
+.opt .key{flex:0 0 23px;height:23px;border-radius:5px;background:#eff1f3;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--text2)}
+.opt.sel{border-color:var(--blue);background:var(--blue-bg)}
+.opt.sel .key{background:var(--blue);color:#fff}
+.opt.ok{border-color:#4ac26b;background:#dafbe1;color:#116329}
+.opt.ok .key{background:#1a7f37;color:#fff}
+.opt.bad{border-color:#ff8182;background:#ffebe9;color:#a40e26}
+.opt.bad .key{background:#cf222e;color:#fff}
 .opt.dis{pointer-events:none;opacity:.85}
-.feedback{margin-top:14px;padding:11px 14px;border-radius:9px;font-size:13.5px;line-height:1.7}
-.feedback.ok{background:var(--aws-green-bg);border:1px solid #a8dbb0;color:#0d652d}
-.feedback.bad{background:var(--aws-red-bg);border:1px solid #f0a3a7;color:#a50e0e}
-.qfoot{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
+.feedback{margin-top:12px;padding:10px 12px;border-radius:6px;font-size:13.5px;line-height:1.7}
+.feedback.ok{background:#dafbe1;border:1px solid #aceebb;color:#116329}
+.feedback.bad{background:#ffebe9;border:1px solid #ff8182;color:#a40e26}
+.qfoot{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:14px;flex-wrap:wrap}
 .qnav{display:flex;gap:8px}
 .examtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.timer{font-family:Consolas,monospace;font-size:18px;color:#b45309;font-weight:700;background:#fff7e0;padding:3px 12px;border-radius:8px;border:1px solid #e6c76a}
-.result{background:#fff;border:1px solid var(--aws-border);border-radius:12px;padding:24px}
-.scorebig{font-size:46px;font-weight:800;background:linear-gradient(90deg,#0972d3,#0f8f8f);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1}
+.timer{font-family:Consolas,monospace;font-size:17px;color:var(--text);font-weight:700;background:#eff1f3;padding:3px 11px;border-radius:6px;border:1px solid var(--border)}
+.result{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:22px}
+.scorebig{font-size:44px;font-weight:800;color:var(--blue);line-height:1.1}
 
-/* ===== 资料库 ===== */
-.libbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.libbar input{flex:1;min-width:220px;background:#fff;border:1px solid var(--aws-border2);color:var(--aws-text);border-radius:9px;padding:9px 13px;font-size:13px;outline:none}
-.libbar input:focus{border-color:var(--aws-blue);box-shadow:0 0 0 2px rgba(9,114,211,.15)}
-.libcount{font-size:12px;color:var(--aws-muted);margin:0 0 8px 2px}
-
-/* ===== 外部 lab cards / code ===== */
+/* ===== 资料库 / 其他 ===== */
+.libbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.libbar input{flex:1;min-width:220px;background:#fff;border:1px solid var(--border2);color:var(--text);border-radius:7px;padding:8px 12px;font-size:13px;outline:none}
+.libbar input:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(9,105,218,.15)}
+.codebox{background:#f6f8fa;border:1px solid var(--border);border-radius:7px;padding:11px 13px;font-family:Consolas,monospace;font-size:12.5px;color:var(--text);white-space:pre-wrap;word-break:break-all;margin:10px 0;line-height:1.7}
+.tree{background:#f6f8fa;border:1px solid var(--border);border-radius:7px;padding:12px 14px;overflow:auto;font-family:Consolas,monospace;font-size:12px;color:var(--text);line-height:1.75;margin:8px 0 0;white-space:pre}
 .labcard{display:flex;flex-direction:column;gap:8px}
 .labcard .row{display:flex;gap:7px;flex-wrap:wrap;margin-top:auto;padding-top:6px;align-items:center}
-.codebox{background:#161d26;border:1px solid #2a3a4d;border-radius:9px;padding:12px 14px;font-family:Consolas,monospace;font-size:12.5px;color:#c9f2e3;white-space:pre-wrap;word-break:break-all;margin:10px 0;line-height:1.7}
-.tree{background:#161d26;border:1px solid #2a3a4d;border-radius:9px;padding:13px 15px;overflow:auto;font-family:Consolas,monospace;font-size:12px;color:#d5e6f5;line-height:1.75;margin:8px 0 0;white-space:pre}
 
-
-/* ===== 真机实训内嵌工作台 ===== */
-.quick-local a{cursor:pointer}
-.labs-layout{display:flex;flex-direction:column;gap:12px}
-.labs-head{background:#fff;border:1px solid var(--aws-border);border-radius:12px;padding:14px 16px}
-.lab-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.lab-tab{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--aws-border2);background:#fff;color:var(--aws-text);border-radius:8px;padding:7px 11px;font-size:12.5px;font-weight:600;transition:.12s}
-.lab-tab:hover{border-color:var(--aws-blue);background:var(--aws-blue-light)}
-.lab-tab.on{background:var(--aws-blue);border-color:var(--aws-blue);color:#fff}
-.lab-viewer iframe{width:100%;height:calc(100vh - 335px);min-height:540px;border:0;background:#fff;display:block}
-.lab-status{display:flex;align-items:center;gap:8px;padding:7px 15px;font-size:12px;color:#0d652d;background:#f3faf4;border-bottom:1px solid var(--aws-border)}
-.lab-status .dot{width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block;flex:0 0 8px}
-.lab-status.warn{background:#fff8e8;color:#7a5a0b}
-.lab-status.warn .dot{background:#f59e0b}
-.lab-help{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--aws-muted);margin-top:8px}
-@media(max-width:820px){.lab-viewer iframe{height:70vh;min-height:440px}}
-
-/* ===== 响应式 ===== */
-@media(max-width:1120px){
-  .home-cols{grid-template-columns:1fr}
-  .welcome-right{flex:0 0 180px}
-  .services-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(max-width:1020px){
+@media(max-width:960px){
   .g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(2,1fr)}
   .split{grid-template-columns:1fr}.listbox{max-height:240px}
-  .region{display:none}
+  .wb{grid-template-columns:1fr}
+  .wb-side{position:static;max-height:none}
+  .wb-tabs{flex-direction:row;flex-wrap:wrap}
+  .wb-tab{width:auto;border-left:0;border:1px solid var(--border);padding:6px 10px;font-size:12.5px}
+  .wb-tab.on{border-color:var(--blue)}
+  .wb-tab small{display:none}
+  .wb-help{display:none}
 }
-@media(max-width:820px){
-  .aws-top{height:auto;min-height:52px;flex-wrap:wrap;padding:8px 12px;gap:8px}
-  .top-search{order:3;flex:1 1 100%;max-width:none;margin:0}
-  .logo-sub,.top-link{display:none}
-  .aws-subbar{position:static;height:auto;padding:7px 12px;flex-wrap:wrap}
-  .sub-right{display:none}
-  .app-body{flex-direction:column}
-  .side{width:100%;flex:none;height:auto;position:static;border-right:0;border-bottom:1px solid var(--aws-border)}
-  .side-head,.side-foot{display:none}
-  .nav{flex-direction:row;overflow-x:auto;padding:6px 8px}
-  .nav .navlab{display:none}.nav button{white-space:nowrap;width:auto;padding:7px 11px;border-left:0;border-bottom:2px solid transparent;border-radius:6px}
-  .nav button.on{border-bottom-color:var(--aws-blue);box-shadow:none}
-  .content{padding:14px 12px 50px}
+@media(max-width:680px){
+  .topbar-min{flex-wrap:wrap;padding:8px 12px;gap:8px}
+  .brand-min small{display:none}
+  .nav-min{order:3;flex:1 1 100%}
+  .top-right-min{font-size:11px}
+  .content{padding:12px 12px 40px}
   .g2,.g3,.g4{grid-template-columns:1fr}
-  .stats{grid-template-columns:repeat(2,1fr)}
-  .welcome{flex-direction:column;align-items:stretch}
-  .welcome-right{flex:none}
-  .services-grid{grid-template-columns:1fr}
   .day ul{grid-template-columns:1fr}
-  .hero h1{font-size:19px}
-  .plan-head{flex-direction:column;align-items:flex-start}
+  #labFrame{height:72vh;min-height:420px}
 }
 </style>
 </head>
 <body>
-<header class="aws-top">
-  <div class="top-left">
-    <div class="aws-logo" onclick="go('home')">
-      <span class="logo-mark">☁</span>
-      <span class="logo-txt">云梯</span>
-      <span class="logo-sub">云计算学习控制台</span>
-    </div>
-    <button class="services-btn" onclick="go('home')">☰ 服务</button>
-  </div>
-  <div class="top-search">
-    <input id="globalSearchInput" placeholder="搜索课程、题库、165 篇资料…（按 Enter）" onkeydown="if(event.key==='Enter')globalSearch()">
-    <span class="s-ico">🔍</span>
-  </div>
-  <div class="top-right">
-    <div class="region"><span class="dot"></span> 美国东部（弗吉尼亚北部） <b>us-east-1</b></div>
-    <div class="countdown" id="topCountdown">距省赛 -- 天</div>
-    <a class="top-link" href="javascript:void(0)" onclick="go('labs')">🖥 本地实训工作台</a>
-  </div>
+<header class="topbar-min">
+  <div class="brand-min" onclick="go('labs')">云计算学习平台<small>本地真机 · 零基础速通</small></div>
+  <nav class="nav-min" id="nav">
+    <button data-v="labs">真机工作台</button>
+    <button data-v="path">7天路线</button>
+    <button data-v="courses">课程</button>
+    <button data-v="bank">题库 226</button>
+    <button data-v="scenario">情境闯关</button>
+    <button data-v="exam">模拟考场</button>
+    <button data-v="library">资料库</button>
+    <button data-v="papers">试卷</button>
+    <button data-v="source">源码</button>
+    <button data-v="ai">AI智学台</button>
+  </nav>
+  <div class="top-right-min"><span class="online">● 本地环境运行中</span><span id="crumb">真机工作台</span></div>
 </header>
 
-<div class="aws-subbar">
-  <div class="crumbs"><span onclick="go('home')">☰ 云梯控制台</span><span class="sep">/</span><b id="crumb">学习总览</b></div>
-  <div class="sub-right">
-    <span class="status-ok">● 真实环境在线 · localhost:8766</span>
-    <span class="sub-sep">|</span>
-    <a href="javascript:void(0)" onclick="openLab('coach')">手把手带学</a>
-    <a href="javascript:void(0)" onclick="openLab('terminal')">真实终端</a>
-    <a href="https://github.com/taimagongjie/cloud-computing-quest" target="_blank">GitHub 源码</a>
-  </div>
-</div>
-
-<div class="app-body">
-  <aside class="side">
-    <div class="side-head">学习控制台</div>
-    <nav class="nav" id="nav">
-      <div class="navlab">学习主线</div>
-      <button data-v="home"><i>🏠</i>学习总览</button>
-      <button data-v="path"><i>🗺️</i>7 天通关路线</button>
-      <button data-v="courses"><i>📚</i>课程中心</button>
-      <div class="navlab">刷题 · 考场</div>
-      <button data-v="bank"><i>⚡</i>理论题库 226</button>
-      <button data-v="scenario"><i>🎮</i>情境闯关 60</button>
-      <button data-v="exam"><i>🏆</i>模拟考场</button>
-      <div class="navlab">真机 · 资料</div>
-      <button data-v="labs"><i>🖥️</i>六科真机实训</button>
-      <button data-v="library"><i>📖</i>资料库 · 速查</button>
-      <button data-v="papers"><i>📄</i>试卷与报告</button>
-      <button data-v="source"><i>🧩</i>源码中心</button>
-      <button data-v="ai"><i>🤖</i>AI 智学台</button>
-    </nav>
-    <div class="side-foot">
-      <b>● 全部服务运行正常</b><br>21 门课 · 226 题题库 · 165 篇文档<br>六科真机 · 5 个模拟考场 · 全部源码
-    </div>
-  </aside>
-
-  <div class="main">
-    <div class="content">
-
-      <!-- ================= 学习总览 ================= -->
-      <section class="view" id="v-home">
-        <div class="hero welcome">
-          <div class="welcome-left">
-            <div class="eyebrow">第三届山东省职业技能大赛 · 云计算项目</div>
-            <h1>你好，同学 👋 今天离上场又近了一步</h1>
-            <p>零基础也能跟着走：按「7 天通关路线」一步步看课、上真机、刷题、复盘；要冲刺就直接点「模拟考场」。课程、226 题题库、六科真机、165 篇资料、全部源码都统一在这个控制台里。</p>
-            <div class="hb">
-              <button class="btn primary lg" onclick="go('path')">🚀 继续 7 天通关路线</button>
-              <button class="btn blue lg" onclick="go('courses')">📚 打开课程中心</button>
-              <button class="btn lg" onclick="openLab('coach')">🎓 手把手带学（零基础）</button>
-            </div>
-            <div class="hero-meta">
-              <span>🎯 赛项：AWS 公有云 GameDay 实操（us-east-1 复刻）</span>
-              <span>🖥 环境：本机真实运行 · 非静态假数据</span>
-              <span>📌 目标：一天速通 · 稳拿高分</span>
-            </div>
-          </div>
-          <div class="welcome-right">
-            <div class="countdown-card">
-              <div class="cd-label">距省赛开赛</div>
-              <div class="cd-num" id="homeCountdownNum">--</div>
-              <div class="cd-unit">天</div>
-              <div class="cd-date" id="homeCountdownDate">2026-12-28 08:00</div>
-              <div class="cd-tip">今天不算，还有整整几天<br>跟着路线走，一天顶一周</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="stats" id="homeStats"></div>
-
-        <div class="home-cols">
-          <div class="col-main">
-            <h2 class="sec">🧭 我的学习计划 <small>像 AWS Skill Builder 的 Learning Plan 一样，跟着走到通关</small></h2>
-            <div class="plan-card">
-              <div class="plan-head">
-                <div>
-                  <span class="plan-badge">当前计划 · 零基础专线</span>
-                  <h3>零基础 → 省赛通关 · 7 天冲刺计划</h3>
-                  <p>每天 1.5~3 小时：看课 → 上真机 → 刷题 → 错题复盘，环环相扣</p>
-                </div>
-                <div class="plan-ring" id="planRing"><span>0%</span></div>
-              </div>
-              <div class="plan-steps" id="planSteps"></div>
-              <div class="plan-foot">
-                <button class="btn primary" onclick="go('path')">继续学习 →</button>
-                <button class="btn" onclick="go('courses')">浏览全部 21 门课</button>
-                <button class="btn" onclick="go('bank')">去刷 226 题题库</button>
-              </div>
-            </div>
-
-            <h2 class="sec">🧰 学习服务 <small>像云控制台一样，按需进入任意模块</small></h2>
-            <div class="services-grid" id="homeServices"></div>
-          </div>
-
-          <div class="col-side">
-            <h2 class="sec" style="margin-top:0">✅ 今天只做三步</h2>
-            <div class="todo-card">
-              <div class="todo-item" onclick="openCourse('courses/从这里开始.html')"><span class="todo-num">1</span><div><b>看懂比赛考什么</b><p>《从这里开始》+《人话版》20 分钟</p></div><span class="arrow">→</span></div>
-              <div class="todo-item" onclick="openCourse('courses/【零基础7天教程】正文.md')"><span class="todo-num">2</span><div><b>打开 7 天教程</b><p>照着第 1 天开始，别跳章</p></div><span class="arrow">→</span></div>
-              <div class="todo-item" onclick="go('bank')"><span class="todo-num">3</span><div><b>刷 10 道理论题</b><p>错题自动进入错题本</p></div><span class="arrow">→</span></div>
-            </div>
-
-            <h2 class="sec">⚡ 真机环境快捷入口</h2>
-            <div class="quick-local">
-              <a href="javascript:void(0)" onclick="openLab('portal')"><span>🏠</span><div><b>一体化闯关门</b><small>60 题闯关 + 知识速查</small></div><span>→</span></a>
-              <a href="javascript:void(0)" onclick="openLab('terminal')"><span>💻</span><div><b>网页真实终端</b><small>Linux/Docker/SQL/Python/AWS</small></div><span>→</span></a>
-              <a href="javascript:void(0)" onclick="openLab('coach')"><span>🎓</span><div><b>手把手带学</b><small>18 步 · 零压力向导</small></div><span>→</span></a>
-              <a href="javascript:void(0)" onclick="openLab('aws-console')"><span>🖥</span><div><b>AWS 状态控制台</b><small>实时查看本地 AWS 资源</small></div><span>→</span></a>
-              <a href="javascript:void(0)" onclick="openLab('sun')"><span>🏆</span><div><b>SunGame 本地模拟版</b><small>比赛提交平台同款练习</small></div><span>→</span></a>
-            </div>
-            <div class="tip-card">
-              <b>🔑 本地训练账号（仅本机模拟）</b>
-              SunGame：<code>test</code> / <code>user_1</code> / <code>GameDay@2026</code><br>
-              MySQL：<code>test</code>、<code>sql_lab</code> / <code>gameday</code> / <code>GameDay@2026</code>
-            </div>
-          </div>
-        </div>
-
-        <h2 class="sec">🖥️ 六科真机实训 <small>真实 Linux / Docker / MySQL / Python / AWS API，不是选择题</small></h2>
-        <div class="grid g3" id="homeTracks"></div>
-      </section>
+<div class="content">
 
       <!-- ================= 7天路线 ================= -->
       <section class="view" id="v-path">
@@ -541,31 +285,27 @@ select:focus{border-color:var(--aws-blue);box-shadow:0 0 0 2px rgba(9,114,211,.1
         </div>
       </section>
 
-      <!-- ================= 真机实训工作台 ================= -->
+      <!-- ================= 真机工作台 ================= -->
       <section class="view" id="v-labs">
-        <div class="labs-head">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-            <h2 class="sec" style="margin:0">🖥️ 全真模拟环境工作台 <small>全部真实运行 · 直接在平台里操作，不用跳来跳去</small></h2>
-            <span class="badge green">● localhost:8766 在线</span>
-          </div>
-          <p class="hint" style="margin:6px 0 0">点下面的环境标签即可切换，页面会直接嵌在这里打开。Linux 容器 / Docker 引擎 / MySQL / Python / 本地 AWS API（moto）/ SunGame 全部是真机操作，判分也是真的。<b>要直接敲命令请点「💻 网页真实终端」标签。</b></p>
-          <div class="lab-tabs" id="labTabs"></div>
-          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm primary" onclick="openLab('terminal')">💻 直接进入网页真实终端操作</button><button class="btn sm" onclick="openLab('coach')">🎓 零基础手把手带学</button><button class="btn sm" onclick="openLab('ai')">🤖 AI 智学台</button></div>
-          <div class="lab-help">
-            <span>🔄 打不开？双击 <code>D:\Desktop\我的文件\01_云计算\AWS_GAMEDAY_US_EAST_1\启动美国区赛场.bat</code> 后点「刷新环境」</span>
-            <span>🤖 AI 智学台：双击 <code>reference\AI智学台\启动学习台.bat</code></span>
-          </div>
-        </div>
-        <div class="viewer lab-viewer" style="margin-top:12px">
-          <div class="vhead">
-            <div><b id="labTitle">Linux 真机实训</b> <span class="hint" id="labSub">真实环境 · 直接在下方操作</span></div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap">
-              <button class="btn sm" onclick="reloadLab()">↻ 刷新环境</button>
-              <a class="btn sm" id="labOpenNew" href="#" target="_blank">↗ 新窗口打开</a>
+        <div class="wb">
+          <aside class="wb-side">
+            <div class="wb-side-title">模拟环境（点击切换）</div>
+            <div class="wb-tabs" id="labTabs"></div>
+            <div class="wb-help">
+              <b>怎么操作</b>
+              <p>右边就是真实环境，直接在页面里操作。默认打开「网页真实终端」，在输入框敲命令按回车即可。</p>
+              <p>打不开时：双击<br><code>D:\Desktop\我的文件\01_云计算\AWS_GAMEDAY_US_EAST_1\启动美国区赛场.bat</code><br>再点右上角「刷新」。</p>
+              <p>AI 智学台：双击 <code>reference\AI智学台\启动学习台.bat</code></p>
             </div>
+          </aside>
+          <div class="wb-main">
+            <div class="wb-head">
+              <div class="wb-title"><b id="labTitle">网页真实终端</b><span id="labSub"></span></div>
+              <div class="wb-actions"><button class="btn sm" onclick="reloadLab()">刷新</button><a class="btn sm" id="labOpenNew" href="#" target="_blank">新窗口打开</a></div>
+            </div>
+            <div class="lab-status" id="labStatus"><span class="dot"></span><span id="labStatusTxt">正在连接真实环境…</span></div>
+            <iframe id="labFrame" title="真实模拟环境"></iframe>
           </div>
-          <div class="lab-status" id="labStatus"><span class="dot"></span><span id="labStatusTxt">正在连接真实环境…</span></div>
-          <iframe id="labFrame" title="真实实训环境"></iframe>
         </div>
       </section>
 
@@ -682,7 +422,7 @@ select:focus{border-color:var(--aws-blue);box-shadow:0 0 0 2px rgba(9,114,211,.1
           <p>从学习页面到真机判分平台，每一行代码都是你的：本地真实实训平台（Linux / Docker / SQL / Python / AWS CLI / 下载 / 网页终端 / 手把手 / SunGame）、互动学习站、云原生实训站、AI 智学台，以及本学习平台。</p>
           <div class="hb">
             <a class="btn primary" href="https://github.com/taimagongjie/cloud-computing-quest" target="_blank">📦 打开 GitHub 仓库</a>
-            <button class="btn blue" onclick="go('home')">← 返回学习总览</button>
+            <button class="btn blue" onclick="go('labs')">← 返回真机工作台</button>
           </div>
         </div>
 
@@ -827,41 +567,41 @@ const LABS=[
   {id:'download',icon:'📥',name:'下载与传输实训',desc:'wget / curl / scp / rsync / 配置本地 yum 源等必考操作',url:'http://localhost:8766/download',tag:'10 项真实判分'}
 ];
 const LAB_ENVS=[
-  {id:'linux',name:'Linux 真机实训',icon:'🐧',url:'http://localhost:8766/linux',desc:'真实容器：文件/权限/服务/网络 · 23 项判分'},
-  {id:'docker',name:'Docker 真机实训',icon:'🐳',url:'http://localhost:8766/docker',desc:'真实 Docker 引擎 · 25 项判分'},
-  {id:'sql',name:'SQL 真机实训',icon:'🗄️',url:'http://localhost:8766/sql',desc:'真实 MySQL · 20 项判分'},
-  {id:'python',name:'Python 真机实训',icon:'🐍',url:'http://localhost:8766/python',desc:'真实 Python3 · 10 项判分'},
-  {id:'aws-cli',name:'AWS CLI 实训',icon:'☁️',url:'http://localhost:8766/aws-cli',desc:'us-east-1 本地 AWS API · 10 项判分'},
-  {id:'download',name:'下载与传输实训',icon:'📥',url:'http://localhost:8766/download',desc:'wget/curl/scp/rsync · 10 项判分'},
-  {id:'terminal',name:'网页真实终端',icon:'💻',url:'http://localhost:8766/terminal',desc:'五环境合一真实终端'},
-  {id:'coach',name:'手把手带学',icon:'🎓',url:'http://localhost:8766/coach',desc:'18 步零基础向导'},
-  {id:'study',name:'学习中心',icon:'📚',url:'http://localhost:8766/study',desc:'五科讲解 + 成绩进度'},
-  {id:'aws-console',name:'AWS 状态控制台',icon:'🖥️',url:'http://localhost:8766/aws-console',desc:'实时读取本地 AWS 资源'},
-  {id:'sun',name:'SunGame 本地模拟版',icon:'🏆',url:'http://localhost:8766/sun',desc:'比赛提交平台同款练习'},
-  {id:'gameday',name:'全真赛场首页',icon:'🏁',url:'http://localhost:8766/',desc:'主赛场 / 压测 / 故障注入'},
-  {id:'portal',name:'一体化闯关门',icon:'🏠',url:'http://localhost:8766/portal',desc:'60 题闯关 + 知识速查'},
-  {id:'ai',name:'AI 智学台',icon:'🤖',url:'http://localhost:8765/',desc:'本地 AI 陪学台（8765）'}
+  {id:'terminal',name:'网页真实终端',url:'http://localhost:8766/terminal',desc:'直接敲命令：Linux / Docker / SQL / Python / AWS'},
+  {id:'linux',name:'Linux 真机实训',url:'http://localhost:8766/linux',desc:'真实容器 · 23 项判分'},
+  {id:'docker',name:'Docker 真机实训',url:'http://localhost:8766/docker',desc:'真实 Docker 引擎 · 25 项判分'},
+  {id:'sql',name:'SQL 真机实训',url:'http://localhost:8766/sql',desc:'真实 MySQL · 20 项判分'},
+  {id:'python',name:'Python 真机实训',url:'http://localhost:8766/python',desc:'真实 Python3 · 10 项判分'},
+  {id:'aws-cli',name:'AWS CLI 实训',url:'http://localhost:8766/aws-cli',desc:'us-east-1 本地 AWS API · 10 项判分'},
+  {id:'download',name:'下载与传输实训',url:'http://localhost:8766/download',desc:'wget/curl/scp/rsync · 10 项判分'},
+  {id:'coach',name:'手把手带学',url:'http://localhost:8766/coach',desc:'18 步零基础向导'},
+  {id:'study',name:'学习中心',url:'http://localhost:8766/study',desc:'五科讲解 + 成绩进度'},
+  {id:'aws-console',name:'AWS 状态控制台',url:'http://localhost:8766/aws-console',desc:'实时读取本地 AWS 资源'},
+  {id:'sun',name:'SunGame 本地模拟版',url:'http://localhost:8766/sun',desc:'比赛提交平台同款练习'},
+  {id:'gameday',name:'全真赛场首页',url:'http://localhost:8766/',desc:'主赛场 / 压测 / 故障注入'},
+  {id:'portal',name:'一体化闯关门',url:'http://localhost:8766/portal',desc:'60 题闯关 + 知识速查'},
+  {id:'ai',name:'AI 智学台',url:'http://localhost:8765/',desc:'本地 AI 陪学台（8765）'}
 ];
-let curLab='linux', labBuilt=false, labTimer=null;
+let curLab='terminal', labBuilt=false, labTimer=null;
 function setLabStatus(kind,env){
   const box=$('#labStatus'), txt=$('#labStatusTxt');
   if(!box||!txt) return;
   if(kind==='loading'){ box.classList.remove('warn'); txt.textContent='正在连接 '+env.url+' …'; }
-  else if(kind==='ok'){ box.classList.remove('warn'); txt.textContent='已连接真实环境（localhost）· 直接在下方的页面里操作即可，判分/数据都是真的'; }
+  else if(kind==='ok'){ box.classList.remove('warn'); txt.textContent='已连接真实环境 · 直接在下方页面里操作即可'; }
   else { box.classList.add('warn'); txt.textContent='页面可能未加载：请先启动本地环境脚本，再点右上角「刷新环境」'; }
 }
 function initLabs(){
   const box=$('#labTabs'); if(!box) return;
   if(!labBuilt){
     labBuilt=true;
-    box.innerHTML=LAB_ENVS.map(e=>`<button class="lab-tab" data-id="${e.id}" onclick="openLab('${e.id}')">${e.icon} ${e.name}</button>`).join('');
+    box.innerHTML=LAB_ENVS.map(e=>`<button class="wb-tab" data-id="${e.id}" onclick="openLab('${e.id}')">${e.name}<small>${e.desc}</small></button>`).join('');
     const lf=$('#labFrame');
     if(lf) lf.addEventListener('load',()=>{ const env=LAB_ENVS.find(x=>x.id===curLab); if(env) setLabStatus('ok',env); });
   }
   const env=LAB_ENVS.find(x=>x.id===curLab)||LAB_ENVS[0]; curLab=env.id;
-  $$('#labTabs .lab-tab').forEach(b=>b.classList.toggle('on',b.dataset.id===env.id));
-  const t=$('#labTitle'); if(t) t.textContent=env.icon+' '+env.name;
-  const s=$('#labSub'); if(s) s.textContent=env.desc+' · 直接在下方操作';
+  $$('#labTabs .wb-tab').forEach(b=>b.classList.toggle('on',b.dataset.id===env.id));
+  const t=$('#labTitle'); if(t) t.textContent=env.name;
+  const s=$('#labSub'); if(s) s.textContent=env.desc;
   const openNew=$('#labOpenNew'); if(openNew) openNew.href=env.url;
   const f=$('#labFrame'); if(!f) return;
   if(f.dataset.loaded!==env.id){
@@ -912,15 +652,14 @@ const MD_COURSES=[
 let curCourse=null;
 
 /* ================= 路由 ================= */
-const VIEW_NAMES={home:'学习总览',path:'7 天通关路线',courses:'课程中心',bank:'理论题库 226',scenario:'情境闯关 60',exam:'模拟考场',labs:'六科真机实训',library:'资料库 · 速查',papers:'试卷与报告',source:'源码中心',ai:'AI 智学台'};
+const VIEW_NAMES={labs:'真机工作台',path:'7 天通关路线',courses:'课程中心',bank:'理论题库 226',scenario:'情境闯关 60',exam:'模拟考场',library:'资料库 · 速查',papers:'试卷与报告',source:'源码中心',ai:'AI 智学台'};
 function go(v,fromHash){
-  if(!VIEW_NAMES[v]) v='home';
+  if(!VIEW_NAMES[v]) v='labs';
   $$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
   $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   $('#crumb').textContent=VIEW_NAMES[v];
   if(!fromHash) location.hash=v;
   window.scrollTo({top:0});
-  if(v==='home') renderHome();
   if(v==='path') renderPath();
   if(v==='courses'){renderCourseList(); if(!curCourse) renderCourseDefault();}
   if(v==='bank') initBank();
@@ -1310,7 +1049,7 @@ function toggleReadLib(path){S.readDocs[path]=!S.readDocs[path]; save(); openLib
   if($('#labPageCards')) $('#labPageCards').innerHTML=labCards;
   updateCountdown(); setInterval(updateCountdown,60000);
   const h=(location.hash||'#home').slice(1);
-  go(VIEW_NAMES[h]?h:'home',true);
+  go(VIEW_NAMES[h]?h:'labs',true);
 })();
 </script>
 </body>
