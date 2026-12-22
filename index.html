@@ -323,6 +323,7 @@ select{background:#fff;border:1px solid var(--border2);color:var(--text);border-
             <div class="ls-note">已按 2026-12-15 官方报到通知、技术工作文件、比赛平台介绍更新；资料库可看原文附件。</div>
             <div class="ls-list" id="lessonList"></div>
             <div class="ls-foot">
+              <button class="btn sm primary" onclick="openLab('academy')">✨ CloudLab 统一学习（推荐）</button>
               <button class="btn sm primary" onclick="openLab('contest')">🏁 赛题任务书（真机判分）</button>
               <button class="btn sm" onclick="openLab('trouble')">🧯 故障排除实训</button>
               <a class="btn sm" href="赛前速查.html" target="_blank">⚡ 赛前速查一页纸</a>
@@ -468,6 +469,7 @@ select{background:#fff;border:1px solid var(--border2);color:var(--text);border-
           <a class="card" href="reference/aws-sim/full.html" target="_blank"><h3>🧩 AWS 模拟页</h3><p>离线 AWS 交互模拟（HTML）</p></a>
           <a class="card" href="http://localhost:8766/contest" target="_blank"><h3>🏁 官方样题任务书</h3><p>12 项架构评分点 · 本地 us-east-1 真机判分</p></a>
           <a class="card" href="赛前速查.html" target="_blank"><h3>⚡ 赛前速查一页纸</h3><p>AWS CLI / Linux / Docker / SQL / 排查手册 / 架构分</p></a>
+          <a class="card" href="http://localhost:8766/academy" target="_blank"><h3>✨ CloudLab 统一学习</h3><p>Linux / Docker / SQL / Python / AWS / 下载，一次一题，真实终端即时判分</p></a>
           <a class="card" href="http://localhost:8766/trouble" target="_blank"><h3>🧯 故障排除实训</h3><p>真实故障注入 · 排查修复 · 真实判分</p></a>
           <button class="card" style="text-align:left;cursor:pointer;font-family:inherit" onclick="openLibraryDoc('reference/73_官方附件最新解读（2026-12-15）.md')"><h3>📌 官方附件最新解读</h3><p>12·29 赛程 / SUN GAME 平台 / 评分规则 / 样题钩子</p></button>
         </div>
@@ -709,6 +711,7 @@ const LABS=[
   {id:'download',icon:'📥',name:'下载与传输实训',desc:'wget / curl / scp / rsync / 配置本地 yum 源等必考操作',url:'http://localhost:8766/download',tag:'10 项真实判分'}
 ];
 const LAB_ENVS=[
+  {id:'academy',name:'CloudLab 统一学习',url:'http://localhost:8766/academy',desc:'六科一体 · 官方终端与编辑器 · 逐题真实判分'},
   {id:'contest',name:'赛题任务书',url:'http://localhost:8766/contest',desc:'12 项 · 真实开通服务器/ALB/RDS/EFS 并判分'},
   {id:'trouble',name:'故障排除实训',url:'http://localhost:8766/trouble',desc:'真实故障注入 + 真实判分 · 7 类故障'},
   {id:'exam',name:'全真考试模式',url:'http://localhost:8766/exam',desc:'官方系统流程：登录 → 任务书 → 提交 → 排行榜（6 小时倒计时）'},
@@ -727,7 +730,7 @@ const LAB_ENVS=[
   {id:'portal',name:'一体化闯关门',url:'http://localhost:8766/portal',desc:'60 题闯关 + 知识速查'},
   {id:'ai',name:'AI 智学台',url:'http://localhost:8765/',desc:'本地 AI 陪学台（8765）'}
 ];
-let curLab='contest', labBuilt=false, labTimer=null;
+let curLab='academy', labBuilt=false, labTimer=null;
 function setLabStatus(kind,env){
   const box=$('#labStatus'), txt=$('#labStatusTxt');
   if(!box||!txt) return;

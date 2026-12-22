@@ -49,6 +49,8 @@ CONTEST_HTML = ROOT / "engine" / "contest.html"
 TROUBLE_HTML = ROOT / "engine" / "trouble.html"
 EASY_HTML = ROOT / "engine" / "easy.html"
 EXAM_HTML = ROOT / "engine" / "exam.html"
+ACADEMY_HTML = ROOT / "engine" / "academy.html"
+ASSETS_DIR = ROOT / "engine" / "assets"
 PAGE_HTML = ROOT / "engine" / "gameday.html"
 HOST, PORT = "127.0.0.1", 8766
 DOCKER = "docker" if os.name == "nt" else "docker.exe"
@@ -740,13 +742,30 @@ class Handler(BaseHTTPRequestHandler):
             return
         self.send_data(path.read_bytes(), "text/html; charset=utf-8")
 
+    def static_asset(self):
+        """只读 engine/assets 下的本地前端组件，禁止目录穿越。"""
+        root = ASSETS_DIR.resolve()
+        name = self.path[len("/assets/"):]
+        target = (root / name).resolve()
+        if root not in target.parents or not target.is_file():
+            self.json_response({"error": "asset missing"}, 404)
+            return
+        types = {".js": "application/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
+                 ".map": "application/json; charset=utf-8", ".woff2": "font/woff2", ".svg": "image/svg+xml"}
+        self.send_data(target.read_bytes(), types.get(target.suffix.lower(), "application/octet-stream"))
+
     def body(self):
         length = min(int(self.headers.get("Content-Length", "0")), 100000)
         return json.loads(self.rfile.read(length) or b"{}")
 
     def do_GET(self):
-        self.path = self.path.split('?', 1)[0]   # 忽略查询串，路由按路径匹配
-        if self.path == "/":
+        self.query = self.path.partition('?')[2]
+        self.path = self.path.split('?', 1)[0]   # 路由按路径匹配，查询参数保留在 self.query
+        if self.path.startswith("/assets/"):
+            self.static_asset()
+        elif self.path == "/academy":
+            self.html(ACADEMY_HTML)
+        elif self.path == "/":
             self.html(PAGE_HTML)
         elif self.path == "/console":
             self.html(CONSOLE_HTML)
@@ -807,12 +826,16 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == "/api/linux/tasks":
             self.json_response({"tasks": linux_lab.task_list()})
         elif self.path.startswith("/api/aws/inventory"):
-            fresh = "fresh=1" in self.path or "fresh=true" in self.path
+            fresh = "fresh=1" in self.query or "fresh=true" in self.query
             self.json_response(aws_inventory(fresh=fresh))
         elif self.path == "/api/sql/tasks":
             self.json_response({"tasks": sql_lab.task_list()})
         elif self.path == "/api/python/tasks":
             self.json_response({"tasks": python_lab.task_list()})
+        elif self.path == "/api/python/file":
+            from urllib.parse import parse_qs
+            name = (parse_qs(self.query).get("name") or [""])[0]
+            self.json_response(python_lab.read_file(name))
         elif self.path == "/api/awscli/tasks":
             self.json_response({"tasks": aws_lab.task_list()})
         elif self.path == "/api/contest/tasks":
@@ -903,6 +926,8 @@ class Handler(BaseHTTPRequestHandler):
             elif self.path == "/api/sql/solve":
                 sql_lab.solve_all()
                 self.json_response({"ok": True, "result": sql_lab.check_all()})
+            elif self.path == "/api/python/save":
+                self.json_response(python_lab.save_file(str(data.get("file", "")), str(data.get("content", "")), bool(data.get("run", True))))
             elif self.path == "/api/python/check":
                 self.json_response(python_lab.check_all())
             elif self.path == "/api/python/reset":

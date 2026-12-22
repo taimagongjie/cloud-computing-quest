@@ -1,6 +1,7 @@
 from __future__ import annotations
 import json
 import os
+import re
 import subprocess
 from pathlib import Path
 
@@ -138,7 +139,7 @@ TASKS = [
 
 
 def task_list():
-    return [{"id": t["id"], "file": t["file"], "title": t["title"], "points": t["points"], "goal": t["goal"], "hint": t["hint"]} for t in TASKS]
+    return [{"id": t["id"], "file": t["file"], "title": t["title"], "points": t["points"], "goal": t["goal"], "hint": t["hint"], "args": t.get("args")} for t in TASKS]
 
 
 def check_all():
@@ -156,3 +157,38 @@ def check_all():
 def solve_all():
     for task in TASKS:
         (LAB / task["file"]).write_text(task["hint"] + "\n", encoding="utf-8")
+
+def _safe_file(filename):
+    if not re.fullmatch(r"\d{2}_[A-Za-z0-9_]+\.py", filename or ""):
+        return None
+    if not any(t["file"] == filename for t in TASKS):
+        return None
+    return LAB / filename
+
+
+def read_file(filename):
+    path = _safe_file(filename)
+    if path is None:
+        return {"ok": False, "error": "文件名不在本课程允许范围内"}
+    if path.exists():
+        content = path.read_text(encoding="utf-8", errors="replace")
+    else:
+        content = "# " + filename + "\n# 在这里写代码，然后点「保存并运行」\n\n"
+    return {"ok": True, "file": filename, "content": content}
+
+
+def save_file(filename, content, run=True):
+    path = _safe_file(filename)
+    if path is None:
+        return {"ok": False, "error": "文件名不在本课程允许范围内"}
+    if len(content) > 100000:
+        return {"ok": False, "error": "代码太长（最多 100KB）"}
+    LAB.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".py.tmp")
+    tmp.write_text(content, encoding="utf-8")
+    tmp.replace(path)
+    if not run:
+        return {"ok": True, "saved": True}
+    task = next(t for t in TASKS if t["file"] == filename)
+    ok, output = run_script(filename, task.get("args"), timeout=35)
+    return {"ok": ok, "saved": True, "output": output, "file": filename}

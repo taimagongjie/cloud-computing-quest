@@ -9,6 +9,10 @@ GitHub Pages：https://taimagongjie.github.io/cloud-computing-quest/
 
 ## ✨ 平台功能（v5 · 学习环境版）
 
+### CloudLab 统一学习工作台（推荐）
+
+本机启动后打开 **http://127.0.0.1:8766/academy**：Linux、Docker、SQL、Python、AWS CLI、下载与传输六科合在同一个页面，一次只练一题。采用本地离线 xterm.js 真实终端与 CodeMirror 编辑器，支持示范命令、提示、逐题判分、进度保存和 Python 文件保存运行；无需访问外网。`/exam` 为官方 SUN GAME 流程的全真考试模式，`/easy` 为赛题极简模式。
+
 | 模块 | 内容 |
 |---|---|
 | 📖 学习（默认首页） | 左侧 12 课目录 + 学习进度，中间 Markdown 课文（官方赛制通关课 12 课），右侧内嵌真实终端边学边练，一键标记已学/下一课；左下角直达赛题任务书 / 赛前冲刺路线 |
