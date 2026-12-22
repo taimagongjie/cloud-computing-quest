@@ -73,8 +73,8 @@ footer{border-top:1px solid var(--line);padding:22px 18px 40px;text-align:center
   <h1>云计算比赛 · 一体化学习闯关</h1>
   <p>Linux · Docker · SQL · Python · AWS · 下载命令 · 故障排查，全部整合在一页里：<b>先读速查，再闯关答题，选错立刻看解析</b>。每关都是比赛里真实会遇到的“出问题→怎么排查”的情境题。</p>
   <div>
-    <a class="btn go" href="http://127.0.0.1:8766/terminal" target="_blank">⚡ 进入真实终端（网页里直接敲命令）</a>
-    <a class="btn" href="http://127.0.0.1:8766/coach" target="_blank">手把手带学</a>
+    <a class="btn go" href="http://localhost:8766/terminal" target="_blank">⚡ 进入真实终端（网页里直接敲命令）</a>
+    <a class="btn" href="http://localhost:8766/coach" target="_blank">手把手带学</a>
     <a class="btn" href="#quiz">开始闯关</a>
     <a class="btn ghost" href="#kb">看知识速查</a>
   </div>
@@ -84,19 +84,19 @@ footer{border-top:1px solid var(--line);padding:22px 18px 40px;text-align:center
 <section id="real" class="section">
   <div class="sechead"><h2>⚡ 真实环境（就在你电脑里）</h2><p>真实环境没法放到 GitHub 网页上——它跑在你的电脑里：真实 Linux 服务器容器、真实 Docker 引擎、真实 MySQL、真实 Python 3、真实 AWS API（moto，us-east-1）。先双击比赛文件夹里的「启动美国区赛场.bat」，下面的入口就都能用。</p></div>
   <div class="labs">
-    <a class="lab" target="_blank" rel="noopener" href="http://127.0.0.1:8766/sun"><b>🏁 SunGame 本地模拟版（官方平台同款练习）</b><small>真实交互同款：登录→提交 show 网址→排行榜→得分记录→查看AKSK→控制台（背后接本机真实环境）</small></a>
-    <a class="lab" target="_blank" href="http://127.0.0.1:8766/terminal"><b>⚡ 网页真实终端</b><small>网页里直接敲 Linux／Docker／SQL／Python／AWS 命令，真的执行、真的返回</small></a>
-    <a class="lab" target="_blank" href="http://127.0.0.1:8766/coach"><b>手把手带学（18 步）</b><small>一次只做一步：自动弹窗 → 复制命令 → 自动检查</small></a>
-    <a class="lab" target="_blank" href="http://127.0.0.1:8766/linux"><b>Linux 实训</b><small>23 项真实服务器判分</small></a>
-    <a class="lab" target="_blank" href="http://127.0.0.1:8766/docker"><b>Docker 实训</b><small>25 项真实 Docker 引擎判分</small></a>
-    <a class="lab" target="_blank" href="http://127.0.0.1:8766/sql"><b>SQL 实训</b><small>20 项真实 MySQL 判分</small></a>
-    <a class="lab" target="_blank" href="http://127.0.0.1:8766/python"><b>Python 实训</b><small>10 项真实运行判分</small></a>
-    <a class="lab" target="_blank" href="http://127.0.0.1:8766/aws-cli"><b>AWS CLI 实训</b><small>10 项真实 API 判分</small></a>
-    <a class="lab" target="_blank" href="http://127.0.0.1:8766/download"><b>下载命令专项</b><small>10 项 curl + S3 下载上传</small></a>
-    <a class="lab" target="_blank" href="http://127.0.0.1:8766/"><b>全真赛场</b><small>高可用演示／压测／故障注入／盲测</small></a>
-    <a class="lab" target="_blank" href="http://127.0.0.1:8766/study"><b>一体化学习中心</b><small>五科讲解＋真实成绩进度</small></a>
-    <a class="lab" target="_blank" href="http://127.0.0.1:8766/aws-console"><b>AWS 真实控制台</b><small>实时读取真实资源状态</small></a>
-    <a class="lab" target="_blank" href="http://127.0.0.1:8766/start"><b>零基础通关路线</b><small>10 关总路线</small></a>
+    <a class="lab" target="_blank" rel="noopener" href="http://localhost:8766/sun"><b>🏁 SunGame 本地模拟版（官方平台同款练习）</b><small>真实交互同款：登录→提交 show 网址→排行榜→得分记录→查看AKSK→控制台（背后接本机真实环境）</small></a>
+    <a class="lab" target="_blank" href="http://localhost:8766/terminal"><b>⚡ 网页真实终端</b><small>网页里直接敲 Linux／Docker／SQL／Python／AWS 命令，真的执行、真的返回</small></a>
+    <a class="lab" target="_blank" href="http://localhost:8766/coach"><b>手把手带学（18 步）</b><small>一次只做一步：自动弹窗 → 复制命令 → 自动检查</small></a>
+    <a class="lab" target="_blank" href="http://localhost:8766/linux"><b>Linux 实训</b><small>23 项真实服务器判分</small></a>
+    <a class="lab" target="_blank" href="http://localhost:8766/docker"><b>Docker 实训</b><small>25 项真实 Docker 引擎判分</small></a>
+    <a class="lab" target="_blank" href="http://localhost:8766/sql"><b>SQL 实训</b><small>20 项真实 MySQL 判分</small></a>
+    <a class="lab" target="_blank" href="http://localhost:8766/python"><b>Python 实训</b><small>10 项真实运行判分</small></a>
+    <a class="lab" target="_blank" href="http://localhost:8766/aws-cli"><b>AWS CLI 实训</b><small>10 项真实 API 判分</small></a>
+    <a class="lab" target="_blank" href="http://localhost:8766/download"><b>下载命令专项</b><small>10 项 curl + S3 下载上传</small></a>
+    <a class="lab" target="_blank" href="http://localhost:8766/"><b>全真赛场</b><small>高可用演示／压测／故障注入／盲测</small></a>
+    <a class="lab" target="_blank" href="http://localhost:8766/study"><b>一体化学习中心</b><small>五科讲解＋真实成绩进度</small></a>
+    <a class="lab" target="_blank" href="http://localhost:8766/aws-console"><b>AWS 真实控制台</b><small>实时读取真实资源状态</small></a>
+    <a class="lab" target="_blank" href="http://localhost:8766/start"><b>零基础通关路线</b><small>10 关总路线</small></a>
   </div>
   <div class="callout">打不开真实环境？说明本机“美国区赛场”服务没启动：到比赛文件夹双击 <b>启动美国区赛场.bat</b>，等约一分钟后再点。在线版只能刷题看速查，真实操作必须在本机跑。</div>
 </section>
@@ -229,18 +229,18 @@ footer{border-top:1px solid var(--line);padding:22px 18px 40px;text-align:center
 <section id="labs" class="section">
   <div class="sechead"><h2>本地实训入口</h2><p>以下入口需要本机运行「美国区赛场」服务（双击 <b>启动美国区赛场.bat</b>）后才有内容；在 GitHub Pages 上只能看不能连，但本页的速查和闯关随时能用。</p></div>
   <div class="labs">
-    <a class="lab" target="_blank" href="http://127.0.0.1:8766/coach"><b>手把手带学</b><small>一次只做一步，自动弹窗</small></a>
-    <a class="lab" target="_blank" href="http://127.0.0.1:8766/study"><b>一体化学习中心</b><small>五科讲解 + 五科总分进度</small></a>
-    <a class="lab" target="_blank" href="http://127.0.0.1:8766/linux"><b>Linux 实训</b><small>23 项 · 真实服务器判分</small></a>
-    <a class="lab" target="_blank" href="http://127.0.0.1:8766/docker"><b>Docker 实训</b><small>25 项 · 真实 Docker 引擎</small></a>
-    <a class="lab" target="_blank" href="http://127.0.0.1:8766/sql"><b>SQL 实训</b><small>20 项 · 真实 MySQL 判分</small></a>
-    <a class="lab" target="_blank" href="http://127.0.0.1:8766/python"><b>Python 实训</b><small>10 项 · 真实运行判分</small></a>
-    <a class="lab" target="_blank" href="http://127.0.0.1:8766/aws-cli"><b>AWS CLI 实训</b><small>10 项 · us-east-1 判分</small></a>
-    <a class="lab" target="_blank" href="http://127.0.0.1:8766/download"><b>下载命令专项</b><small>10 项 · curl + S3 下载</small></a>
-    <a class="lab" target="_blank" href="http://127.0.0.1:8766/aws-console"><b>AWS 真实控制台</b><small>现场读资源状态</small></a>
-    <a class="lab" target="_blank" href="http://127.0.0.1:8766/start"><b>零基础通关路线</b><small>10 关总路线</small></a>
-    <a class="lab" target="_blank" href="http://127.0.0.1:8766/learn"><b>13 小时完整教程</b><small>系统学一遍</small></a>
-    <a class="lab" target="_blank" href="http://127.0.0.1:8766/"><b>全真赛场首页</b><small>高可用演示 / 压测 / 故障注入</small></a>
+    <a class="lab" target="_blank" href="http://localhost:8766/coach"><b>手把手带学</b><small>一次只做一步，自动弹窗</small></a>
+    <a class="lab" target="_blank" href="http://localhost:8766/study"><b>一体化学习中心</b><small>五科讲解 + 五科总分进度</small></a>
+    <a class="lab" target="_blank" href="http://localhost:8766/linux"><b>Linux 实训</b><small>23 项 · 真实服务器判分</small></a>
+    <a class="lab" target="_blank" href="http://localhost:8766/docker"><b>Docker 实训</b><small>25 项 · 真实 Docker 引擎</small></a>
+    <a class="lab" target="_blank" href="http://localhost:8766/sql"><b>SQL 实训</b><small>20 项 · 真实 MySQL 判分</small></a>
+    <a class="lab" target="_blank" href="http://localhost:8766/python"><b>Python 实训</b><small>10 项 · 真实运行判分</small></a>
+    <a class="lab" target="_blank" href="http://localhost:8766/aws-cli"><b>AWS CLI 实训</b><small>10 项 · us-east-1 判分</small></a>
+    <a class="lab" target="_blank" href="http://localhost:8766/download"><b>下载命令专项</b><small>10 项 · curl + S3 下载</small></a>
+    <a class="lab" target="_blank" href="http://localhost:8766/aws-console"><b>AWS 真实控制台</b><small>现场读资源状态</small></a>
+    <a class="lab" target="_blank" href="http://localhost:8766/start"><b>零基础通关路线</b><small>10 关总路线</small></a>
+    <a class="lab" target="_blank" href="http://localhost:8766/learn"><b>13 小时完整教程</b><small>系统学一遍</small></a>
+    <a class="lab" target="_blank" href="http://localhost:8766/"><b>全真赛场首页</b><small>高可用演示 / 压测 / 故障注入</small></a>
   </div>
   <div class="callout">本地实训做真操作、判真状态；本页闯关练“看到现象知道怎么查、怎么修”。两个搭配：先闯关把思路练熟，再去实训里亲手敲一遍。</div>
 </section>

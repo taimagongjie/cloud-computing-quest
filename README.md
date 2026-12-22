@@ -17,7 +17,7 @@ GitHub Pages：https://taimagongjie.github.io/cloud-computing-quest/
 | ⚡ 理论题库 226 | 官方理论题库 226 题（单选 154 / 多选 34 / 判断 38）：顺序练习、随机练习、错题本、20 题模拟考试（20 分钟计时自动交卷） |
 | 🎮 情境闯关 60 | 原 60 题情境闯关页内嵌 |
 | 🏆 模拟考场 | PVE 模拟考场 / AWS 五站通关模拟器 / 离线仿真训练台 / 理论刷题台 / 满分操作手册 |
-| 🖥️ 六科真机实训 | Linux / Docker / SQL / Python / AWS CLI / 下载传输，直达本机 127.0.0.1:8766 真实环境 |
+| 🖥️ 六科真机实训 | Linux / Docker / SQL / Python / AWS CLI / 下载传输，直达本机 localhost:8766 真实环境 |
 | 📖 资料库 · 速查 | 165 篇 Markdown 全文搜索 + 阅读器（按分组），附命令速背手册与 AWS 模拟页 |
 | 📄 试卷与报告 | 官方技术工作文件 PDF、A/B 卷题面与答案解析、3 份深度研究报告 |
 | 🤖 AI 智学台 | 本地 AI 陪学工具启动说明与入口 |
@@ -26,7 +26,7 @@ GitHub Pages：https://taimagongjie.github.io/cloud-computing-quest/
 
 **桌面版**：双击 `index.html`（或 `00-从这里开始.html` 自动跳转）。
 
-**本地真实实训平台**：先确认已启动，再打开 http://127.0.0.1:8766/portal
+**本地真实实训平台**：先确认已启动，再打开 http://localhost:8766/portal
 - 启动：双击 `我的文件\01_云计算\AWS_GAMEDAY_US_EAST_1\启动美国区赛场.bat`
 - 常用入口：`/portal` 一体化门户、`/coach` 手把手带学（18 步）、`/terminal` 网页真实终端、`/study` 学习中心、`/linux /docker /sql /python /aws-cli /download` 六科判分、`/aws-console` AWS 真实状态控制台、`/sun` SunGame 本地模拟版
 - 本地训练账号（仅本机模拟）：SunGame 事件码 `test` / 用户 `user_1` / 密码 `GameDay@2026`；MySQL 库 `test`、`sql_lab`，账号 `gameday`，密码 `GameDay@2026`

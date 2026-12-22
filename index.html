@@ -230,9 +230,9 @@ select{background:#0e1a2d;border:1px solid var(--line2);color:#d5e4f8;border-rad
     <div class="topbar">
       <div class="loc">📍 云计算一体化学习平台 / <b id="crumb">学习总览</b></div>
       <div class="acts">
-        <a class="btn sm" href="http://127.0.0.1:8766/coach" target="_blank">🎓 手把手带学</a>
-        <a class="btn sm" href="http://127.0.0.1:8766/terminal" target="_blank">💻 真实终端</a>
-        <a class="btn sm primary" href="http://127.0.0.1:8766/portal" target="_blank">🚀 本地真机平台</a>
+        <a class="btn sm" href="http://localhost:8766/coach" target="_blank">🎓 手把手带学</a>
+        <a class="btn sm" href="http://localhost:8766/terminal" target="_blank">💻 真实终端</a>
+        <a class="btn sm primary" href="http://localhost:8766/portal" target="_blank">🚀 本地真机平台</a>
       </div>
     </div>
 
@@ -247,7 +247,7 @@ select{background:#0e1a2d;border:1px solid var(--line2);color:#d5e4f8;border-rad
             <button class="btn primary" onclick="go('path')">🗺️ 打开 7 天路线</button>
             <button class="btn" onclick="go('courses')">📚 从第一课开始</button>
             <button class="btn" onclick="go('bank')">⚡ 刷 226 题题库</button>
-            <a class="btn amber" href="http://127.0.0.1:8766/coach" target="_blank">🎓 零基础手把手带学</a>
+            <a class="btn amber" href="http://localhost:8766/coach" target="_blank">🎓 零基础手把手带学</a>
           </div>
         </div>
 
@@ -259,17 +259,17 @@ select{background:#0e1a2d;border:1px solid var(--line2);color:#d5e4f8;border-rad
         <h2 class="sec">今天只做三步 <small>不知道从哪开始就照这个点</small></h2>
         <div class="grid g3">
           <div class="card"><h3>① 先搞懂这是在考什么</h3><p>花 20 分钟看完《从这里开始》和《人话版》，知道 PVE、Linux 六步、理论题分别占多少分。</p><div style="margin-top:10px"><button class="btn sm" onclick="openCourse('courses/从这里开始.html')">🚪 打开从这里开始</button></div></div>
-          <div class="card"><h3>② 打开手把手带学</h3><p>真实环境已经装在你电脑里了，18 步带学，一步只做一件事，自动检查对错。</p><div style="margin-top:10px"><a class="btn sm primary" href="http://127.0.0.1:8766/coach" target="_blank">🎓 进入手把手带学</a></div></div>
+          <div class="card"><h3>② 打开手把手带学</h3><p>真实环境已经装在你电脑里了，18 步带学，一步只做一件事，自动检查对错。</p><div style="margin-top:10px"><a class="btn sm primary" href="http://localhost:8766/coach" target="_blank">🎓 进入手把手带学</a></div></div>
           <div class="card"><h3>③ 把 7 天教程当主线</h3><p>7 天教程 + 7 天打卡表 + 每日路线，本平台已经把每一步和练习入口串好了。</p><div style="margin-top:10px"><button class="btn sm" onclick="go('path')">🗺️ 查看 7 天路线</button></div></div>
         </div>
 
         <h2 class="sec">本地真实实训平台总入口 <small>8766 端口 · 本机运行</small></h2>
         <div class="grid g4">
-          <a class="card" href="http://127.0.0.1:8766/portal" target="_blank"><h3>🏠 一体化闯关门户</h3><p>60 题闯关 + 知识速查 + 真实环境入口</p></a>
-          <a class="card" href="http://127.0.0.1:8766/terminal" target="_blank"><h3>💻 网页真实终端</h3><p>浏览器里直接敲 Linux/Docker/SQL/Python/AWS 命令</p></a>
-          <a class="card" href="http://127.0.0.1:8766/study" target="_blank"><h3>📚 学习中心</h3><p>五科讲解 + 成绩进度</p></a>
-          <a class="card" href="http://127.0.0.1:8766/aws-console" target="_blank"><h3>🖥️ AWS 真实状态控制台</h3><p>实时读取本地 moto AWS 资源</p></a>
-          <a class="card" href="http://127.0.0.1:8766/sun" target="_blank"><h3>🏆 SunGame 本地模拟版</h3><p>比赛提交平台同款练习</p></a>
+          <a class="card" href="http://localhost:8766/portal" target="_blank"><h3>🏠 一体化闯关门户</h3><p>60 题闯关 + 知识速查 + 真实环境入口</p></a>
+          <a class="card" href="http://localhost:8766/terminal" target="_blank"><h3>💻 网页真实终端</h3><p>浏览器里直接敲 Linux/Docker/SQL/Python/AWS 命令</p></a>
+          <a class="card" href="http://localhost:8766/study" target="_blank"><h3>📚 学习中心</h3><p>五科讲解 + 成绩进度</p></a>
+          <a class="card" href="http://localhost:8766/aws-console" target="_blank"><h3>🖥️ AWS 真实状态控制台</h3><p>实时读取本地 moto AWS 资源</p></a>
+          <a class="card" href="http://localhost:8766/sun" target="_blank"><h3>🏆 SunGame 本地模拟版</h3><p>比赛提交平台同款练习</p></a>
           <div class="card"><h3>🔑 本地训练账号</h3><p>SunGame：事件码 <code>test</code> / 用户 <code>user_1</code> / 密码 <code>GameDay@2026</code><br>MySQL：库 <code>test</code>、<code>sql_lab</code>，账号 <code>gameday</code>，密码 <code>GameDay@2026</code></p></div>
           <div class="card"><h3>🔄 启动不上？</h3><p>双击 <code>我的文件\01_云计算\AWS_GAMEDAY_US_EAST_1\启动美国区赛场.bat</code> 重新启动真机环境。</p></div>
         </div>
@@ -333,19 +333,19 @@ select{background:#0e1a2d;border:1px solid var(--line2);color:#d5e4f8;border-rad
       <section class="view" id="v-labs">
         <div class="hero" style="padding:20px 22px">
           <h1 style="font-size:21px">🖥️ 六科真机实训</h1>
-          <p>下面每个入口都是本机 <b>127.0.0.1:8766</b> 真实运行的服务：真实 Linux 容器、Docker 引擎、MySQL、Python3、本地 AWS API（moto）与下载判分。点按钮直接新窗口打开。</p>
+          <p>下面每个入口都是本机 <b>localhost:8766</b> 真实运行的服务：真实 Linux 容器、Docker 引擎、MySQL、Python3、本地 AWS API（moto）与下载判分。点按钮直接新窗口打开。</p>
         </div>
         <div class="grid g3" id="labPageCards" style="margin-top:16px"></div>
         <h2 class="sec">配套向导与查询</h2>
         <div class="grid g4">
-          <a class="card" href="http://127.0.0.1:8766/coach" target="_blank"><h3>🎓 手把手带学</h3><p>18 步零压力向导，自动弹窗 + 自动检查</p></a>
-          <a class="card" href="http://127.0.0.1:8766/terminal" target="_blank"><h3>💻 网页真实终端</h3><p>五环境合一终端</p></a>
-          <a class="card" href="http://127.0.0.1:8766/study" target="_blank"><h3>📚 学习中心</h3><p>五科讲解 + 成绩进度</p></a>
-          <a class="card" href="http://127.0.0.1:8766/sun" target="_blank"><h3>🏆 SunGame</h3><p>比赛提交平台模拟</p></a>
+          <a class="card" href="http://localhost:8766/coach" target="_blank"><h3>🎓 手把手带学</h3><p>18 步零压力向导，自动弹窗 + 自动检查</p></a>
+          <a class="card" href="http://localhost:8766/terminal" target="_blank"><h3>💻 网页真实终端</h3><p>五环境合一终端</p></a>
+          <a class="card" href="http://localhost:8766/study" target="_blank"><h3>📚 学习中心</h3><p>五科讲解 + 成绩进度</p></a>
+          <a class="card" href="http://localhost:8766/sun" target="_blank"><h3>🏆 SunGame</h3><p>比赛提交平台模拟</p></a>
         </div>
         <div class="card" style="margin-top:14px">
           <h3>🔄 打不开怎么办</h3>
-          <p>双击 <code>D:\Desktop\我的文件\01_云计算\AWS_GAMEDAY_US_EAST_1\启动美国区赛场.bat</code> 重新启动本地环境；等它显示“AWS GameDay 已启动：http://127.0.0.1:8766”即可。</p>
+          <p>双击 <code>D:\Desktop\我的文件\01_云计算\AWS_GAMEDAY_US_EAST_1\启动美国区赛场.bat</code> 重新启动本地环境；等它显示“AWS GameDay 已启动：http://localhost:8766”即可。</p>
         </div>
       </section>
 
@@ -422,9 +422,9 @@ select{background:#0e1a2d;border:1px solid var(--line2);color:#d5e4f8;border-rad
    cd D:\Desktop\云计算一体化学习平台\reference\AI智学台
    python server.py
 
-启动后打开：http://127.0.0.1:8765/</div>
+启动后打开：http://localhost:8765/</div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <a class="btn primary" href="http://127.0.0.1:8765/" target="_blank">🤖 打开本地 AI 智学台</a>
+              <a class="btn primary" href="http://localhost:8765/" target="_blank">🤖 打开本地 AI 智学台</a>
               <a class="btn" href="reference/AI智学台/index.html" target="_blank">↗ 直接打开页面文件</a>
             </div>
           </div>
@@ -432,10 +432,10 @@ select{background:#0e1a2d;border:1px solid var(--line2);color:#d5e4f8;border-rad
             <h3>🎓 平台里的其他“向导型”入口</h3>
             <p>本地 8766 真机平台也内置了无压力向导：</p>
             <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
-              <a class="btn" href="http://127.0.0.1:8766/coach" target="_blank">🎓 手把手带学（18 步）</a>
-              <a class="btn" href="http://127.0.0.1:8766/study" target="_blank">📚 学习中心（五科讲解）</a>
-              <a class="btn" href="http://127.0.0.1:8766/portal" target="_blank">🏠 一体化闯关门户</a>
-              <a class="btn" href="http://127.0.0.1:8766/terminal" target="_blank">💻 网页真实终端</a>
+              <a class="btn" href="http://localhost:8766/coach" target="_blank">🎓 手把手带学（18 步）</a>
+              <a class="btn" href="http://localhost:8766/study" target="_blank">📚 学习中心（五科讲解）</a>
+              <a class="btn" href="http://localhost:8766/portal" target="_blank">🏠 一体化闯关门户</a>
+              <a class="btn" href="http://localhost:8766/terminal" target="_blank">💻 网页真实终端</a>
             </div>
             <p class="hint" style="margin-top:12px">说明：AI 智学台是本地工具，不会联网上传你的数据。</p>
           </div>
@@ -512,12 +512,12 @@ function mdToHtml(md){
 
 /* ================= 外部六科真机数据 ================= */
 const LABS=[
-  {icon:'🐧',name:'Linux 真机实训',desc:'文件目录、用户权限、磁盘、软件包、服务管理、网络配置',url:'http://127.0.0.1:8766/linux',tag:'23 项真实判分'},
-  {icon:'🐳',name:'Docker 真机实训',desc:'镜像、容器、端口映射、数据卷、Dockerfile、Compose、网络',url:'http://127.0.0.1:8766/docker',tag:'25 项真实判分'},
-  {icon:'🗄️',name:'SQL 真机实训',desc:'建库建表、增删改查、子查询、视图、索引、用户授权',url:'http://127.0.0.1:8766/sql',tag:'20 项真实判分'},
-  {icon:'🐍',name:'Python 真机实训',desc:'变量、循环、函数、文件处理、系统运维脚本',url:'http://127.0.0.1:8766/python',tag:'10 项真实判分'},
-  {icon:'☁️',name:'AWS CLI 实训',desc:'us-east-1 同款：IAM、EC2、S3、VPC、安全组、负载均衡、RDS',url:'http://127.0.0.1:8766/aws-cli',tag:'10 项真实判分'},
-  {icon:'📥',name:'下载与传输实训',desc:'wget / curl / scp / rsync / 配置本地 yum 源等必考操作',url:'http://127.0.0.1:8766/download',tag:'10 项真实判分'}
+  {icon:'🐧',name:'Linux 真机实训',desc:'文件目录、用户权限、磁盘、软件包、服务管理、网络配置',url:'http://localhost:8766/linux',tag:'23 项真实判分'},
+  {icon:'🐳',name:'Docker 真机实训',desc:'镜像、容器、端口映射、数据卷、Dockerfile、Compose、网络',url:'http://localhost:8766/docker',tag:'25 项真实判分'},
+  {icon:'🗄️',name:'SQL 真机实训',desc:'建库建表、增删改查、子查询、视图、索引、用户授权',url:'http://localhost:8766/sql',tag:'20 项真实判分'},
+  {icon:'🐍',name:'Python 真机实训',desc:'变量、循环、函数、文件处理、系统运维脚本',url:'http://localhost:8766/python',tag:'10 项真实判分'},
+  {icon:'☁️',name:'AWS CLI 实训',desc:'us-east-1 同款：IAM、EC2、S3、VPC、安全组、负载均衡、RDS',url:'http://localhost:8766/aws-cli',tag:'10 项真实判分'},
+  {icon:'📥',name:'下载与传输实训',desc:'wget / curl / scp / rsync / 配置本地 yum 源等必考操作',url:'http://localhost:8766/download',tag:'10 项真实判分'}
 ];
 
 /* ================= 课程数据 ================= */
@@ -590,12 +590,12 @@ function renderHome(){
 
 /* ================= 7 天路线 ================= */
 const DAYS=[
-  {t:'破冰：搞懂考什么 + 打开练习场',g:'把比赛规则和手头工具有个数：理论 40 分最好拿、模块 B 30 分最好练、模块 A 是网页模拟。',tasks:['看完《从这里开始》和《人话版》','打开真实终端敲一遍 whoami / pwd / ls','看完 7 天教程第 0~1 章'],links:[{l:'🚪 从这里开始',a:'course:courses/从这里开始.html'},{l:'🗣️ 人话版云计算',a:'md:courses/【人话版】云计算到底是什么.md'},{l:'📖 7天教程',a:'md:courses/【零基础7天教程】正文.md'},{l:'💻 真实终端',a:'http://127.0.0.1:8766/terminal'}]},
-  {t:'Linux 生存 + 网络基础',g:'15 个 Linux 高频命令、IP/掩码/网关/DNS 计算、端口表、权限数字 rwx=421、云计算概念。',tasks:['记住 15 个 Linux 常用命令','会算 IP / 子网掩码 / 网关 / DNS','背端口表 + 权限数字 rwx=421','刷 30 道理论题（题库 → 随机练习）'],links:[{l:'🐧 Linux 真机实训',a:'http://127.0.0.1:8766/linux'},{l:'⚡ 刷题库',a:'view:bank'},{l:'📖 7天教程第2~3章',a:'md:courses/【零基础7天教程】正文.md'}]},
-  {t:'模块 B：CentOS 六步通关',g:'静态 IP → 挂光盘配本地 yum 源 → 装 Web 服务 → 防火墙放行 → 部署首页 → FTP 附加任务。',tasks:['配静态 IP','挂光盘 + 配本地 yum 源','装 Web 服务并启动','防火墙放行 + 部署首页 + FTP','Linux 真机实训完成至少 10 项'],links:[{l:'📘 零基础通关课',a:'course:courses/零基础通关课.html'},{l:'🛠️ 实战课程',a:'course:courses/实战课程.html'},{l:'🐧 Linux 实训',a:'http://127.0.0.1:8766/linux'}]},
+  {t:'破冰：搞懂考什么 + 打开练习场',g:'把比赛规则和手头工具有个数：理论 40 分最好拿、模块 B 30 分最好练、模块 A 是网页模拟。',tasks:['看完《从这里开始》和《人话版》','打开真实终端敲一遍 whoami / pwd / ls','看完 7 天教程第 0~1 章'],links:[{l:'🚪 从这里开始',a:'course:courses/从这里开始.html'},{l:'🗣️ 人话版云计算',a:'md:courses/【人话版】云计算到底是什么.md'},{l:'📖 7天教程',a:'md:courses/【零基础7天教程】正文.md'},{l:'💻 真实终端',a:'http://localhost:8766/terminal'}]},
+  {t:'Linux 生存 + 网络基础',g:'15 个 Linux 高频命令、IP/掩码/网关/DNS 计算、端口表、权限数字 rwx=421、云计算概念。',tasks:['记住 15 个 Linux 常用命令','会算 IP / 子网掩码 / 网关 / DNS','背端口表 + 权限数字 rwx=421','刷 30 道理论题（题库 → 随机练习）'],links:[{l:'🐧 Linux 真机实训',a:'http://localhost:8766/linux'},{l:'⚡ 刷题库',a:'view:bank'},{l:'📖 7天教程第2~3章',a:'md:courses/【零基础7天教程】正文.md'}]},
+  {t:'模块 B：CentOS 六步通关',g:'静态 IP → 挂光盘配本地 yum 源 → 装 Web 服务 → 防火墙放行 → 部署首页 → FTP 附加任务。',tasks:['配静态 IP','挂光盘 + 配本地 yum 源','装 Web 服务并启动','防火墙放行 + 部署首页 + FTP','Linux 真机实训完成至少 10 项'],links:[{l:'📘 零基础通关课',a:'course:courses/零基础通关课.html'},{l:'🛠️ 实战课程',a:'course:courses/实战课程.html'},{l:'🐧 Linux 实训',a:'http://localhost:8766/linux'}]},
   {t:'模块 A：PVE 模拟考场',g:'不用真的装 PVE，在网页里按 A1~A3 填参数、挂 ISO、点登录，实时判对错。',tasks:['看完 7 天教程第 5 章 A2 参数表','打开 PVE 模拟考场做 2 遍','核对虚拟机规格与记忆口诀'],links:[{l:'🖧 PVE 模拟考场',a:'examitem:quiz/PVE模拟考场.html'},{l:'📖 7天教程第5章',a:'md:courses/【零基础7天教程】正文.md'},{l:'🎯 考点全解',a:'course:courses/考点全解-通杀手册.html'}]},
-  {t:'排错专项 + Docker 容器',g:'B 卷埋 2 处故障：按五步口诀查；同时开始 Docker 真机实训（镜像、容器、端口、卷、Compose）。',tasks:['背五步排错口诀 + 认识 8 个常见故障','Docker 真机实训完成至少 10 项','过一遍考点全解里的排错部分'],links:[{l:'🐳 Docker 真机实训',a:'http://127.0.0.1:8766/docker'},{l:'🎯 考点全解',a:'course:courses/考点全解-通杀手册.html'},{l:'📖 7天教程第6章',a:'md:courses/【零基础7天教程】正文.md'}]},
-  {t:'SQL / Python / AWS CLI 基础',g:'除了 PVE+Linux，这四科也是真机判分项：SQL 增删改查、Python 基础脚本、AWS CLI 常用命令、下载传输。',tasks:['SQL 真机实训：建库建表 + 增删改查','Python 真机实训：变量/循环/函数/文件','AWS CLI 真机实训：s3 / ec2 / iam 等','下载与传输实训：wget/curl/scp/rsync'],links:[{l:'🗄️ SQL 实训',a:'http://127.0.0.1:8766/sql'},{l:'🐍 Python 实训',a:'http://127.0.0.1:8766/python'},{l:'☁️ AWS CLI 实训',a:'http://127.0.0.1:8766/aws-cli'},{l:'📥 下载传输实训',a:'http://127.0.0.1:8766/download'}]},
+  {t:'排错专项 + Docker 容器',g:'B 卷埋 2 处故障：按五步口诀查；同时开始 Docker 真机实训（镜像、容器、端口、卷、Compose）。',tasks:['背五步排错口诀 + 认识 8 个常见故障','Docker 真机实训完成至少 10 项','过一遍考点全解里的排错部分'],links:[{l:'🐳 Docker 真机实训',a:'http://localhost:8766/docker'},{l:'🎯 考点全解',a:'course:courses/考点全解-通杀手册.html'},{l:'📖 7天教程第6章',a:'md:courses/【零基础7天教程】正文.md'}]},
+  {t:'SQL / Python / AWS CLI 基础',g:'除了 PVE+Linux，这四科也是真机判分项：SQL 增删改查、Python 基础脚本、AWS CLI 常用命令、下载传输。',tasks:['SQL 真机实训：建库建表 + 增删改查','Python 真机实训：变量/循环/函数/文件','AWS CLI 真机实训：s3 / ec2 / iam 等','下载与传输实训：wget/curl/scp/rsync'],links:[{l:'🗄️ SQL 实训',a:'http://localhost:8766/sql'},{l:'🐍 Python 实训',a:'http://localhost:8766/python'},{l:'☁️ AWS CLI 实训',a:'http://localhost:8766/aws-cli'},{l:'📥 下载传输实训',a:'http://localhost:8766/download'}]},
   {t:'全真模拟 + 错题复盘',g:'最后一天：五站通关模拟器、226 题模拟考试、清空错题本、过一遍考场速查卡。',tasks:['AWS 五站通关模拟器完整做 1 遍','226 题库模拟考试 ≥ 80 分','清空错题本','看完考场速查卡 + 72 极限冲刺版'],links:[{l:'🏆 模拟考场',a:'view:exam'},{l:'⚡ 题库模考',a:'view:bank'},{l:'🗂️ 考场速查卡',a:'md:reference/考场速查卡.md'},{l:'🔥 72 极限冲刺',a:'md:reference/72_极限一天·零基础冲刺版.md'}]}
 ];
 const totalPathTasks=DAYS.reduce((a,d)=>a+d.tasks.length,0);
