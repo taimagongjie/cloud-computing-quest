@@ -17,8 +17,8 @@ GitHub Pages：https://taimagongjie.github.io/cloud-computing-quest/
 | ⚡ 理论题库 226 | 官方理论题库 226 题（单选 154 / 多选 34 / 判断 38）：顺序练习、随机练习、错题本、20 题模拟考试（20 分钟计时自动交卷） |
 | 🎮 情境闯关 60 | 原 60 题情境闯关页内嵌 |
 | 🏆 模拟考场 | PVE 模拟考场 / AWS 五站通关模拟器 / 离线仿真训练台 / 理论刷题台 / 满分操作手册 |
-| 🖥️ 六科真机实训 | Linux / Docker / SQL / Python / AWS CLI / 下载传输，直达本机 localhost:8766 真实环境 |
-| 📖 资料库 · 速查 | 165 篇 Markdown 全文搜索 + 阅读器（按分组），附命令速背手册与 AWS 模拟页 |
+| 🖥️ 六科真机实训 | **平台内嵌全真模拟环境工作台**：Linux / Docker / SQL / Python / AWS CLI / 下载 / 网页真实终端 / 手把手带学 / 学习中心 / AWS 控制台 / SunGame / 全场景 / AI智学台 全部在页面内直接切换操作，无需跳转 |
+| 📖 资料库 · 速查 | 165 篇 Markdown 全文搜索 + 阅读器（按分组），附命令速背手册、AWS 模拟页与 **官方权威参考导航**（AWS GameDay / Skill Builder / AWS CLI / EC2 / VPC / IAM / Docker / MySQL 官方文档） |
 | 📄 试卷与报告 | 官方技术工作文件 PDF、A/B 卷题面与答案解析、3 份深度研究报告 |
 | 🤖 AI 智学台 | 本地 AI 陪学工具启动说明与入口 |\n| 🧩 源码中心 | trainer / rpg / wsc-lab / AI智学台 / 平台本体全部源码入口与目录结构 |
 

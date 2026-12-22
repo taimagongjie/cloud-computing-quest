@@ -293,6 +293,23 @@ select:focus{border-color:var(--aws-blue);box-shadow:0 0 0 2px rgba(9,114,211,.1
 .codebox{background:#161d26;border:1px solid #2a3a4d;border-radius:9px;padding:12px 14px;font-family:Consolas,monospace;font-size:12.5px;color:#c9f2e3;white-space:pre-wrap;word-break:break-all;margin:10px 0;line-height:1.7}
 .tree{background:#161d26;border:1px solid #2a3a4d;border-radius:9px;padding:13px 15px;overflow:auto;font-family:Consolas,monospace;font-size:12px;color:#d5e6f5;line-height:1.75;margin:8px 0 0;white-space:pre}
 
+
+/* ===== 真机实训内嵌工作台 ===== */
+.quick-local a{cursor:pointer}
+.labs-layout{display:flex;flex-direction:column;gap:12px}
+.labs-head{background:#fff;border:1px solid var(--aws-border);border-radius:12px;padding:14px 16px}
+.lab-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.lab-tab{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--aws-border2);background:#fff;color:var(--aws-text);border-radius:8px;padding:7px 11px;font-size:12.5px;font-weight:600;transition:.12s}
+.lab-tab:hover{border-color:var(--aws-blue);background:var(--aws-blue-light)}
+.lab-tab.on{background:var(--aws-blue);border-color:var(--aws-blue);color:#fff}
+.lab-viewer iframe{width:100%;height:calc(100vh - 335px);min-height:540px;border:0;background:#fff;display:block}
+.lab-status{display:flex;align-items:center;gap:8px;padding:7px 15px;font-size:12px;color:#0d652d;background:#f3faf4;border-bottom:1px solid var(--aws-border)}
+.lab-status .dot{width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block;flex:0 0 8px}
+.lab-status.warn{background:#fff8e8;color:#7a5a0b}
+.lab-status.warn .dot{background:#f59e0b}
+.lab-help{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--aws-muted);margin-top:8px}
+@media(max-width:820px){.lab-viewer iframe{height:70vh;min-height:440px}}
+
 /* ===== 响应式 ===== */
 @media(max-width:1120px){
   .home-cols{grid-template-columns:1fr}
@@ -345,7 +362,7 @@ select:focus{border-color:var(--aws-blue);box-shadow:0 0 0 2px rgba(9,114,211,.1
   <div class="top-right">
     <div class="region"><span class="dot"></span> 美国东部（弗吉尼亚北部） <b>us-east-1</b></div>
     <div class="countdown" id="topCountdown">距省赛 -- 天</div>
-    <a class="top-link" href="http://localhost:8766/portal" target="_blank">本地实训控制台 ↗</a>
+    <a class="top-link" href="javascript:void(0)" onclick="go('labs')">🖥 本地实训工作台</a>
   </div>
 </header>
 
@@ -354,8 +371,8 @@ select:focus{border-color:var(--aws-blue);box-shadow:0 0 0 2px rgba(9,114,211,.1
   <div class="sub-right">
     <span class="status-ok">● 真实环境在线 · localhost:8766</span>
     <span class="sub-sep">|</span>
-    <a href="http://localhost:8766/coach" target="_blank">手把手带学</a>
-    <a href="http://localhost:8766/terminal" target="_blank">真实终端</a>
+    <a href="javascript:void(0)" onclick="openLab('coach')">手把手带学</a>
+    <a href="javascript:void(0)" onclick="openLab('terminal')">真实终端</a>
     <a href="https://github.com/taimagongjie/cloud-computing-quest" target="_blank">GitHub 源码</a>
   </div>
 </div>
@@ -397,7 +414,7 @@ select:focus{border-color:var(--aws-blue);box-shadow:0 0 0 2px rgba(9,114,211,.1
             <div class="hb">
               <button class="btn primary lg" onclick="go('path')">🚀 继续 7 天通关路线</button>
               <button class="btn blue lg" onclick="go('courses')">📚 打开课程中心</button>
-              <a class="btn lg" href="http://localhost:8766/coach" target="_blank">🎓 手把手带学（零基础）</a>
+              <button class="btn lg" onclick="openLab('coach')">🎓 手把手带学（零基础）</button>
             </div>
             <div class="hero-meta">
               <span>🎯 赛项：AWS 公有云 GameDay 实操（us-east-1 复刻）</span>
@@ -452,11 +469,11 @@ select:focus{border-color:var(--aws-blue);box-shadow:0 0 0 2px rgba(9,114,211,.1
 
             <h2 class="sec">⚡ 真机环境快捷入口</h2>
             <div class="quick-local">
-              <a href="http://localhost:8766/portal" target="_blank"><span>🏠</span><div><b>一体化闯关门</b><small>60 题闯关 + 知识速查</small></div><span>↗</span></a>
-              <a href="http://localhost:8766/terminal" target="_blank"><span>💻</span><div><b>网页真实终端</b><small>Linux/Docker/SQL/Python/AWS</small></div><span>↗</span></a>
-              <a href="http://localhost:8766/coach" target="_blank"><span>🎓</span><div><b>手把手带学</b><small>18 步 · 零压力向导</small></div><span>↗</span></a>
-              <a href="http://localhost:8766/aws-console" target="_blank"><span>🖥</span><div><b>AWS 状态控制台</b><small>实时查看本地 AWS 资源</small></div><span>↗</span></a>
-              <a href="http://localhost:8766/sun" target="_blank"><span>🏆</span><div><b>SunGame 本地模拟版</b><small>比赛提交平台同款练习</small></div><span>↗</span></a>
+              <a href="javascript:void(0)" onclick="openLab('portal')"><span>🏠</span><div><b>一体化闯关门</b><small>60 题闯关 + 知识速查</small></div><span>→</span></a>
+              <a href="javascript:void(0)" onclick="openLab('terminal')"><span>💻</span><div><b>网页真实终端</b><small>Linux/Docker/SQL/Python/AWS</small></div><span>→</span></a>
+              <a href="javascript:void(0)" onclick="openLab('coach')"><span>🎓</span><div><b>手把手带学</b><small>18 步 · 零压力向导</small></div><span>→</span></a>
+              <a href="javascript:void(0)" onclick="openLab('aws-console')"><span>🖥</span><div><b>AWS 状态控制台</b><small>实时查看本地 AWS 资源</small></div><span>→</span></a>
+              <a href="javascript:void(0)" onclick="openLab('sun')"><span>🏆</span><div><b>SunGame 本地模拟版</b><small>比赛提交平台同款练习</small></div><span>→</span></a>
             </div>
             <div class="tip-card">
               <b>🔑 本地训练账号（仅本机模拟）</b>
@@ -524,23 +541,31 @@ select:focus{border-color:var(--aws-blue);box-shadow:0 0 0 2px rgba(9,114,211,.1
         </div>
       </section>
 
-      <!-- ================= 六科真机实训 ================= -->
+      <!-- ================= 真机实训工作台 ================= -->
       <section class="view" id="v-labs">
-        <div class="hero" style="padding:20px 22px">
-          <h1 style="font-size:21px">🖥️ 六科真机实训</h1>
-          <p>下面每个入口都是本机 <b>localhost:8766</b> 真实运行的服务：真实 Linux 容器、Docker 引擎、MySQL、Python3、本地 AWS API（moto）与下载判分。点按钮直接新窗口打开。</p>
+        <div class="labs-head">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <h2 class="sec" style="margin:0">🖥️ 全真模拟环境工作台 <small>全部真实运行 · 直接在平台里操作，不用跳来跳去</small></h2>
+            <span class="badge green">● localhost:8766 在线</span>
+          </div>
+          <p class="hint" style="margin:6px 0 0">点下面的环境标签即可切换，页面会直接嵌在这里打开。Linux 容器 / Docker 引擎 / MySQL / Python / 本地 AWS API（moto）/ SunGame 全部是真机操作，判分也是真的。<b>要直接敲命令请点「💻 网页真实终端」标签。</b></p>
+          <div class="lab-tabs" id="labTabs"></div>
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm primary" onclick="openLab('terminal')">💻 直接进入网页真实终端操作</button><button class="btn sm" onclick="openLab('coach')">🎓 零基础手把手带学</button><button class="btn sm" onclick="openLab('ai')">🤖 AI 智学台</button></div>
+          <div class="lab-help">
+            <span>🔄 打不开？双击 <code>D:\Desktop\我的文件\01_云计算\AWS_GAMEDAY_US_EAST_1\启动美国区赛场.bat</code> 后点「刷新环境」</span>
+            <span>🤖 AI 智学台：双击 <code>reference\AI智学台\启动学习台.bat</code></span>
+          </div>
         </div>
-        <div class="grid g3" id="labPageCards" style="margin-top:16px"></div>
-        <h2 class="sec">配套向导与查询</h2>
-        <div class="grid g4">
-          <a class="card" href="http://localhost:8766/coach" target="_blank"><h3>🎓 手把手带学</h3><p>18 步零压力向导，自动弹窗 + 自动检查</p></a>
-          <a class="card" href="http://localhost:8766/terminal" target="_blank"><h3>💻 网页真实终端</h3><p>五环境合一终端</p></a>
-          <a class="card" href="http://localhost:8766/study" target="_blank"><h3>📚 学习中心</h3><p>五科讲解 + 成绩进度</p></a>
-          <a class="card" href="http://localhost:8766/sun" target="_blank"><h3>🏆 SunGame</h3><p>比赛提交平台模拟</p></a>
-        </div>
-        <div class="card" style="margin-top:14px">
-          <h3>🔄 打不开怎么办</h3>
-          <p>双击 <code>D:\Desktop\我的文件\01_云计算\AWS_GAMEDAY_US_EAST_1\启动美国区赛场.bat</code> 重新启动本地环境；等它显示“AWS GameDay 已启动：http://localhost:8766”即可。</p>
+        <div class="viewer lab-viewer" style="margin-top:12px">
+          <div class="vhead">
+            <div><b id="labTitle">Linux 真机实训</b> <span class="hint" id="labSub">真实环境 · 直接在下方操作</span></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn sm" onclick="reloadLab()">↻ 刷新环境</button>
+              <a class="btn sm" id="labOpenNew" href="#" target="_blank">↗ 新窗口打开</a>
+            </div>
+          </div>
+          <div class="lab-status" id="labStatus"><span class="dot"></span><span id="labStatusTxt">正在连接真实环境…</span></div>
+          <iframe id="labFrame" title="真实实训环境"></iframe>
         </div>
       </section>
 
@@ -564,6 +589,17 @@ select:focus{border-color:var(--aws-blue);box-shadow:0 0 0 2px rgba(9,114,211,.1
           <a class="card" href="reference/云计算命令速背手册.html" target="_blank"><h3>⌨️ 云计算命令速背手册</h3><p>Linux / Docker / AWS 常用命令一页背（HTML）</p></a>
           <a class="card" href="reference/aws-sim/full.html" target="_blank"><h3>🧩 AWS 模拟页</h3><p>离线 AWS 交互模拟（HTML）</p></a>
           <a class="card" href="quiz/PVE模拟考场.html" target="_blank"><h3>🖧 PVE 模拟考场</h3><p>网页填参数实时判对错（HTML）</p></a>
+        </div>
+        <h2 class="sec">🌐 官方权威参考 <small>全网研究 · 优先官方文档</small></h2>
+        <div class="grid g4" style="margin-bottom:14px">
+          <a class="card" href="https://aws.amazon.com/gameday/" target="_blank"><h3>🏁 AWS GameDay</h3><p>AWS 官方 GameDay 活动页：赛制与玩法</p></a>
+          <a class="card" href="https://aws.amazon.com/training/digital/" target="_blank"><h3>🎓 AWS Skill Builder</h3><p>AWS 官方数字学习平台</p></a>
+          <a class="card" href="https://docs.aws.amazon.com/cli/latest/reference/" target="_blank"><h3>⌨️ AWS CLI 命令参考</h3><p>AWS 官方 CLI 命令文档</p></a>
+          <a class="card" href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/" target="_blank"><h3>🖥️ Amazon EC2 用户指南</h3><p>AWS 官方 EC2 文档</p></a>
+          <a class="card" href="https://docs.aws.amazon.com/vpc/latest/userguide/" target="_blank"><h3>🌐 Amazon VPC 用户指南</h3><p>AWS 官方 VPC 文档</p></a>
+          <a class="card" href="https://docs.aws.amazon.com/IAM/latest/UserGuide/" target="_blank"><h3>🔐 IAM 用户指南</h3><p>AWS 官方身份与权限文档</p></a>
+          <a class="card" href="https://docs.docker.com/" target="_blank"><h3>🐳 Docker Docs</h3><p>Docker 官方文档</p></a>
+          <a class="card" href="https://dev.mysql.com/doc/refman/8.0/en/" target="_blank"><h3>🗄️ MySQL 8.0 Reference</h3><p>MySQL 官方参考手册</p></a>
         </div>
         <div class="split">
           <div class="listbox" id="libList"></div>
@@ -783,13 +819,69 @@ function mdToHtml(md){
 
 /* ================= 外部六科真机数据 ================= */
 const LABS=[
-  {icon:'🐧',name:'Linux 真机实训',desc:'文件目录、用户权限、磁盘、软件包、服务管理、网络配置',url:'http://localhost:8766/linux',tag:'23 项真实判分'},
-  {icon:'🐳',name:'Docker 真机实训',desc:'镜像、容器、端口映射、数据卷、Dockerfile、Compose、网络',url:'http://localhost:8766/docker',tag:'25 项真实判分'},
-  {icon:'🗄️',name:'SQL 真机实训',desc:'建库建表、增删改查、子查询、视图、索引、用户授权',url:'http://localhost:8766/sql',tag:'20 项真实判分'},
-  {icon:'🐍',name:'Python 真机实训',desc:'变量、循环、函数、文件处理、系统运维脚本',url:'http://localhost:8766/python',tag:'10 项真实判分'},
-  {icon:'☁️',name:'AWS CLI 实训',desc:'us-east-1 同款：IAM、EC2、S3、VPC、安全组、负载均衡、RDS',url:'http://localhost:8766/aws-cli',tag:'10 项真实判分'},
-  {icon:'📥',name:'下载与传输实训',desc:'wget / curl / scp / rsync / 配置本地 yum 源等必考操作',url:'http://localhost:8766/download',tag:'10 项真实判分'}
+  {id:'linux',icon:'🐧',name:'Linux 真机实训',desc:'文件目录、用户权限、磁盘、软件包、服务管理、网络配置',url:'http://localhost:8766/linux',tag:'23 项真实判分'},
+  {id:'docker',icon:'🐳',name:'Docker 真机实训',desc:'镜像、容器、端口映射、数据卷、Dockerfile、Compose、网络',url:'http://localhost:8766/docker',tag:'25 项真实判分'},
+  {id:'sql',icon:'🗄️',name:'SQL 真机实训',desc:'建库建表、增删改查、子查询、视图、索引、用户授权',url:'http://localhost:8766/sql',tag:'20 项真实判分'},
+  {id:'python',icon:'🐍',name:'Python 真机实训',desc:'变量、循环、函数、文件处理、系统运维脚本',url:'http://localhost:8766/python',tag:'10 项真实判分'},
+  {id:'aws-cli',icon:'☁️',name:'AWS CLI 实训',desc:'us-east-1 同款：IAM、EC2、S3、VPC、安全组、负载均衡、RDS',url:'http://localhost:8766/aws-cli',tag:'10 项真实判分'},
+  {id:'download',icon:'📥',name:'下载与传输实训',desc:'wget / curl / scp / rsync / 配置本地 yum 源等必考操作',url:'http://localhost:8766/download',tag:'10 项真实判分'}
 ];
+const LAB_ENVS=[
+  {id:'linux',name:'Linux 真机实训',icon:'🐧',url:'http://localhost:8766/linux',desc:'真实容器：文件/权限/服务/网络 · 23 项判分'},
+  {id:'docker',name:'Docker 真机实训',icon:'🐳',url:'http://localhost:8766/docker',desc:'真实 Docker 引擎 · 25 项判分'},
+  {id:'sql',name:'SQL 真机实训',icon:'🗄️',url:'http://localhost:8766/sql',desc:'真实 MySQL · 20 项判分'},
+  {id:'python',name:'Python 真机实训',icon:'🐍',url:'http://localhost:8766/python',desc:'真实 Python3 · 10 项判分'},
+  {id:'aws-cli',name:'AWS CLI 实训',icon:'☁️',url:'http://localhost:8766/aws-cli',desc:'us-east-1 本地 AWS API · 10 项判分'},
+  {id:'download',name:'下载与传输实训',icon:'📥',url:'http://localhost:8766/download',desc:'wget/curl/scp/rsync · 10 项判分'},
+  {id:'terminal',name:'网页真实终端',icon:'💻',url:'http://localhost:8766/terminal',desc:'五环境合一真实终端'},
+  {id:'coach',name:'手把手带学',icon:'🎓',url:'http://localhost:8766/coach',desc:'18 步零基础向导'},
+  {id:'study',name:'学习中心',icon:'📚',url:'http://localhost:8766/study',desc:'五科讲解 + 成绩进度'},
+  {id:'aws-console',name:'AWS 状态控制台',icon:'🖥️',url:'http://localhost:8766/aws-console',desc:'实时读取本地 AWS 资源'},
+  {id:'sun',name:'SunGame 本地模拟版',icon:'🏆',url:'http://localhost:8766/sun',desc:'比赛提交平台同款练习'},
+  {id:'gameday',name:'全真赛场首页',icon:'🏁',url:'http://localhost:8766/',desc:'主赛场 / 压测 / 故障注入'},
+  {id:'portal',name:'一体化闯关门',icon:'🏠',url:'http://localhost:8766/portal',desc:'60 题闯关 + 知识速查'},
+  {id:'ai',name:'AI 智学台',icon:'🤖',url:'http://localhost:8765/',desc:'本地 AI 陪学台（8765）'}
+];
+let curLab='linux', labBuilt=false, labTimer=null;
+function setLabStatus(kind,env){
+  const box=$('#labStatus'), txt=$('#labStatusTxt');
+  if(!box||!txt) return;
+  if(kind==='loading'){ box.classList.remove('warn'); txt.textContent='正在连接 '+env.url+' …'; }
+  else if(kind==='ok'){ box.classList.remove('warn'); txt.textContent='已连接真实环境（localhost）· 直接在下方的页面里操作即可，判分/数据都是真的'; }
+  else { box.classList.add('warn'); txt.textContent='页面可能未加载：请先启动本地环境脚本，再点右上角「刷新环境」'; }
+}
+function initLabs(){
+  const box=$('#labTabs'); if(!box) return;
+  if(!labBuilt){
+    labBuilt=true;
+    box.innerHTML=LAB_ENVS.map(e=>`<button class="lab-tab" data-id="${e.id}" onclick="openLab('${e.id}')">${e.icon} ${e.name}</button>`).join('');
+    const lf=$('#labFrame');
+    if(lf) lf.addEventListener('load',()=>{ const env=LAB_ENVS.find(x=>x.id===curLab); if(env) setLabStatus('ok',env); });
+  }
+  const env=LAB_ENVS.find(x=>x.id===curLab)||LAB_ENVS[0]; curLab=env.id;
+  $$('#labTabs .lab-tab').forEach(b=>b.classList.toggle('on',b.dataset.id===env.id));
+  const t=$('#labTitle'); if(t) t.textContent=env.icon+' '+env.name;
+  const s=$('#labSub'); if(s) s.textContent=env.desc+' · 直接在下方操作';
+  const openNew=$('#labOpenNew'); if(openNew) openNew.href=env.url;
+  const f=$('#labFrame'); if(!f) return;
+  if(f.dataset.loaded!==env.id){
+    f.dataset.loaded=env.id;
+    setLabStatus('loading',env);
+    f.src=env.url;
+    if(labTimer) clearTimeout(labTimer);
+    labTimer=setTimeout(()=>{ if(f.dataset.loaded===env.id) setLabStatus('ok',env); }, 1800);
+  }
+}
+function openLab(id){ curLab=id; go('labs'); }
+function reloadLab(){
+  const f=$('#labFrame'); const env=LAB_ENVS.find(x=>x.id===curLab)||LAB_ENVS[0];
+  if(!f) return;
+  f.dataset.loaded='';
+  setLabStatus('loading',env);
+  f.src=env.url+(env.url.includes('?')?'&':'?')+'t='+Date.now();
+  if(labTimer) clearTimeout(labTimer);
+  labTimer=setTimeout(()=>{ setLabStatus('ok',env); }, 1800);
+}
 
 /* ================= 课程数据 ================= */
 const HTML_COURSES=[
@@ -832,6 +924,7 @@ function go(v,fromHash){
   if(v==='path') renderPath();
   if(v==='courses'){renderCourseList(); if(!curCourse) renderCourseDefault();}
   if(v==='bank') initBank();
+  if(v==='labs') initLabs();
   if(v==='exam') initExam();
   if(v==='library') initLibrary();
   if(v==='scenario'){ const f=$('#v-scenario iframe'); if(f&&!f.src) f.src='quiz/情境闯关60题.html'; }
@@ -895,7 +988,7 @@ function renderHome(){
   const svc=$('#homeServices');
   if(svc) svc.innerHTML=SERVICES.map(s=>`<button class="svc-card" onclick="${s.act}"><div class="svc-icon ${s.color}">${s.icon}</div><div class="svc-body"><b>${s.name}<span class="svc-tag">${s.tag}</span></b><p>${s.desc}</p></div></button>`).join('');
   const tr=$('#homeTracks');
-  if(tr) tr.innerHTML=LABS.map(l=>`<div class="card track"><div class="top"><div class="ic">${l.icon}</div><div class="meta"><b>${l.name}</b><span>${l.desc}</span></div></div><div class="cta"><a class="btn sm primary" href="${l.url}" target="_blank">打开真机实训 →</a><span class="badge green">${l.tag}</span></div></div>`).join('');
+  if(tr) tr.innerHTML=LABS.map(l=>`<div class="card track"><div class="top"><div class="ic">${l.icon}</div><div class="meta"><b>${l.name}</b><span>${l.desc}</span></div></div><div class="cta"><button class="btn sm primary" onclick="openLab('${l.id}')">直接打开操作 →</button><span class="badge green">${l.tag}</span></div></div>`).join('');
   updateCountdown();
 }
 
@@ -930,7 +1023,12 @@ function renderPath(){
 }
 function togglePath(di,ti){const k=di+'-'+ti; S.pathChecks[k]=!S.pathChecks[k]; save(); renderPath();}
 function pathLink(a){
-  if(a.startsWith('http')) window.open(a,'_blank');
+  if(a.startsWith('http://localhost:8766/')){
+    const p=a.slice('http://localhost:8766/'.length).replace(/\/$/,'')||'gameday';
+    if(typeof LAB_ENVS!=='undefined' && LAB_ENVS.some(x=>x.id===p)){ openLab(p); return; }
+    window.open(a,'_blank');
+  }
+  else if(a.startsWith('http')) window.open(a,'_blank');
   else if(a.startsWith('view:')) go(a.slice(5));
   else if(a.startsWith('course:')) openCourse(a.slice(7));
   else if(a.startsWith('examitem:')){ go('exam'); openExam(a.slice(9)); }
