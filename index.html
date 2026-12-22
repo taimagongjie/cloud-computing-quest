@@ -188,6 +188,66 @@ select{background:#fff;border:1px solid var(--border2);color:var(--text);border-
 .labcard{display:flex;flex-direction:column;gap:8px}
 .labcard .row{display:flex;gap:7px;flex-wrap:wrap;margin-top:auto;padding-top:6px;align-items:center}
 
+
+/* ===== 学习环境（课程阅读 + 动手练习） ===== */
+.learn-wrap{display:grid;grid-template-columns:240px minmax(0,1fr);gap:14px;align-items:start}
+.learn-side{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:10px;position:sticky;top:66px}
+.ls-head{font-size:13px;font-weight:700;padding:4px 8px 6px}
+.ls-sub{font-size:11.5px;color:var(--muted);padding:0 8px 8px;border-bottom:1px solid var(--border);margin-bottom:6px}
+.lesson-item{display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;border:0;background:transparent;color:var(--text);padding:7px 8px;border-radius:6px;font-size:12.5px;line-height:1.45;border-left:3px solid transparent}
+.lesson-item:hover{background:#f3f4f6}
+.lesson-item.on{background:var(--blue-bg);color:var(--blue);border-left-color:var(--blue);font-weight:600}
+.lesson-item .ln{flex:0 0 18px;height:18px;border-radius:50%;background:#eff1f3;color:var(--muted);font-size:10.5px;display:inline-flex;align-items:center;justify-content:center;margin-top:1px;font-weight:600}
+.lesson-item.on .ln{background:var(--blue);color:#fff}
+.lesson-item.done .lt i{font-style:normal;color:var(--green);margin-left:4px;font-weight:700}
+.ls-foot{border-top:1px solid var(--border);margin-top:8px;padding:8px 4px 2px;display:flex;flex-direction:column;gap:5px}
+.ls-foot .btn{justify-content:flex-start;font-size:12px;padding:5px 8px}
+.learn-main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(360px,.85fr);gap:14px;align-items:start;min-width:0}
+.lesson-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);min-width:0}
+.lesson-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:16px 22px 12px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.lesson-kicker{font-size:11.5px;color:var(--muted)}
+.lesson-head h1{margin:3px 0 0;font-size:20px;font-weight:700;line-height:1.4}
+.lesson-nav{display:flex;gap:6px;flex-shrink:0}
+.lesson-doc{padding:18px 24px 22px;font-size:14px;line-height:1.9;color:var(--text2);overflow-wrap:break-word}
+.lesson-doc h1{font-size:19px;color:var(--text);margin:4px 0 10px}
+.lesson-doc h2{font-size:17px;color:var(--text);margin:20px 0 8px}
+.lesson-doc h3{font-size:15px;color:var(--text);margin:16px 0 6px}
+.lesson-doc h4{font-size:14px;color:var(--text)}
+.lesson-doc p{margin:8px 0}
+.lesson-doc ul,.lesson-doc ol{padding-left:22px;margin:8px 0}
+.lesson-doc li{margin:3px 0}
+.lesson-doc code{background:#eff1f3;color:#1f2328;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:12.5px}
+.lesson-doc pre{background:#f6f8fa;border:1px solid var(--border);border-radius:7px;padding:11px 13px;overflow:auto;margin:10px 0}
+.lesson-doc pre code{background:transparent;padding:0;font-size:12.5px;color:var(--text);white-space:pre}
+.lesson-doc blockquote{margin:10px 0;padding:8px 12px;border-left:3px solid var(--border2);background:#f6f8fa;color:var(--text2)}
+.lesson-doc blockquote p{margin:3px 0}
+.lesson-doc table{border-collapse:collapse;width:100%;margin:10px 0;font-size:12.8px}
+.lesson-doc th,.lesson-doc td{border:1px solid var(--border);padding:6px 8px;text-align:left;vertical-align:top}
+.lesson-doc th{background:#f6f8fa;color:var(--text)}
+.lesson-doc tr:nth-child(even) td{background:#fafbfc}
+.lesson-doc hr{border:0;border-top:1px solid var(--border);margin:16px 0}
+.lesson-doc a{color:var(--blue)}
+.lesson-foot{display:flex;gap:8px;flex-wrap:wrap;padding:12px 22px 16px;border-top:1px solid var(--border);background:#fafbfc;position:sticky;bottom:0}
+.practice-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;position:sticky;top:66px;min-width:0}
+.practice-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-bottom:1px solid var(--border);background:#f6f8fa;flex-wrap:wrap}
+.practice-head b{font-size:13px}
+.practice-head .hint{font-size:11px}
+.practice-bar{font-size:11.5px;color:var(--muted);padding:6px 12px;border-bottom:1px solid var(--border);background:#fbfcfd}
+.practice-card iframe{width:100%;height:calc(100vh - 230px);min-height:500px;border:0;display:block;background:#0d1117}
+.ls-note{font-size:11px;color:var(--muted);background:#f6f8fa;border:1px solid var(--border);border-radius:6px;padding:6px 8px;margin:0 4px 8px;line-height:1.6}
+@media(max-width:1100px){
+  .learn-main{grid-template-columns:1fr}
+  .practice-card{position:static}
+  .practice-card iframe{height:520px}
+}
+@media(max-width:820px){
+  .learn-wrap{grid-template-columns:1fr}
+  .learn-side{position:static}
+  .ls-list{max-height:220px;overflow:auto}
+  .lesson-head{padding:14px 16px 10px}
+  .lesson-doc{padding:14px 16px 18px}
+}
+
 @media(max-width:960px){
   .g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(2,1fr)}
   .split{grid-template-columns:1fr}.listbox{max-height:240px}
@@ -213,23 +273,59 @@ select{background:#fff;border:1px solid var(--border2);color:var(--text);border-
 </head>
 <body>
 <header class="topbar-min">
-  <div class="brand-min" onclick="go('labs')">云计算学习平台<small>本地真机 · 零基础速通</small></div>
+  <div class="brand-min" onclick="go('learn')">云计算学习平台<small>本地真机 · 零基础速通</small></div>
   <nav class="nav-min" id="nav">
-    <button data-v="labs">真机工作台</button>
-    <button data-v="path">7天路线</button>
+    <button data-v="learn">学习</button>
     <button data-v="courses">课程</button>
-    <button data-v="bank">题库 226</button>
-    <button data-v="scenario">情境闯关</button>
-    <button data-v="exam">模拟考场</button>
-    <button data-v="library">资料库</button>
-    <button data-v="papers">试卷</button>
-    <button data-v="source">源码</button>
-    <button data-v="ai">AI智学台</button>
+    <button data-v="bank">刷题</button>
+    <button data-v="exam">模拟考</button>
+    <button data-v="library">资料</button>
+    <button data-v="labs">真机工具</button>
   </nav>
-  <div class="top-right-min"><span class="online">● 本地环境运行中</span><span id="crumb">真机工作台</span></div>
+  <div class="top-right-min"><span class="online">● 本地环境运行中</span><span id="crumb">学习</span></div>
 </header>
 
 <div class="content">
+
+      <!-- ================= 学习（默认首页） ================= -->
+      <section class="view" id="v-learn">
+        <div class="learn-wrap">
+          <aside class="learn-side">
+            <div class="ls-head">零基础 7 天通关教程</div>
+            <div class="ls-sub" id="learnPct">已完成 0 / 12 课</div>
+            <div class="bar" style="margin:0 8px 10px"><i id="learnBar" style="width:0%"></i></div>
+            <div class="ls-note">旧教程里提到的旧文件夹路径可忽略，所有练习直接用右侧「动手练习」终端。</div>
+            <div class="ls-list" id="lessonList"></div>
+            <div class="ls-foot">
+              <button class="btn sm" onclick="go('path')">查看 7 天打卡路线</button>
+              <button class="btn sm" onclick="go('courses')">更多课程与实战手册</button>
+              <button class="btn sm" onclick="go('exam')">模拟考场</button>
+            </div>
+          </aside>
+          <div class="learn-main">
+            <div class="lesson-card">
+              <div class="lesson-head">
+                <div><div class="lesson-kicker" id="lessonKicker">第 1 课 / 共 12 课</div><h1 id="lessonTitle">开始之前：这本教程怎么用</h1></div>
+                <div class="lesson-nav"><button class="btn sm" id="learnPrev" onclick="prevLesson()">上一课</button><button class="btn sm" id="learnNext" onclick="nextLesson()">下一课</button></div>
+              </div>
+              <div class="lesson-doc" id="lessonView"></div>
+              <div class="lesson-foot">
+                <button class="btn" id="lessonDoneBtn" onclick="toggleLessonDone()">标记已学</button>
+                <button class="btn primary" onclick="nextLesson()">学完，下一课 →</button>
+                <button class="btn" onclick="go('bank')">去刷题</button>
+              </div>
+            </div>
+            <div class="practice-card">
+              <div class="practice-head">
+                <b>动手练习（真实终端）</b>
+                <div style="display:flex;gap:5px"><button class="btn sm" onclick="reloadPractice()">刷新</button><a class="btn sm" href="http://localhost:8766/terminal" target="_blank">新窗口打开</a></div>
+              </div>
+              <div class="practice-bar">在下方输入框直接敲命令，按回车执行。先试试：<code>whoami</code> 或 <code>ls -l</code>；上方可切换 Linux / Docker / SQL / Python / AWS CLI。</div>
+              <iframe id="practiceFrame" title="动手练习真实终端"></iframe>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <!-- ================= 7天路线 ================= -->
       <section class="view" id="v-path">
@@ -495,6 +591,7 @@ select{background:#fff;border:1px solid var(--border2);color:var(--text);border-
 
 <script src="quiz/questions.js"></script>
 <script src="data/library.js"></script>
+<script src="data/lessons.js"></script>
 <script>
 /* ================= 基础工具 ================= */
 const $=(s,r=document)=>r.querySelector(s);
@@ -652,9 +749,9 @@ const MD_COURSES=[
 let curCourse=null;
 
 /* ================= 路由 ================= */
-const VIEW_NAMES={labs:'真机工作台',path:'7 天通关路线',courses:'课程中心',bank:'理论题库 226',scenario:'情境闯关 60',exam:'模拟考场',library:'资料库 · 速查',papers:'试卷与报告',source:'源码中心',ai:'AI 智学台'};
+const VIEW_NAMES={learn:'学习',courses:'课程中心',bank:'理论题库 226',exam:'模拟考场',library:'资料库 · 速查',labs:'真机工具',path:'7 天通关路线',scenario:'情境闯关 60',papers:'试卷与报告',source:'源码中心',ai:'AI 智学台'};
 function go(v,fromHash){
-  if(!VIEW_NAMES[v]) v='labs';
+  if(!VIEW_NAMES[v]) v='learn';
   $$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
   $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   $('#crumb').textContent=VIEW_NAMES[v];
@@ -662,6 +759,7 @@ function go(v,fromHash){
   window.scrollTo({top:0});
   if(v==='path') renderPath();
   if(v==='courses'){renderCourseList(); if(!curCourse) renderCourseDefault();}
+  if(v==='learn') initLearn();
   if(v==='bank') initBank();
   if(v==='labs') initLabs();
   if(v==='exam') initExam();
@@ -729,6 +827,59 @@ function renderHome(){
   const tr=$('#homeTracks');
   if(tr) tr.innerHTML=LABS.map(l=>`<div class="card track"><div class="top"><div class="ic">${l.icon}</div><div class="meta"><b>${l.name}</b><span>${l.desc}</span></div></div><div class="cta"><button class="btn sm primary" onclick="openLab('${l.id}')">直接打开操作 →</button><span class="badge green">${l.tag}</span></div></div>`).join('');
   updateCountdown();
+}
+
+
+/* ================= 学习环境 ================= */
+let curLesson=0, learnInited=false;
+function initLearn(){
+  const ls=window.CLOUD_LESSONS||[];
+  if(!ls.length){ $('#lessonView').innerHTML='<p class="hint">课程数据未加载。</p>'; return; }
+  S.learnDone=S.learnDone||{};
+  if(!learnInited){
+    learnInited=true;
+    const last=parseInt(S.learnLast||0,10);
+    curLesson=(last>=0&&last<ls.length)?last:0;
+  }
+  const pf=$('#practiceFrame');
+  if(pf && !pf.dataset.loaded){ pf.dataset.loaded='1'; pf.src='http://localhost:8766/terminal'; }
+  renderLessonList(); renderLesson();
+}
+function renderLessonList(){
+  const ls=window.CLOUD_LESSONS||[];
+  const done=ls.filter(l=>S.learnDone&&S.learnDone[l.id]).length;
+  const pct=ls.length?Math.round(done/ls.length*100):0;
+  $('#learnBar').style.width=pct+'%';
+  $('#learnPct').textContent='已完成 '+done+' / '+ls.length+' 课';
+  $('#lessonList').innerHTML=ls.map((l,i)=>`<button class="lesson-item ${i===curLesson?'on':''} ${S.learnDone[l.id]?'done':''}" onclick="openLesson(${i})"><span class="ln">${i+1}</span><span class="lt">${esc(l.short||l.title)}${S.learnDone[l.id]?'<i>✓</i>':''}</span></button>`).join('');
+}
+function renderLesson(){
+  const ls=window.CLOUD_LESSONS||[];
+  const l=ls[curLesson]; if(!l) return;
+  $('#lessonKicker').textContent='第 '+(curLesson+1)+' 课 / 共 '+ls.length+' 课';
+  $('#lessonTitle').textContent=l.title;
+  $('#lessonView').innerHTML=mdToHtml(l.md);
+  $('#learnPrev').disabled=curLesson===0;
+  $('#learnNext').disabled=curLesson===ls.length-1;
+  const done=!!(S.learnDone&&S.learnDone[l.id]);
+  const b=$('#lessonDoneBtn'); if(b){ b.textContent=done?'✓ 已学完':'标记已学'; b.classList.toggle('primary',!done); }
+  S.learnLast=curLesson; save();
+}
+function openLesson(i){
+  const ls=window.CLOUD_LESSONS||[]; if(i<0||i>=ls.length) return;
+  curLesson=i; renderLessonList(); renderLesson(); window.scrollTo({top:0});
+}
+function prevLesson(){ if(curLesson>0) openLesson(curLesson-1); }
+function nextLesson(){ const ls=window.CLOUD_LESSONS||[]; if(curLesson<ls.length-1) openLesson(curLesson+1); }
+function toggleLessonDone(){
+  const ls=window.CLOUD_LESSONS||[]; const l=ls[curLesson]; if(!l) return;
+  S.learnDone=S.learnDone||{};
+  if(S.learnDone[l.id]) delete S.learnDone[l.id]; else S.learnDone[l.id]=1;
+  save(); renderLessonList(); renderLesson();
+}
+function reloadPractice(){
+  const f=$('#practiceFrame'); if(!f) return;
+  f.src='http://localhost:8766/terminal?t='+Date.now();
 }
 
 /* ================= 7 天路线 ================= */
@@ -1049,7 +1200,7 @@ function toggleReadLib(path){S.readDocs[path]=!S.readDocs[path]; save(); openLib
   if($('#labPageCards')) $('#labPageCards').innerHTML=labCards;
   updateCountdown(); setInterval(updateCountdown,60000);
   const h=(location.hash||'#home').slice(1);
-  go(VIEW_NAMES[h]?h:'labs',true);
+  go(VIEW_NAMES[h]?h:'learn',true);
 })();
 </script>
 </body>
