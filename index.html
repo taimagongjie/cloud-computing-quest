@@ -308,7 +308,7 @@ select{background:#fff;border:1px solid var(--border2);color:var(--text);border-
     <button data-v="library">资料</button>
     <button data-v="labs">真机工具</button>
   </nav>
-  <div class="top-right-min"><span class="online">● 本地环境运行中</span><span id="crumb">学习</span></div>
+  <div class="top-right-min"><span class="online" id="envState">● 检测本地赛场…</span><span id="crumb">学习</span></div>
 </header>
 
 <div class="content">
@@ -323,9 +323,10 @@ select{background:#fff;border:1px solid var(--border2);color:var(--text);border-
             <div class="ls-note">已按 2026-12-15 官方报到通知、技术工作文件、比赛平台介绍更新；资料库可看原文附件。</div>
             <div class="ls-list" id="lessonList"></div>
             <div class="ls-foot">
-              <button class="btn sm" onclick="openLibraryDoc('reference/73_官方附件最新解读（2026-12-15）.md')">查看官方附件解读</button>
-              <button class="btn sm" onclick="go('courses')">更多课程与实战手册</button>
-              <button class="btn sm" onclick="go('exam')">模拟考场</button>
+              <button class="btn sm primary" onclick="openLab('contest')">🏁 赛题任务书（真机判分）</button>
+              <button class="btn sm" onclick="go('path')">🗺️ 赛前冲刺路线</button>
+              <button class="btn sm" onclick="openLibraryDoc('reference/73_官方附件最新解读（2026-12-15）.md')">📌 官方附件解读</button>
+              <button class="btn sm" onclick="go('exam')">🏆 模拟考场</button>
             </div>
           </aside>
           <div class="learn-main">
@@ -348,7 +349,7 @@ select{background:#fff;border:1px solid var(--border2);color:var(--text);border-
             <div class="practice-card">
               <div class="practice-head">
                 <b>动手练习（真实终端）</b>
-                <div style="display:flex;gap:5px"><button class="btn sm" onclick="reloadPractice()">刷新</button><a class="btn sm" href="http://localhost:8766/terminal" target="_blank">新窗口打开</a></div>
+                <div style="display:flex;gap:5px;flex-wrap:wrap"><button class="btn sm" onclick="openLab('contest')">🏁 赛题任务书</button><button class="btn sm" onclick="openLab('sun')">SUNGAME 提交</button><button class="btn sm" onclick="openLab('aws-console')">AWS 控制台</button><button class="btn sm" onclick="reloadPractice()">刷新</button><a class="btn sm" href="http://localhost:8766/terminal" target="_blank">新窗口</a></div>
               </div>
               <div class="practice-task" id="practiceTask"></div>
               <div class="practice-bar">在下方输入框直接敲命令，按回车执行；上方可切换 Linux / Docker / SQL / Python / AWS CLI。</div>
@@ -361,8 +362,8 @@ select{background:#fff;border:1px solid var(--border2);color:var(--text);border-
       <!-- ================= 7天路线 ================= -->
       <section class="view" id="v-path">
         <div class="hero" style="padding:20px 22px">
-          <h1 style="font-size:21px">🗺️ 7 天通关路线</h1>
-          <p>把《零基础 7 天教程》+ 官方赛制 + 真机实训串成 7 天。每天勾完任务，进度会自动保存在这台电脑的浏览器里。</p>
+          <h1 style="font-size:21px">🗺️ 赛前冲刺路线（按本届赛制 · 1 天）</h1>
+          <p>全部围绕第三届省赛云计算项目：12 节官方赛制课 → 赛题任务书真机判分 → SUNGAME 提交拿面板分 → 架构分自查。勾完任务，进度自动保存在这台电脑的浏览器里。</p>
           <div class="bar" style="max-width:420px"><i id="pathBar" style="width:0%"></i></div>
           <div class="hint" id="pathPct" style="margin-top:6px">已完成 0 项</div>
         </div>
@@ -371,7 +372,7 @@ select{background:#fff;border:1px solid var(--border2);color:var(--text);border-
 
       <!-- ================= 课程中心 ================= -->
       <section class="view" id="v-courses">
-        <h2 class="sec" style="margin-top:0">📚 课程中心 <small>21 门课 + 全部讲义，在这里直接看</small></h2>
+        <h2 class="sec" style="margin-top:0">📚 课程中心 <small>按赛项相关度分组：赛项核心（赛前必练）/ 零基础辅助 / 拓展（非本届赛项）</small></h2>
         <div class="split">
           <div class="listbox" id="courseList"></div>
           <div class="viewer" id="courseViewer"><div class="empty">← 从左边选一门课开始</div></div>
@@ -381,6 +382,7 @@ select{background:#fff;border:1px solid var(--border2);color:var(--text);border-
       <!-- ================= 理论题库 ================= -->
       <section class="view" id="v-bank">
         <h2 class="sec" style="margin-top:0">⚡ 官方理论题库 <small>226 题 · 单选 154 / 多选 34 / 判断 38 · 自动判分 + 错题本</small></h2>
+        <div class="hint" style="margin:-4px 0 10px;padding:8px 12px;border-left:3px solid var(--orange);background:#ff990012;border-radius:0 6px 6px 0">本届赛制只考 <b>GameDay 实操（面板 60 + 架构 40）</b>，没有单独理论卷；这套题用来补 AWS / Linux 基础，时间紧就先刷 VPC、EC2、ELB、Auto Scaling、RDS、EFS 相关题。</div>
         <div class="bankbar">
           <div class="seg" id="bankModes">
             <button data-m="seq" class="on">顺序练习</button>
@@ -438,7 +440,7 @@ select{background:#fff;border:1px solid var(--border2);color:var(--text);border-
 
       <!-- ================= 模拟考场 ================= -->
       <section class="view" id="v-exam">
-        <h2 class="sec" style="margin-top:0">🏆 模拟考场 <small>PVE / AWS 五站 / 离线仿真 / 试卷</small></h2>
+        <h2 class="sec" style="margin-top:0">🏆 模拟考场 <small>官方样题任务书（真机判分）· AWS 五站通关 · 满分手册 · 离线仿真</small></h2>
         <div class="split">
           <div class="listbox" id="examList"></div>
           <div class="viewer" id="examViewer"><div class="empty">← 从左边选一个模拟考场</div></div>
@@ -449,13 +451,20 @@ select{background:#fff;border:1px solid var(--border2);color:var(--text);border-
       <section class="view" id="v-library">
         <h2 class="sec" style="margin-top:0">📖 资料库 · 速查 <small id="libTotal"></small></h2>
         <div class="libbar">
-          <input id="libSearch" type="search" placeholder="🔍 搜索 165 篇文档：比如 静态IP、yum、PVE、权限、Docker、子网、FTP、排错…">
+          <input id="libSearch" type="search" placeholder="🔍 搜索 166 篇文档：比如 VPC、子网、负载均衡、自动扩缩、RDS、EFS、Docker、MySQL、排错…">
+          <select id="libRel">
+            <option value="rel">赛项相关（核心 + 辅助）</option>
+            <option value="core">只看赛项核心</option>
+            <option value="aid">只看辅助</option>
+            <option value="ext">拓展（非本届赛项）</option>
+            <option value="all">全部文档</option>
+          </select>
           <select id="libGroup"><option value="全部">全部分组</option></select>
         </div>
         <div class="grid g3" style="margin-bottom:14px">
           <a class="card" href="reference/云计算命令速背手册.html" target="_blank"><h3>⌨️ 云计算命令速背手册</h3><p>Linux / Docker / AWS 常用命令一页背（HTML）</p></a>
           <a class="card" href="reference/aws-sim/full.html" target="_blank"><h3>🧩 AWS 模拟页</h3><p>离线 AWS 交互模拟（HTML）</p></a>
-          <a class="card" href="quiz/PVE模拟考场.html" target="_blank"><h3>🖧 PVE 模拟考场</h3><p>网页填参数实时判对错（HTML）</p></a>
+          <a class="card" href="http://localhost:8766/contest" target="_blank"><h3>🏁 官方样题任务书</h3><p>12 项架构评分点 · 本地 us-east-1 真机判分</p></a>
           <button class="card" style="text-align:left;cursor:pointer;font-family:inherit" onclick="openLibraryDoc('reference/73_官方附件最新解读（2026-12-15）.md')"><h3>📌 官方附件最新解读</h3><p>12·29 赛程 / SUN GAME 平台 / 评分规则 / 样题钩子</p></button>
         </div>
         <h2 class="sec">🌐 官方权威参考 <small>全网研究 · 优先官方文档</small></h2>
@@ -696,22 +705,23 @@ const LABS=[
   {id:'download',icon:'📥',name:'下载与传输实训',desc:'wget / curl / scp / rsync / 配置本地 yum 源等必考操作',url:'http://localhost:8766/download',tag:'10 项真实判分'}
 ];
 const LAB_ENVS=[
+  {id:'contest',name:'赛题任务书',url:'http://localhost:8766/contest',desc:'官方样题 12 项 · 真机判分'},
+  {id:'sun',name:'SUNGAME 比赛平台',url:'http://localhost:8766/sun',desc:'官方同款界面 · 提交网址判分'},
+  {id:'aws-console',name:'AWS 管理控制台',url:'http://localhost:8766/aws-console',desc:'us-east-1 官方风格 · 实时资源'},
   {id:'terminal',name:'网页真实终端',url:'http://localhost:8766/terminal',desc:'直接敲命令：Linux / Docker / SQL / Python / AWS'},
+  {id:'aws-cli',name:'AWS CLI 实训',url:'http://localhost:8766/aws-cli',desc:'us-east-1 本地 AWS API · 10 项判分'},
   {id:'linux',name:'Linux 真机实训',url:'http://localhost:8766/linux',desc:'真实容器 · 23 项判分'},
   {id:'docker',name:'Docker 真机实训',url:'http://localhost:8766/docker',desc:'真实 Docker 引擎 · 25 项判分'},
   {id:'sql',name:'SQL 真机实训',url:'http://localhost:8766/sql',desc:'真实 MySQL · 20 项判分'},
   {id:'python',name:'Python 真机实训',url:'http://localhost:8766/python',desc:'真实 Python3 · 10 项判分'},
-  {id:'aws-cli',name:'AWS CLI 实训',url:'http://localhost:8766/aws-cli',desc:'us-east-1 本地 AWS API · 10 项判分'},
   {id:'download',name:'下载与传输实训',url:'http://localhost:8766/download',desc:'wget/curl/scp/rsync · 10 项判分'},
+  {id:'gameday',name:'全真赛场首页',url:'http://localhost:8766/',desc:'主赛场 / 压测 / 故障注入'},
   {id:'coach',name:'手把手带学',url:'http://localhost:8766/coach',desc:'18 步零基础向导'},
   {id:'study',name:'学习中心',url:'http://localhost:8766/study',desc:'五科讲解 + 成绩进度'},
-  {id:'aws-console',name:'AWS 管理控制台',url:'http://localhost:8766/aws-console',desc:'us-east-1 官方风格控制台 · 实时资源'},
-  {id:'sun',name:'SUNGAME 比赛平台',url:'http://localhost:8766/sun',desc:'官方同款界面 · 提交网址自动判分'},
-  {id:'gameday',name:'全真赛场首页',url:'http://localhost:8766/',desc:'主赛场 / 压测 / 故障注入'},
   {id:'portal',name:'一体化闯关门',url:'http://localhost:8766/portal',desc:'60 题闯关 + 知识速查'},
   {id:'ai',name:'AI 智学台',url:'http://localhost:8765/',desc:'本地 AI 陪学台（8765）'}
 ];
-let curLab='terminal', labBuilt=false, labTimer=null;
+let curLab='contest', labBuilt=false, labTimer=null;
 function setLabStatus(kind,env){
   const box=$('#labStatus'), txt=$('#labStatusTxt');
   if(!box||!txt) return;
@@ -754,34 +764,34 @@ function reloadLab(){
 
 /* ================= 课程数据 ================= */
 const HTML_COURSES=[
-  {f:'courses/从这里开始.html',t:'从这里开始',cat:'入门主课',icon:'🚪',d:'先看这一页，知道整个学习路线怎么走'},
-  {f:'courses/零基础7天冲刺-官方赛制版.html',t:'零基础 7 天冲刺 · 官方赛制版',cat:'入门主课',icon:'📅',d:'按官方技术文件排的每日任务'},
-  {f:'courses/一日通关-开始学习.html',t:'一日通关 · 开始学习',cat:'入门主课',icon:'⚡',d:'一天速通主线入口'},
-  {f:'courses/零基础通关全流程（合一版）.html',t:'零基础通关全流程（合一版）',cat:'入门主课',icon:'🧭',d:'全流程总览'},
-  {f:'courses/零基础通关课.html',t:'零基础通关课',cat:'入门主课',icon:'📘',d:'系统入门主课'},
-  {f:'courses/实战课程.html',t:'实战课程',cat:'入门主课',icon:'🛠️',d:'边做边学的实操主线'},
-  {f:'courses/考点全解-通杀手册.html',t:'考点全解 · 通杀手册',cat:'入门主课',icon:'🎯',d:'比赛考点逐项拆解'},
-  {f:'courses/第一课-手把手-VPC.html',t:'第一课 · 手把手 VPC',cat:'专项实战',icon:'🌐',d:'从零搭一个 AWS VPC'},
-  {f:'courses/按PDF走的6小时实战手册.html',t:'按 PDF 走的 6 小时实战手册',cat:'专项实战',icon:'⏱️',d:'照着官方技术文件练'},
-  {f:'courses/学习中枢.html',t:'学习中枢',cat:'专项实战',icon:'🧠',d:'把各课程和练习串起来'},
-  {f:'courses/一天速通作战台.html',t:'一天速通作战台',cat:'专项实战',icon:'🚀',d:'冲刺日作战面板'},
-  {f:'courses/云计算通杀-升级打怪.html',t:'云计算通杀 · 升级打怪',cat:'专项实战',icon:'👾',d:'游戏化闯关学习'},
-  {f:'courses/满分操作手册.html',t:'满分操作手册',cat:'专项实战',icon:'💯',d:'考场满分操作步骤'},
-  {f:'courses/AWS全真考场·五站通关模拟器.html',t:'AWS 全真考场 · 五站通关模拟器',cat:'模拟考场',icon:'☁️',d:'VPC/EC2/S3/ELB/RDS 五站闯关'},
-  {f:'courses/离线仿真训练台.html',t:'离线仿真训练台',cat:'模拟考场',icon:'🔌',d:'断网也能练'}
+  {f:'courses/满分操作手册.html',t:'满分操作手册',cat:'赛项核心',rel:'core',icon:'💯',d:'考场满分操作步骤（赛前必练）'},
+  {f:'courses/按PDF走的6小时实战手册.html',t:'按 PDF 走的 6 小时实战手册',cat:'赛项核心',rel:'core',icon:'⏱️',d:'照着官方技术文件练 6 小时流程'},
+  {f:'courses/考点全解-通杀手册.html',t:'考点全解 · 通杀手册',cat:'赛项核心',rel:'core',icon:'🎯',d:'比赛考点逐项拆解'},
+  {f:'courses/第一课-手把手-VPC.html',t:'第一课 · 手把手 VPC',cat:'赛项核心',rel:'core',icon:'🌐',d:'从零搭一个 AWS VPC'},
+  {f:'courses/实战课程.html',t:'实战课程',cat:'赛项核心',rel:'core',icon:'🛠️',d:'边做边学的实操主线'},
+  {f:'courses/AWS全真考场·五站通关模拟器.html',t:'AWS 全真考场 · 五站通关模拟器',cat:'赛项核心',rel:'core',icon:'☁️',d:'VPC/EC2/S3/ELB/RDS 五站闯关'},
+  {f:'courses/离线仿真训练台.html',t:'离线仿真训练台',cat:'赛项核心',rel:'core',icon:'🔌',d:'断网也能练的仿真训练'},
+  {f:'courses/零基础7天冲刺-官方赛制版.html',t:'零基础 7 天冲刺 · 官方赛制版',cat:'零基础辅助',rel:'aid',icon:'📅',d:'按官方技术文件排的每日任务'},
+  {f:'courses/零基础通关课.html',t:'零基础通关课',cat:'零基础辅助',rel:'aid',icon:'📘',d:'系统入门主课'},
+  {f:'courses/零基础通关全流程（合一版）.html',t:'零基础通关全流程（合一版）',cat:'零基础辅助',rel:'aid',icon:'🧭',d:'全流程总览'},
+  {f:'courses/一日通关-开始学习.html',t:'一日通关 · 开始学习',cat:'零基础辅助',rel:'aid',icon:'⚡',d:'一天速通主线入口'},
+  {f:'courses/从这里开始.html',t:'从这里开始',cat:'拓展（非本届赛项）',rel:'ext',icon:'🚪',d:'旧版学习路线导航'},
+  {f:'courses/学习中枢.html',t:'学习中枢',cat:'拓展（非本届赛项）',rel:'ext',icon:'🧠',d:'旧版课程聚合页'},
+  {f:'courses/一天速通作战台.html',t:'一天速通作战台',cat:'拓展（非本届赛项）',rel:'ext',icon:'🚀',d:'旧版冲刺面板'},
+  {f:'courses/云计算通杀-升级打怪.html',t:'云计算通杀 · 升级打怪',cat:'拓展（非本届赛项）',rel:'ext',icon:'👾',d:'旧版游戏化闯关'}
 ];
 const MD_COURSES=[
-  {p:'courses/【人话版】云计算到底是什么.md',t:'【人话版】云计算到底是什么',cat:'入门主课',icon:'🗣️',d:'大白话读懂云计算，零基础先读这份'},
-  {p:'courses/【零基础7天教程】正文.md',t:'【零基础 7 天教程】正文',cat:'入门主课',icon:'📖',d:'7 天从零到能上机做完整套'},
-  {p:'courses/7天打卡表-打印版.md',t:'7 天打卡表',cat:'入门主课',icon:'✅',d:'每天打卡不迷路'},
-  {p:'courses/视频速查表-已核验.md',t:'视频速查表',cat:'专项实战',icon:'🎬',d:'配套视频清单（已核验）'},
-  {p:'courses/一日通关-README.md',t:'一日通关 · README',cat:'专项实战',icon:'📋',d:'一日通关环境说明'},
-  {p:'courses/一日通关-环境验收报告.md',t:'一日通关 · 环境验收报告',cat:'专项实战',icon:'🧾',d:'一天通关环境验收结果'}
+  {p:'courses/【零基础7天教程】正文.md',t:'【零基础 7 天教程】正文',cat:'零基础辅助',rel:'aid',icon:'📖',d:'7 天从零到能上机做完整套'},
+  {p:'courses/【人话版】云计算到底是什么.md',t:'【人话版】云计算到底是什么',cat:'零基础辅助',rel:'aid',icon:'🗣️',d:'大白话读懂云计算，零基础先读这份'},
+  {p:'courses/7天打卡表-打印版.md',t:'7 天打卡表',cat:'零基础辅助',rel:'aid',icon:'✅',d:'每天打卡不迷路'},
+  {p:'courses/视频速查表-已核验.md',t:'视频速查表',cat:'零基础辅助',rel:'aid',icon:'🎬',d:'配套视频清单（已核验）'},
+  {p:'courses/一日通关-README.md',t:'一日通关 · README',cat:'拓展（非本届赛项）',rel:'ext',icon:'📋',d:'一日通关环境说明'},
+  {p:'courses/一日通关-环境验收报告.md',t:'一日通关 · 环境验收报告',cat:'拓展（非本届赛项）',rel:'ext',icon:'🧾',d:'一天通关环境验收结果'}
 ];
 let curCourse=null;
 
 /* ================= 路由 ================= */
-const VIEW_NAMES={learn:'学习',courses:'课程中心',bank:'理论题库 226',exam:'模拟考场',library:'资料库 · 速查',labs:'真机工具',path:'7 天通关路线',scenario:'情境闯关 60',papers:'试卷与报告',source:'源码中心',ai:'AI 智学台'};
+const VIEW_NAMES={learn:'学习',courses:'课程中心',bank:'理论题库 226',exam:'模拟考场',library:'资料库 · 速查',labs:'真机工具',path:'赛前冲刺路线',scenario:'情境闯关 60',papers:'试卷与报告',source:'源码中心',ai:'AI 智学台'};
 function go(v,fromHash){
   if(!VIEW_NAMES[v]) v='learn';
   $$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
@@ -960,13 +970,12 @@ function reloadPractice(){
 
 /* ================= 7 天路线 ================= */
 const DAYS=[
-  {t:'破冰：搞懂考什么 + 打开练习场',g:'把比赛规则和手头工具有个数：理论 40 分最好拿、模块 B 30 分最好练、模块 A 是网页模拟。',tasks:['看完《从这里开始》和《人话版》','打开真实终端敲一遍 whoami / pwd / ls','看完 7 天教程第 0~1 章'],links:[{l:'🚪 从这里开始',a:'course:courses/从这里开始.html'},{l:'🗣️ 人话版云计算',a:'md:courses/【人话版】云计算到底是什么.md'},{l:'📖 7天教程',a:'md:courses/【零基础7天教程】正文.md'},{l:'💻 真实终端',a:'http://localhost:8766/terminal'}]},
-  {t:'Linux 生存 + 网络基础',g:'15 个 Linux 高频命令、IP/掩码/网关/DNS 计算、端口表、权限数字 rwx=421、云计算概念。',tasks:['记住 15 个 Linux 常用命令','会算 IP / 子网掩码 / 网关 / DNS','背端口表 + 权限数字 rwx=421','刷 30 道理论题（题库 → 随机练习）'],links:[{l:'🐧 Linux 真机实训',a:'http://localhost:8766/linux'},{l:'⚡ 刷题库',a:'view:bank'},{l:'📖 7天教程第2~3章',a:'md:courses/【零基础7天教程】正文.md'}]},
-  {t:'模块 B：CentOS 六步通关',g:'静态 IP → 挂光盘配本地 yum 源 → 装 Web 服务 → 防火墙放行 → 部署首页 → FTP 附加任务。',tasks:['配静态 IP','挂光盘 + 配本地 yum 源','装 Web 服务并启动','防火墙放行 + 部署首页 + FTP','Linux 真机实训完成至少 10 项'],links:[{l:'📘 零基础通关课',a:'course:courses/零基础通关课.html'},{l:'🛠️ 实战课程',a:'course:courses/实战课程.html'},{l:'🐧 Linux 实训',a:'http://localhost:8766/linux'}]},
-  {t:'模块 A：PVE 模拟考场',g:'不用真的装 PVE，在网页里按 A1~A3 填参数、挂 ISO、点登录，实时判对错。',tasks:['看完 7 天教程第 5 章 A2 参数表','打开 PVE 模拟考场做 2 遍','核对虚拟机规格与记忆口诀'],links:[{l:'🖧 PVE 模拟考场',a:'examitem:quiz/PVE模拟考场.html'},{l:'📖 7天教程第5章',a:'md:courses/【零基础7天教程】正文.md'},{l:'🎯 考点全解',a:'course:courses/考点全解-通杀手册.html'}]},
-  {t:'排错专项 + Docker 容器',g:'B 卷埋 2 处故障：按五步口诀查；同时开始 Docker 真机实训（镜像、容器、端口、卷、Compose）。',tasks:['背五步排错口诀 + 认识 8 个常见故障','Docker 真机实训完成至少 10 项','过一遍考点全解里的排错部分'],links:[{l:'🐳 Docker 真机实训',a:'http://localhost:8766/docker'},{l:'🎯 考点全解',a:'course:courses/考点全解-通杀手册.html'},{l:'📖 7天教程第6章',a:'md:courses/【零基础7天教程】正文.md'}]},
-  {t:'SQL / Python / AWS CLI 基础',g:'除了 PVE+Linux，这四科也是真机判分项：SQL 增删改查、Python 基础脚本、AWS CLI 常用命令、下载传输。',tasks:['SQL 真机实训：建库建表 + 增删改查','Python 真机实训：变量/循环/函数/文件','AWS CLI 真机实训：s3 / ec2 / iam 等','下载与传输实训：wget/curl/scp/rsync'],links:[{l:'🗄️ SQL 实训',a:'http://localhost:8766/sql'},{l:'🐍 Python 实训',a:'http://localhost:8766/python'},{l:'☁️ AWS CLI 实训',a:'http://localhost:8766/aws-cli'},{l:'📥 下载传输实训',a:'http://localhost:8766/download'}]},
-  {t:'全真模拟 + 错题复盘',g:'最后一天：五站通关模拟器、226 题模拟考试、清空错题本、过一遍考场速查卡。',tasks:['AWS 五站通关模拟器完整做 1 遍','226 题库模拟考试 ≥ 80 分','清空错题本','看完考场速查卡 + 72 极限冲刺版'],links:[{l:'🏆 模拟考场',a:'view:exam'},{l:'⚡ 题库模考',a:'view:bank'},{l:'🗂️ 考场速查卡',a:'md:reference/考场速查卡.md'},{l:'🔥 72 极限冲刺',a:'md:reference/72_极限一天·零基础冲刺版.md'}]}
+  {t:'第 1 段 · 赛制与平台（30 分钟）',g:'先搞懂考什么、怎么判分、平台怎么提交。',tasks:['学完第 1~3 课（赛制 / SUNGAME / 评分规则）','登录 SUNGAME 比赛平台（事件码 test / user_1 / GameDay@2026）','打开 AWS 控制台，确认区域是「美国（弗吉尼亚北部）us-east-1」','记住：100 分 = 面板 60（排名折算）+ 架构 40（裁判打分）'],links:[{l:'🏁 SUNGAME 平台',a:'http://localhost:8766/sun'},{l:'☁️ AWS 控制台',a:'http://localhost:8766/aws-console'},{l:'📌 官方附件解读',a:'md:reference/73_官方附件最新解读（2026-12-15）.md'}]},
+  {t:'第 2 段 · 网络与计算（90 分钟）',g:'VPC 双可用区 + 分层安全组 + 私有 EC2，这是架构分的基础盘。',tasks:['学完第 4~5 课（VPC 双 AZ / Server 部署）','赛题任务书：完成任务 1~6（VPC / 子网 / IGW / 路由 / 安全组 / EC2）','在 AWS 控制台里核对自己建的资源','AWS CLI 实训至少完成 5 项'],links:[{l:'🏁 赛题任务书',a:'http://localhost:8766/contest'},{l:'☁️ AWS CLI 实训',a:'http://localhost:8766/aws-cli'},{l:'🖥️ AWS 控制台',a:'http://localhost:8766/aws-console'}]},
+  {t:'第 3 段 · 高可用三件套（90 分钟）',g:'启动模板 + 目标组 + ALB + Auto Scaling，官方架构评分点全在这里。',tasks:['学完第 7 课（ELB + Auto Scaling）','赛题任务书：完成任务 7~10（启动模板 / 目标组 / ALB / ASG）','理解「Server 最多同时处理 5 个请求」为什么必须横向扩展','在控制台确认 ASG 跨两个可用区'],links:[{l:'🏁 赛题任务书',a:'http://localhost:8766/contest'},{l:'☁️ AWS 控制台',a:'http://localhost:8766/aws-console'},{l:'📘 满分操作手册',a:'course:courses/满分操作手册.html'}]},
+  {t:'第 4 段 · 数据库与日志（45 分钟）',g:'RDS 私有实例 + 官方初始化 SQL + EFS 集中日志。',tasks:['学完第 6 课（RDS 与 EFS）','赛题任务书：完成任务 11~12（RDS / EFS）','在 SQL 实训执行官方初始化 SQL（test.RdsKillsTest）','确认 EFS 两个可用区都有挂载目标'],links:[{l:'🗄️ SQL 实训',a:'http://localhost:8766/sql'},{l:'🏁 赛题任务书',a:'http://localhost:8766/contest'}]},
+  {t:'第 5 段 · 判分与提交（45 分钟）',g:'把 ALB 网址提交到 SUNGAME 拿面板分，再按架构分清单自查。',tasks:['在 SUNGAME 提交 show 程序访问网址，拿到面板分','学完第 9 课（架构分 40 分满分自查清单）','对照官方评分点逐项打勾：VPC 双 AZ / EC2 标签 / ALB / ASG 双 AZ / RDS'],links:[{l:'🏁 SUNGAME 提交',a:'http://localhost:8766/sun'},{l:'💯 满分操作手册',a:'course:courses/满分操作手册.html'}]},
+  {t:'第 6 段 · 排错与收尾（45 分钟）',g:'故障排除三类异常 + 6 小时时间线 + 考场纪律。',tasks:['学完第 8、10、11 课（排错 / 纪律 / 时间线）','过一遍《考场速查卡》','记住：结束信号后立即停手、设备保持运行、退出登录不关机'],links:[{l:'🃏 考场速查卡',a:'md:reference/考场速查卡.md'},{l:'⏱️ 6 小时实战手册',a:'course:courses/按PDF走的6小时实战手册.html'},{l:'🏁 全真赛场（压测 / 故障注入）',a:'http://localhost:8766/'}]}
 ];
 const totalPathTasks=DAYS.reduce((a,d)=>a+d.tasks.length,0);
 function renderPath(){
@@ -976,7 +985,7 @@ function renderPath(){
     totalCk+=done;
     const all=done===d.tasks.length;
     return `<div class="day ${all?'done':''}">
-      <div class="num"><b>Day ${di+1}</b><span>${all?'DONE':'TODO'}</span></div>
+      <div class="num"><b>第 ${di+1} 段</b><span>${all?'DONE':'TODO'}</span></div>
       <div class="body">
         <h3>${d.t}</h3><div class="goal">${d.g}</div>
         <ul>${d.tasks.map((t,ti)=>{const ck=!!S.pathChecks[di+'-'+ti];return `<li class="${ck?'ck':''}" onclick="togglePath(${di},${ti})"><input type="checkbox" ${ck?'checked':''} onclick="event.stopPropagation();togglePath(${di},${ti})"><span>${t}</span></li>`;}).join('')}</ul>
@@ -1003,12 +1012,13 @@ function pathLink(a){
 
 /* ================= 课程中心 ================= */
 function renderCourseList(){
-  const cats=['入门主课','专项实战','模拟考场'];
+  const cats=['赛项核心','零基础辅助','拓展（非本届赛项）'];
   let h='';
   cats.forEach(cat=>{
     const items=[...HTML_COURSES.filter(c=>c.cat===cat),...MD_COURSES.filter(c=>c.cat===cat)];
     if(!items.length) return;
-    h+=`<div class="grp">${cat}</div>`;
+    const label=cat==='赛项核心'?'🏁 赛项核心 · 赛前必练':cat==='拓展（非本届赛项）'?'拓展（非本届赛项 · 赛前别看）':cat;
+    h+=`<div class="grp">${label}</div>`;
     items.forEach(c=>{
       const key=c.f||c.p;
       const done=!!S.readDocs[key];
@@ -1018,7 +1028,7 @@ function renderCourseList(){
   $('#courseList').innerHTML=h;
 }
 function renderCourseDefault(){
-  $('#courseViewer').innerHTML=`<div class="empty" style="padding:60px 20px"><div style="font-size:34px;margin-bottom:8px">📚</div>从左边选一门课开始<br><span style="font-size:12px">推荐顺序：从这里开始 → 人话版 → 7 天教程 → 零基础通关课 → 实战课程</span></div>`;
+  $('#courseViewer').innerHTML=`<div class="empty" style="padding:60px 20px"><div style="font-size:34px;margin-bottom:8px">📚</div>从左边选一门课开始<br><span style="font-size:12px">赛前顺序：满分操作手册 → 6 小时实战手册 → 考点全解 → 第一课 VPC → AWS 五站通关模拟器</span></div>`;
 }
 function openCourse(key){
   go('courses'); curCourse=key; S.lastCourse=key; save(); renderCourseList();
@@ -1222,11 +1232,12 @@ function renderExamResult(){
 
 /* ================= 模拟考场 ================= */
 const EXAMS=[
-  {f:'quiz/PVE模拟考场.html',t:'PVE 模拟考场',icon:'🖧',d:'模块 A · 填参数/挂 ISO/登录，实时判对错'},
+  {f:'http://localhost:8766/contest',t:'官方样题任务书 · 真机判分',icon:'🏁',d:'12 项架构评分点 · 本地 us-east-1 真实判分（最接近比赛）'},
   {f:'courses/AWS全真考场·五站通关模拟器.html',t:'AWS 全真考场 · 五站通关',icon:'☁️',d:'VPC → EC2 → S3/EFS → ELB/ASG → RDS'},
+  {f:'courses/满分操作手册.html',t:'满分操作手册',icon:'💯',d:'考场满分操作步骤'},
   {f:'courses/离线仿真训练台.html',t:'离线仿真训练台',icon:'🔌',d:'断网也能练的仿真训练'},
   {f:'quiz/理论刷题台.html',t:'理论刷题台（原版）',icon:'🧪',d:'理论题在线刷（原独立页面）'},
-  {f:'courses/满分操作手册.html',t:'满分操作手册',icon:'💯',d:'考场满分操作步骤'}
+  {f:'quiz/PVE模拟考场.html',t:'PVE 模拟考场（往届 / 非本届赛项）',icon:'🖧',d:'本届不考 PVE，仅供了解往届赛制'}
 ];
 let curExam=null;
 function initExam(){
@@ -1244,11 +1255,13 @@ function initLibrary(){
   const lib=window.CLOUD_LIBRARY||[];
   if(!libInited){
     libInited=true;
-    $('#libTotal').textContent=`共 ${lib.length} 篇 Markdown 文档`;
+    const relCount=r=>lib.filter(x=>(x.rel||'aid')===r).length;
+  $('#libTotal').textContent=`共 ${lib.length} 篇 · 赛项核心 ${relCount('core')} / 辅助 ${relCount('aid')} / 拓展 ${relCount('ext')}`;
     const groups=[...new Set(lib.map(x=>x.group))];
     $('#libGroup').innerHTML='<option value="全部">全部分组</option>'+groups.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join('');
     $('#libSearch').addEventListener('input',renderLibList);
     $('#libGroup').addEventListener('change',renderLibList);
+    const relSel=$('#libRel'); if(relSel){ relSel.value=S.libRel||'rel'; relSel.addEventListener('change',()=>{S.libRel=relSel.value;save();renderLibList();}); }
     renderLibList();
     if(S.lastLib) setTimeout(()=>openLibraryDoc(S.lastLib,true),50);
   } else { renderLibList(); }
@@ -1257,8 +1270,11 @@ function renderLibList(){
   const lib=window.CLOUD_LIBRARY||[];
   const kw=($('#libSearch')?.value||'').trim().toLowerCase();
   const grp=$('#libGroup')?.value||'全部';
-  let list=lib.filter(x=>(grp==='全部'||x.group===grp)&&(!kw||x.title.toLowerCase().includes(kw)||x.path.toLowerCase().includes(kw)||x.md.toLowerCase().includes(kw)));
-  $('#libList').innerHTML=list.length?list.slice(0,400).map(x=>`<button class="item ${curLib===x.path?'on':''}" onclick="openLibraryDoc('${x.path.replace(/'/g,"\\'")}')"><span class="ico">📄</span><span>${esc(x.title)}<br><small style="color:var(--dim)">${esc(x.path)}</small></span>${S.readDocs[x.path]?'<span class="dot">✓</span>':''}</button>`).join(''):'<div class="empty">没有匹配的文档，换个关键词试试</div>';
+  const rel=$('#libRel')?.value||'rel';
+  const relOk=x=>{const r=x.rel||'aid';return rel==='all'||rel==='core'&&r==='core'||rel==='aid'&&r==='aid'||rel==='ext'&&r==='ext'||rel==='rel'&&(r==='core'||r==='aid');};
+  let list=lib.filter(x=>relOk(x)&&(grp==='全部'||x.group===grp)&&(!kw||x.title.toLowerCase().includes(kw)||x.path.toLowerCase().includes(kw)||x.md.toLowerCase().includes(kw)));
+  const relBadge=x=>{const r=x.rel||'aid';return r==='core'?'<span class="badge green" style="margin-left:6px">核心</span>':r==='ext'?'<span class="badge" style="margin-left:6px;opacity:.7">拓展</span>':'<span class="badge amber" style="margin-left:6px">辅助</span>';};
+  $('#libList').innerHTML=list.length?list.slice(0,400).map(x=>`<button class="item ${curLib===x.path?'on':''}" onclick="openLibraryDoc('${x.path.replace(/'/g,"\\'")}')"><span class="ico">📄</span><span>${esc(x.title)}${relBadge(x)}<br><small style="color:var(--dim)">${esc(x.path)}</small></span>${S.readDocs[x.path]?'<span class="dot">✓</span>':''}</button>`).join(''):'<div class="empty">没有匹配的文档，换个关键词或把筛选改成「全部文档」</div>';
 }
 function openLibraryDoc(path){
   go('library'); curLib=path; renderLibList();
@@ -1271,7 +1287,24 @@ function openLibraryDoc(path){
 function toggleReadLib(path){S.readDocs[path]=!S.readDocs[path]; save(); openLibraryDoc(path);}
 
 /* ================= 启动 ================= */
+function checkEnv(){
+  const el=$('#envState'); if(!el) return;
+  const probe=(url)=>fetch(url,{mode:'no-cors',cache:'no-store'}).then(()=>true).catch(()=>false);
+  Promise.all([probe('http://localhost:8766/api/status'),probe('http://localhost:8765/')]).then(([gameday,ai])=>{
+    if(gameday){
+      el.className='online';
+      el.textContent = ai ? '● 赛场环境运行中（判分 / SUNGAME / 控制台 / AI 智学台）' : '● 赛场环境运行中（AI 智学台未启动）';
+    }else{
+      el.className='online';
+      el.style.color='#ff8f7a';
+      el.textContent='○ 赛场未启动：双击 启动美国区赛场.bat';
+      el.style.cursor='pointer';
+      el.onclick=()=>alert('请双击运行：D:\\Desktop\\我的文件\\01_云计算\\AWS_GAMEDAY_US_EAST_1\\启动美国区赛场.bat\n启动后点右侧练习区「刷新」。');
+    }
+  });
+}
 (function init(){
+  checkEnv(); setInterval(checkEnv,30000);
   const labCards=LABS.map(l=>`<div class="card labcard"><div style="display:flex;align-items:center;gap:10px"><div class="ic" style="font-size:24px;width:42px;height:42px;border-radius:10px;background:#162844;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;flex:0 0 auto">${l.icon}</div><div><h3 style="margin:0">${l.name}</h3><span class="badge green">${l.tag}</span></div></div><p>${l.desc}</p><div class="row"><a class="btn sm primary" href="${l.url}" target="_blank">打开真机实训 →</a></div></div>`).join('');
   if($('#labPageCards')) $('#labPageCards').innerHTML=labCards;
   updateCountdown(); setInterval(updateCountdown,60000);

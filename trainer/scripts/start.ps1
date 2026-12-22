@@ -5,6 +5,9 @@ $runtime=Join-Path $root 'runtime'
 $logs=Join-Path $runtime 'logs'
 New-Item -ItemType Directory -Force -Path $logs,(Join-Path $runtime 'data') | Out-Null
 $awsPython='D:\Desktop\我的文件\01_云计算\云计算_备赛资料大全\awslab\.venv\Scripts\python.exe'
+if(-not(Test-Path -LiteralPath $awsPython)){ $awsPython=(Get-Command python -ErrorAction SilentlyContinue).Source }
+New-Item -ItemType Directory -Force -Path (Join-Path $runtime 'data') | Out-Null
+Set-Content -LiteralPath (Join-Path $runtime 'data\moto_python.txt') -Value $awsPython -Encoding utf8
 
 Write-Host '=== 1/5 启动独立 AWS API（moto / us-east-1）===' -ForegroundColor Cyan
 if(-not(Get-NetTCPConnection -LocalPort 5001 -State Listen -ErrorAction SilentlyContinue)){

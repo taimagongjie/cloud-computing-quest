@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>官方样题任务书 · 架构评分点全覆盖（us-east-1）</title>
+<style>
+:root{--bg:#0b0e14;--panel:#141a24;--panel2:#1b2330;--line:#2a3444;--text:#e7ebf2;--muted:#8b96a8;--green:#3fb950;--red:#f85149;--orange:#ff9900;--blue:#4da3ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}
+.top{position:sticky;top:0;z-index:5;display:flex;gap:12px;align-items:center;padding:12px 20px;background:#0f141df5;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.aws{color:var(--orange);font-size:22px;font-weight:800}
+.sp{flex:1}
+.score{font-size:22px;color:var(--green);font-weight:800}
+.wrap{max-width:1380px;margin:auto;padding:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:16px;margin-bottom:14px}
+.card h1{margin:0 0 8px;font-size:21px}
+.card h2{font-size:16px;margin:0 0 12px}
+.muted{color:var(--muted)}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:7px;padding:8px 12px;cursor:pointer;margin:2px;text-decoration:none;display:inline-block}
+.btn:hover{border-color:var(--orange);color:var(--orange)}
+.btn.primary{background:var(--orange);color:#191006;border-color:var(--orange);font-weight:700}
+.btn.danger{color:var(--red);border-color:#7b3434}
+.btn.small{padding:5px 10px;font-size:12.5px}
+.task{border:1px solid var(--line);background:var(--panel2);border-radius:9px;padding:12px 14px;margin-bottom:10px}
+.task.pass{border-color:#235c34}
+.task h3{margin:0 0 8px;font-size:14.5px;line-height:1.5}
+.cmd{position:relative;background:#080b10;border:1px solid var(--line);border-radius:6px;padding:10px 70px 10px 10px;color:#d6e2ef;font:12px/1.7 Consolas,Menlo,monospace;white-space:pre-wrap;word-break:break-all}
+.copy{position:absolute;right:8px;top:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:5px;padding:3px 9px;font-size:12px;cursor:pointer}
+.pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;border:1px solid var(--line);margin-right:6px}
+.ok{color:var(--green);background:#3fb95012}
+.bad{color:var(--red);background:#f8514912}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:12px}
+.stat b{display:block;font-size:22px;color:var(--green)}
+.stat span{color:var(--muted);font-size:12px}
+.note{border-left:3px solid var(--orange);background:#ff990010;padding:10px 13px;color:var(--muted);border-radius:0 7px 7px 0;margin-bottom:12px}
+.note b{color:var(--orange)}
+.note code{color:#ffbd62}
+.detail{margin:8px 0 0;font-size:12.5px}
+.detail.pass{color:#7ee787}
+.detail.fail{color:#ffa198}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12.5px}
+.hint{color:var(--muted);font-size:12.5px;margin:8px 0 0}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:10px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="aws">aws</span>
+  <span class="muted">官方样题任务书 · 架构评分点全覆盖 · 区域 us-east-1（美国弗吉尼亚北部）· 真实资源状态判分</span>
+  <div class="sp"></div>
+  <span>得分 <span class="score" id="score">—</span><span class="muted"> / 100</span></span>
+  <a class="btn" href="/sun">SUNGAME 提交</a>
+  <a class="btn" href="/aws-console">AWS 控制台</a>
+  <a class="btn" href="/terminal">网页终端</a>
+  <a class="btn" href="/">回赛场</a>
+</header>
+
+<div class="wrap">
+<section class="card">
+  <h1>官方样题任务书 · 12 项（对应官方架构评分点）</h1>
+  <p class="muted">照着官方样题「A 公司迁移 AWS」把整套高可用架构亲手搭一遍：VPC 双可用区 → 分层安全组 → 私有 EC2 → 启动模板 → 目标组 → ALB → Auto Scaling → RDS → EFS。判分读取本地 AWS API（us-east-1）里的<b>真实资源状态</b>，不看命令历史。</p>
+  <div class="note"><b>命名规则（必看）：</b>所有资源统一用 <code>contest-</code> 前缀命名，例如 <code>contest-vpc</code>、<code>contest-public-1</code>、<code>contest-alb</code>。官方架构评分点之一就是「资源命名与标签」，判分也只认 <code>contest-</code> 开头的资源。</div>
+  <div class="note"><b>命令在哪敲：</b>双击比赛文件夹里的 <b>启动AWS命令行.bat</b>（已配好账号、区域和本地端点），或用本平台「网页终端」切到 <b>AWS CLI</b> 标签。把命令里的 <code>vpc-你的ID</code>、<code>subnet-你的ID</code>、<code>sg-你的ID</code> 换成上一步输出里的真实 ID。</div>
+  <div class="note"><b>不会做？</b>先点「显示／隐藏提示」看思路；实在卡住点「一键生成标准答案」，系统会用 AWS CLI 把整套架构建出来，然后你再逐条对照命令重做一遍（<b>看答案 → 删掉 → 自己重做</b>，这是最快的速成方式）。</div>
+  <div>
+    <button class="btn primary" id="check">立即判分</button>
+    <button class="btn" id="hintToggle">显示／隐藏提示</button>
+    <button class="btn" id="solve">一键生成标准答案</button>
+    <button class="btn danger" id="reset">清理重做（只删 contest- 资源）</button>
+    <button class="btn" id="download">导出判分证据</button>
+    <span class="muted" id="state"></span>
+  </div>
+</section>
+
+<section class="grid">
+  <div class="stat"><b id="passed">—</b><span>已通过</span></div>
+  <div class="stat"><b id="failed">—</b><span>未通过</span></div>
+  <div class="stat"><b id="total">—</b><span>任务总数</span></div>
+  <div class="stat"><b id="arch">—</b><span>已覆盖架构评分点</span></div>
+</section>
+
+<section class="card">
+  <h2>任务列表（按顺序做）</h2>
+  <div id="tasks"></div>
+</section>
+
+<section class="card">
+  <h2>官方架构评分点对照（裁判打分项）</h2>
+  <table>
+    <thead><tr><th>官方评分点</th><th>官方样例分值</th><th>本任务书对应任务</th></tr></thead>
+    <tbody>
+      <tr><td>VPC 至少双可用区创建</td><td>2</td><td>任务 1、2、3、4（VPC + 4 子网跨 2 个 AZ + IGW + 路由）</td></tr>
+      <tr><td>EC2 实例全部创建标签</td><td>1</td><td>任务 6（contest-web-1 / 2 必须带 Name 标签）</td></tr>
+      <tr><td>创建并使用负载均衡器</td><td>2</td><td>任务 8、9（目标组 + ALB + 80 监听转发）</td></tr>
+      <tr><td>自动扩缩组使用至少双可用区</td><td>2</td><td>任务 10（ASG 2/2/4 + 私有子网跨 2 个 AZ + 伸缩策略）</td></tr>
+      <tr><td>创建 RDS 数据库</td><td>2</td><td>任务 11（RDS MySQL 私有实例 + 官方初始化 SQL）</td></tr>
+      <tr><td>集中式日志（官方样题：可用 EFS 管理 log）</td><td>架构加分</td><td>任务 12（EFS + 两个可用区挂载目标）</td></tr>
+    </tbody>
+  </table>
+  <p class="muted" style="margin:12px 0 0">做完任务 9 后，把 ALB 的访问地址提交到 <a href="/sun">SUNGAME 比赛平台</a>，就能拿到面板分（满分 60）；架构分 40 由裁判按上表打分。比赛当天别忘了：交卷前设备保持运行、退出登录、不要关机。</p>
+</section>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+let tasks = [], showHint = false, last = null;
+async function api(path, data){
+  const r = await fetch(path, {method: data ? 'POST' : 'GET', headers: data ? {'Content-Type':'application/json'} : {}, body: data ? JSON.stringify(data) : undefined});
+  const j = await r.json();
+  if(!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+function esc(s){return String(s ?? '').replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+function render(){
+  const map = new Map((last?.results || []).map(x => [x.id, x]));
+  $('#tasks').innerHTML = tasks.map((t, i) => {
+    const r = map.get(t.id);
+    const ok = r?.pass;
+    return `<div class="task ${ok ? 'pass' : ''}">
+      <h3><span class="pill ${ok ? 'ok' : 'bad'}">${ok ? 'PASS' : '待完成'}</span>${i + 1}. ${esc(t.title)} <span class="muted">（${t.points} 分）</span></h3>
+      <div class="cmd">${esc(t.cmd)}<button class="copy">复制</button></div>
+      ${showHint ? `<p class="hint">提示：${esc(t.hint)}</p>` : ''}
+      ${r ? `<p class="detail ${ok ? 'pass' : 'fail'}">判分：${esc(r.detail)}</p>` : ''}
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.copy').forEach(b => b.onclick = () => {
+    const text = b.parentElement.textContent.replace('复制', '').trim();
+    navigator.clipboard.writeText(text).then(() => { b.textContent = '已复制'; setTimeout(() => b.textContent = '复制', 1200); });
+  });
+}
+function paint(result){
+  last = result;
+  $('#score').textContent = result.score;
+  $('#passed').textContent = result.results.filter(x => x.pass).length;
+  $('#failed').textContent = result.results.filter(x => !x.pass).length;
+  $('#total').textContent = result.results.length;
+  $('#arch').textContent = result.results.filter(x => x.pass).length + ' / ' + result.results.length;
+  localStorage.setItem('gameday-score-contest', JSON.stringify({score: result.score, max: result.max, time: Date.now()}));
+  render();
+}
+async function load(){
+  tasks = (await api('/api/contest/tasks')).tasks;
+  $('#total').textContent = tasks.length;
+  render();
+}
+async function check(){
+  try{
+    $('#state').textContent = '正在查询 AWS 资源状态…';
+    const j = await api('/api/contest/check', {});
+    if(j.error){ $('#state').textContent = j.error; return; }
+    paint(j);
+    $('#state').textContent = '判分完成';
+  }catch(e){ $('#state').textContent = '判分失败：' + e.message; }
+}
+$('#check').onclick = check;
+$('#hintToggle').onclick = () => { showHint = !showHint; render(); };
+$('#solve').onclick = async () => {
+  if(!confirm('将用 AWS CLI 自动创建整套 contest- 架构（约 1 分钟）。建议先自己试一遍再看答案。继续吗？')) return;
+  $('#state').textContent = '正在生成标准答案架构…';
+  try{
+    const j = await api('/api/contest/solve', {});
+    if(j.error || j.ok === false){ $('#state').textContent = j.error || '生成失败'; return; }
+    paint(j.result);
+    $('#state').textContent = '标准答案已生成：现在点「清理重做」，然后照着命令自己重做一遍';
+  }catch(e){ $('#state').textContent = '生成失败：' + e.message; }
+};
+$('#reset').onclick = async () => {
+  if(!confirm('只删除 contest- 开头的资源（不影响赛场预置的 gameday- 架构）。继续吗？')) return;
+  $('#state').textContent = '正在清理…';
+  try{
+    const j = await api('/api/contest/reset', {});
+    if(j.ok === false){ $('#state').textContent = j.error || '清理失败'; return; }
+    paint(j.result);
+    $('#state').textContent = '已清理，可以重新开始';
+  }catch(e){ $('#state').textContent = '清理失败：' + e.message; }
+};
+$('#download').onclick = () => {
+  if(!last || !last.results) return;
+  const lines = ['# 官方样题任务书判分证据', '', `导出时间：${new Date().toISOString()}`, `得分：${last.score}/${last.max}`, '', '## 明细', ''];
+  last.results.forEach(x => lines.push(`- ${x.pass ? 'PASS' : 'FAIL'}｜${x.title}｜${x.earned}/${x.points}｜${x.detail}`));
+  const blob = new Blob([lines.join('\n')], {type: 'text/markdown;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '官方样题任务书判分证据.md';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+load().then(check);
+</script>
+</body>
+</html>

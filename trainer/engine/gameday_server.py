@@ -20,6 +20,8 @@ import python_lab
 import aws_lab
 import download_lab
 import term_lab
+import contest_lab
+import aws_boot
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "runtime" / "data"
@@ -40,6 +42,7 @@ DOWNLOAD_HTML = ROOT / "engine" / "download.html"
 PORTAL_HTML = ROOT / "portal" / "index.html"
 TERMINAL_HTML = ROOT / "engine" / "terminal.html"
 SUN_HTML = ROOT / "engine" / "sun.html"
+CONTEST_HTML = ROOT / "engine" / "contest.html"
 PAGE_HTML = ROOT / "engine" / "gameday.html"
 HOST, PORT = "127.0.0.1", 8766
 DOCKER = "docker" if os.name == "nt" else "docker.exe"
@@ -80,11 +83,17 @@ def docker(*args, timeout=30):
 def aws(*args, timeout=15):
     env = os.environ.copy()
     env.update({"AWS_ACCESS_KEY_ID": "test", "AWS_SECRET_ACCESS_KEY": "test", "AWS_DEFAULT_REGION": "us-east-1", "AWS_PAGER": "", "WSLENV": "AWS_ACCESS_KEY_ID:AWS_SECRET_ACCESS_KEY:AWS_DEFAULT_REGION:AWS_PAGER"})
-    try:
-        p = subprocess.run([AWS, "--endpoint-url", AWS_ENDPOINT, "--region", "us-east-1", *args], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout, env=env)
-        return p.returncode, ((p.stdout or "") + (p.stderr or "")).strip()
-    except Exception as exc:
-        return 1, str(exc)
+    for attempt in (0, 1):
+        try:
+            p = subprocess.run([AWS, "--endpoint-url", AWS_ENDPOINT, "--region", "us-east-1", *args], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout, env=env)
+            code, output = p.returncode, ((p.stdout or "") + (p.stderr or "")).strip()
+        except Exception as exc:
+            code, output = 1, str(exc)
+        if attempt == 0 and code and ("Could not connect to the endpoint" in output or "ConnectionRefused" in output or "endpoint URL" in output):
+            if aws_boot.ensure_moto():
+                continue
+        return code, output
+    return code, output
 
 
 def default_state():
@@ -354,20 +363,24 @@ AWS_INV_CACHE = {"ts": 0.0, "data": None}
 AWS_INV_LOCK = threading.Lock()
 
 
-def aws_inventory(fresh=False):
+def aws_inventory(fresh=False, _attempt=0):
     """读取真实 AWS API 资源（并行查询 + 短缓存），供控制台展示。"""
     now = time.time()
     with AWS_INV_LOCK:
         if not fresh and AWS_INV_CACHE["data"] is not None and now - AWS_INV_CACHE["ts"] < 20:
             return AWS_INV_CACHE["data"]
 
+    stats = {"fail": 0}
+
     def call(args):
         code, output = aws(*args, timeout=25)
         if code:
+            stats["fail"] += 1
             return None
         try:
             return json.loads(output)
         except Exception:
+            stats["fail"] += 1
             return None
 
     inv = {"region": "us-east-1", "vpc": None, "subnets": [], "route_tables": [], "security_groups": [], "instances": [], "rds": [], "efs": [], "albs": [], "target_groups": [], "asgs": [], "launch_templates": [], "policies": [], "nats": []}
@@ -443,6 +456,15 @@ def aws_inventory(fresh=False):
     inv["launch_templates"] = [{"id": t["LaunchTemplateId"], "name": t["LaunchTemplateName"]} for t in lt.get("LaunchTemplates", [])]
     pol = res.get("pol") or {}
     inv["policies"] = [{"name": p["PolicyName"], "type": p["PolicyType"], "metric": ((p.get("TargetTrackingConfiguration", {}).get("PredefinedMetricSpecification", {}) or {}).get("PredefinedMetricType")), "target": (p.get("TargetTrackingConfiguration", {}) or {}).get("TargetValue"), "warmup": p.get("EstimatedInstanceWarmup")} for p in pol.get("ScalingPolicies", [])]
+    if stats["fail"] and _attempt < 1:
+        # 并行查询期间如果刚好遇到 API 自愈（拉起 moto / 重跑种子），结果会不完整，重查一次
+        time.sleep(2)
+        return aws_inventory(fresh=True, _attempt=_attempt + 1)
+    if inv["vpc"] is None and aws_boot.ensure_baseline():
+        with AWS_INV_LOCK:
+            AWS_INV_CACHE["ts"] = 0.0
+            AWS_INV_CACHE["data"] = None
+        return aws_inventory(fresh=True, _attempt=1)
     with AWS_INV_LOCK:
         AWS_INV_CACHE["ts"] = time.time()
         AWS_INV_CACHE["data"] = inv
@@ -732,6 +754,8 @@ class Handler(BaseHTTPRequestHandler):
             self.html(TERMINAL_HTML)
         elif self.path == "/sun":
             self.html(SUN_HTML)
+        elif self.path == "/contest":
+            self.html(CONTEST_HTML)
         elif self.path == "/api/status":
             self.json_response(status())
         elif self.path == "/api/logs":
@@ -755,6 +779,8 @@ class Handler(BaseHTTPRequestHandler):
             self.json_response({"tasks": python_lab.task_list()})
         elif self.path == "/api/awscli/tasks":
             self.json_response({"tasks": aws_lab.task_list()})
+        elif self.path == "/api/contest/tasks":
+            self.json_response({"tasks": contest_lab.task_list()})
         elif self.path == "/api/download/tasks":
             self.json_response({"tasks": download_lab.task_list()})
         elif self.path == "/api/sun/url":
@@ -838,6 +864,18 @@ class Handler(BaseHTTPRequestHandler):
                 self.json_response({"ok": True, "result": python_lab.check_all()})
             elif self.path == "/api/awscli/check":
                 self.json_response(aws_lab.check_all())
+            elif self.path == "/api/aws/reseed":
+                ok = aws_boot.reseed()
+                with AWS_INV_LOCK:
+                    AWS_INV_CACHE["ts"] = 0.0
+                    AWS_INV_CACHE["data"] = None
+                self.json_response({"ok": bool(ok), "inventory": aws_inventory(fresh=True)})
+            elif self.path == "/api/contest/check":
+                self.json_response(contest_lab.check_all())
+            elif self.path == "/api/contest/reset":
+                self.json_response(contest_lab.reset())
+            elif self.path == "/api/contest/solve":
+                self.json_response(contest_lab.solve_all())
             elif self.path == "/api/awscli/reset":
                 self.json_response(aws_lab.reset())
             elif self.path == "/api/awscli/solve":
