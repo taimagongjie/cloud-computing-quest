@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>极简模式 · 一次一条</title>
+<style>
+  :root { --bg:#0b1220; --card:#111a2e; --line:#22304d; --text:#e8eefc; --dim:#93a3c0; --accent:#f59e0b; --ok:#22c55e; --bad:#ef4444; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif; font-size:18px; line-height:1.7; }
+  .wrap { max-width:860px; margin:0 auto; padding:26px 20px 60px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .sub { color:var(--dim); font-size:14px; margin:0 0 18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:16px; }
+  .step { color:var(--accent); font-size:15px; }
+  .title { font-size:24px; font-weight:700; margin:6px 0 14px; }
+  pre { background:#070d1a; border:1px solid var(--line); border-radius:12px; padding:16px; font-family:Consolas,"Courier New",monospace; font-size:16px; color:#dbe7ff; white-space:pre-wrap; word-break:break-all; margin:0 0 12px; }
+  button { font-size:17px; padding:11px 20px; border-radius:12px; border:1px solid var(--line); background:#1b2742; color:var(--text); cursor:pointer; margin:4px 6px 4px 0; }
+  button:hover { border-color:var(--accent); }
+  button.big { background:var(--accent); color:#1a1205; border-color:var(--accent); font-weight:700; font-size:19px; padding:13px 26px; }
+  textarea { width:100%; min-height:70px; background:#070d1a; color:var(--text); border:1px solid var(--line); border-radius:12px; padding:12px; font-family:Consolas,monospace; font-size:15px; }
+  .out { background:#070d1a; border:1px solid var(--line); border-radius:12px; padding:12px; font-family:Consolas,monospace; font-size:14px; white-space:pre-wrap; max-height:260px; overflow:auto; margin-top:10px; color:#c7d2fe; }
+  .dim { color:var(--dim); font-size:14px; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); }
+  a { color:#93c5fd; }
+  .links { font-size:14px; color:var(--dim); margin-top:10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>极简模式 · 一次只做一条</h1>
+  <p class="sub">什么都不用记：命令已经给你填好 ID，你只要 复制 → 粘贴 → 执行 → 下一条。</p>
+
+  <div class="card">
+    <div class="step" id="step">正在读取…</div>
+    <div class="title" id="title"></div>
+    <pre id="cmd"></pre>
+    <div id="note" class="dim" style="margin-bottom:10px"></div>
+    <button class="big" onclick="copyCmd()">① 复制这条命令</button>
+    <button onclick="next()">下一条 ▶</button>
+  </div>
+
+  <div class="card">
+    <div class="dim" style="margin-bottom:6px">② 粘贴到这里，然后点「执行」：</div>
+    <textarea id="input" placeholder="把刚复制的命令粘贴到这里"></textarea>
+    <div>
+      <button class="big" onclick="run()">执行</button>
+      <button onclick="check()">判分</button>
+      <button onclick="resetAll()">清空重练</button>
+    </div>
+    <div class="out" id="out">（执行结果会显示在这里）</div>
+  </div>
+
+  <div class="card">
+    <div id="score" class="dim">还没判分。</div>
+    <div class="links">其他页面：<a href="/contest">完整任务书</a> · <a href="/trouble">故障排除实训</a> · <a href="/terminal">网页终端</a> · <a href="/sun">SUNGAME 提交</a></div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let CUR = null;
+
+async function api(path, body) {
+  const opt = body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {};
+  return (await fetch(path, opt)).json();
+}
+
+async function next() {
+  const r = await api('/api/contest/next');
+  CUR = r;
+  $('step').textContent = r.finished ? '全部完成' : `第 ${r.index} / ${r.total} 步`;
+  $('title').textContent = r.title;
+  $('cmd').textContent = (r.commands || []).join('\n') || '（不用敲了）';
+  $('note').textContent = r.note || '';
+  $('input').value = '';
+  if (r.finished) $('out').innerHTML = '<span class="ok">做完了！去 SUNGAME 提交 ALB 地址拿面板分。</span>';
+}
+
+async function copyCmd() {
+  const text = (CUR && CUR.commands || []).join('\n');
+  if (!text) return;
+  try { await navigator.clipboard.writeText(text); $('out').textContent = '已复制，现在粘贴到下面的框里。'; }
+  catch (e) { $('input').value = text; $('out').textContent = '已帮你填到下面的框里，直接点「执行」。'; }
+}
+
+async function run() {
+  const command = $('input').value.trim() || ((CUR && CUR.commands || []).join('\n'));
+  if (!command) { $('out').textContent = '先复制命令或粘贴进来。'; return; }
+  const shell = (CUR && CUR.id === 'rds-sql') ? 'sqlcontest' : 'aws';
+  $('out').textContent = '执行中…';
+  const r = await api('/api/term/exec', { shell, command });
+  const head = r.ok ? '<span class="ok">执行成功</span>' : '<span class="bad">执行失败（看下面原因）</span>';
+  $('out').innerHTML = head + '\n' + (r.output || '').replace(/</g, '&lt;');
+  await next();
+}
+
+async function check() {
+  const r = await api('/api/contest/check', {});
+  const cls = r.score === r.max ? 'ok' : 'bad';
+  $('score').innerHTML = `得分 <b class="${cls}">${r.score} / ${r.max}</b>` +
+    (r.results || []).filter(x => !x.pass).map(x => `<div class="bad">· ${x.title}</div>`).join('');
+}
+
+async function resetAll() {
+  if (!confirm('会删掉你搭的所有 contest- 资源，从头再来。确定吗？')) return;
+  await api('/api/contest/reset', {});
+  $('score').textContent = '已清空，可以从第 1 步重新来。';
+  $('out').textContent = '';
+  await next();
+}
+
+next();
+</script>
+</body>
+</html>

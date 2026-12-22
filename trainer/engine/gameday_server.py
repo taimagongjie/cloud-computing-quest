@@ -46,6 +46,7 @@ TERMINAL_HTML = ROOT / "engine" / "terminal.html"
 SUN_HTML = ROOT / "engine" / "sun.html"
 CONTEST_HTML = ROOT / "engine" / "contest.html"
 TROUBLE_HTML = ROOT / "engine" / "trouble.html"
+EASY_HTML = ROOT / "engine" / "easy.html"
 PAGE_HTML = ROOT / "engine" / "gameday.html"
 HOST, PORT = "127.0.0.1", 8766
 DOCKER = "docker" if os.name == "nt" else "docker.exe"
@@ -778,6 +779,10 @@ class Handler(BaseHTTPRequestHandler):
             self.html(CONTEST_HTML)
         elif self.path == "/trouble":
             self.html(TROUBLE_HTML)
+        elif self.path == "/easy":
+            self.html(EASY_HTML)
+        elif self.path == "/api/contest/next":
+            self.json_response(contest_lab.next_step())
         elif self.path == "/api/trouble/list":
             self.json_response({"faults": trouble_lab.list_faults(), "env": trouble_lab.env_ready()})
         elif self.path == "/api/status":

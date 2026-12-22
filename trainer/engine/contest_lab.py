@@ -827,3 +827,180 @@ def reset():
 
 if __name__ == "__main__":
     print(json.dumps(check_all(), ensure_ascii=False, indent=2))
+
+# ================= 极简模式：一次一条，ID 全部填好 =================
+def _sg_allows(sg, port, source_sg=None, cidr=None):
+    if not sg:
+        return False
+    for perm in sg.get("IpPermissions", []) or []:
+        if perm.get("IpProtocol") != "tcp":
+            continue
+        low, high = int(perm.get("FromPort", 0) or 0), int(perm.get("ToPort", 65535) or 65535)
+        if not (low <= port <= high):
+            continue
+        if source_sg:
+            for pair in perm.get("UserIdGroupPairs", []) or []:
+                if pair.get("GroupId") == source_sg:
+                    return True
+        if cidr:
+            for ip in perm.get("IpRanges", []) or []:
+                if ip.get("CidrIp") == cidr:
+                    return True
+    return False
+
+
+def _ids():
+    vpc = contest_vpc() or {}
+    vpc_id = vpc.get("VpcId")
+    subnets = {tag_value(x): x["SubnetId"] for x in all_subnets() if x.get("VpcId") == vpc_id}
+    sgs = {x["GroupName"]: x for x in all_sgs() if x.get("VpcId") == vpc_id}
+    igw = next((g for g in all_igws() if tag_value(g) == "contest-igw"), None)
+    rt = next((r for r in all_rts() if tag_value(r) == "contest-public-rt"), None)
+    tg = by_name(all_tgs(), "contest-tg", key="TargetGroupName") or {}
+    alb = by_name(all_albs(), "contest-alb", key="LoadBalancerName") or {}
+    lts = {t["LaunchTemplateName"]: t["LaunchTemplateId"] for t in all_lts()}
+    inst = {tag_value(i): i["InstanceId"] for i in all_instances() if (tag_value(i) or "").startswith("contest-web-")}
+    fs = next((f for f in all_efs() if tag_value(f) == "contest-efs"), None)
+    asg = by_name(all_asgs(), "contest-asg", key="AutoScalingGroupName")
+    return {"vpc": vpc_id, "subnets": subnets, "sgs": sgs, "igw": igw, "rt": rt, "tg": tg, "alb": alb,
+            "lts": lts, "inst": inst, "fs": fs, "asg": asg}
+
+
+def _micro_steps():
+    """按当前真实状态算出「下一条要敲的命令」，ID 已经填好，直接复制粘贴即可。"""
+    I = _ids()
+    vpc = I["vpc"]
+    subs = I["subnets"]
+    sgs = I["sgs"]
+    alb_sg = sgs.get("contest-alb-sg") or {}
+    ec2_sg = sgs.get("contest-ec2-sg") or {}
+    db_sg = sgs.get("contest-db-sg") or {}
+    igw = I["igw"]
+    rt = I["rt"]
+    tg = I["tg"]
+    alb = I["alb"]
+    steps = []
+
+    def add(sid, title, done, cmds, note=""):
+        steps.append({"id": sid, "title": title, "done": bool(done), "commands": cmds if not done else [], "note": note})
+
+    add("vpc", "创建 VPC 10.20.0.0/16", vpc,
+        ["aws ec2 create-vpc --cidr-block 10.20.0.0/16 --tag-specifications 'ResourceType=vpc,Tags=[{Key=Name,Value=contest-vpc}]'"])
+    for name, cidr, az in (PUBLIC + PRIVATE):
+        add(f"subnet-{name}", f"创建子网 {name}（{cidr} / {az}）", name in subs,
+            [f"aws ec2 create-subnet --vpc-id {vpc} --cidr-block {cidr} --availability-zone {az} "
+             f"--tag-specifications 'ResourceType=subnet,Tags=[{{Key=Name,Value={name}}}]'"] if vpc else [])
+    add("igw-create", "创建互联网网关 contest-igw", igw,
+        ["aws ec2 create-internet-gateway --tag-specifications 'ResourceType=internet-gateway,Tags=[{Key=Name,Value=contest-igw}]'"])
+    attached = any(a.get("VpcId") == vpc for a in (igw or {}).get("Attachments", []) or [])
+    add("igw-attach", "把网关挂到 contest-vpc", attached,
+        [f"aws ec2 attach-internet-gateway --internet-gateway-id {(igw or {}).get('InternetGatewayId', 'igw-你的ID')} --vpc-id {vpc}"] if igw and vpc else [])
+    add("rt-create", "创建公有路由表 contest-public-rt", rt,
+        [f"aws ec2 create-route-table --vpc-id {vpc} --tag-specifications 'ResourceType=route-table,Tags=[{{Key=Name,Value=contest-public-rt}}]'"] if vpc else [])
+    has_route = any(r.get("DestinationCidrBlock") == "0.0.0.0/0" and r.get("GatewayId") == (igw or {}).get("InternetGatewayId")
+                    for r in (rt or {}).get("Routes", []) or [])
+    add("rt-route", "默认路由 0.0.0.0/0 → 网关", has_route,
+        [f"aws ec2 create-route --route-table-id {(rt or {}).get('RouteTableId', 'rtb-你的ID')} "
+         f"--destination-cidr-block 0.0.0.0/0 --gateway-id {(igw or {}).get('InternetGatewayId', 'igw-你的ID')}"] if rt and igw else [])
+    assoc = {a.get("SubnetId") for a in (rt or {}).get("Associations", []) or []}
+    for pub in ("contest-public-1", "contest-public-2"):
+        sid = subs.get(pub)
+        add(f"rt-assoc-{pub}", f"路由表关联 {pub}", sid and sid in assoc,
+            [f"aws ec2 associate-route-table --route-table-id {(rt or {}).get('RouteTableId', 'rtb-你的ID')} --subnet-id {sid}"] if rt and sid else [])
+    add("sg-alb", "创建安全组 contest-alb-sg", alb_sg,
+        [f'aws ec2 create-security-group --group-name contest-alb-sg --description "Internet to ALB" --vpc-id {vpc}'] if vpc else [])
+    add("sg-alb-80", "放行 ALB 的 80 端口（对公网）", _sg_allows(alb_sg, 80, cidr="0.0.0.0/0"),
+        [f"aws ec2 authorize-security-group-ingress --group-id {alb_sg.get('GroupId', 'sg-ALB')} --protocol tcp --port 80 --cidr 0.0.0.0/0"] if alb_sg else [])
+    add("sg-ec2", "创建安全组 contest-ec2-sg", ec2_sg,
+        [f'aws ec2 create-security-group --group-name contest-ec2-sg --description "ALB to EC2" --vpc-id {vpc}'] if vpc else [])
+    add("sg-ec2-80", "只放行 ALB → EC2 的 80", _sg_allows(ec2_sg, 80, source_sg=alb_sg.get("GroupId")),
+        [f"aws ec2 authorize-security-group-ingress --group-id {ec2_sg.get('GroupId', 'sg-EC2')} --protocol tcp --port 80 "
+         f"--source-group {alb_sg.get('GroupId', 'sg-ALB')}"] if ec2_sg and alb_sg else [])
+    add("sg-db", "创建安全组 contest-db-sg", db_sg,
+        [f'aws ec2 create-security-group --group-name contest-db-sg --description "EC2 to RDS" --vpc-id {vpc}'] if vpc else [])
+    add("sg-db-3306", "只放行 EC2 → 数据库的 3306", _sg_allows(db_sg, 3306, source_sg=ec2_sg.get("GroupId")),
+        [f"aws ec2 authorize-security-group-ingress --group-id {db_sg.get('GroupId', 'sg-DB')} --protocol tcp --port 3306 "
+         f"--source-group {ec2_sg.get('GroupId', 'sg-EC2')}"] if db_sg and ec2_sg else [])
+    key_ok = aws_json("ec2", "describe-key-pairs", "--key-names", "contest-key") is not None
+    add("key", "创建密钥对 contest-key", key_ok, ["aws ec2 create-key-pair --key-name contest-key"])
+    for tag, sub in (("contest-web-1", "contest-private-1"), ("contest-web-2", "contest-private-2")):
+        sid = subs.get(sub)
+        add(f"ec2-{tag}", f"启动实例 {tag}（私有子网、无公网 IP）", tag in I["inst"],
+            [f"aws ec2 run-instances --image-id {AMI} --instance-type t3.micro --key-name contest-key "
+             f"--security-group-ids {ec2_sg.get('GroupId', 'sg-EC2')} --subnet-id {sid} --no-associate-public-ip-address "
+             f"--tag-specifications 'ResourceType=instance,Tags=[{{Key=Name,Value={tag}}}]'"] if sid and ec2_sg else [])
+    lt_sg = ec2_sg.get("GroupId", "sg-EC2")
+    lt_data = {"ImageId": AMI, "InstanceType": "t3.micro", "KeyName": "contest-key", "SecurityGroupIds": [lt_sg]}
+    add("lt", "创建启动模板 contest-lt", "contest-lt" in I["lts"],
+        ["aws ec2 create-launch-template --launch-template-name contest-lt --launch-template-data '"
+         + json.dumps(lt_data) + "'"] if ec2_sg else [])
+    add("tg", "创建目标组 contest-tg（健康检查 /health）", tg,
+        [f"aws elbv2 create-target-group --name contest-tg --protocol HTTP --port 80 --vpc-id {vpc} "
+         f"--health-check-path /health --matcher HttpCode=200"] if vpc else [])
+    registered = {t.get("Target", {}).get("Id") for t in (tg_targets(tg["TargetGroupArn"]) if tg else [])}
+    add("tg-register", "把两台 Web 注册进目标组", tg and {"contest-web-1", "contest-web-2"} <= set(I["inst"]) and
+        {I["inst"].get("contest-web-1"), I["inst"].get("contest-web-2")} <= registered,
+        [f"aws elbv2 register-targets --target-group-arn {tg.get('TargetGroupArn', 'arn-你的TG')} "
+         f"--targets Id={I['inst'].get('contest-web-1', 'i-1')},Port=80 Id={I['inst'].get('contest-web-2', 'i-2')},Port=80"] if tg else [])
+    pub1, pub2 = subs.get("contest-public-1"), subs.get("contest-public-2")
+    add("alb", "创建负载均衡器 contest-alb（跨两个公有子网）", alb,
+        [f"aws elbv2 create-load-balancer --name contest-alb --scheme internet-facing --type application "
+         f"--subnets {pub1} {pub2} --security-groups {alb_sg.get('GroupId', 'sg-ALB')}"] if pub1 and pub2 and alb_sg else [])
+    has_listener = bool(alb and listeners(alb["LoadBalancerArn"]))
+    add("alb-listener", "监听 80 并转发到 contest-tg", has_listener,
+        [f"aws elbv2 create-listener --load-balancer-arn {alb.get('LoadBalancerArn', 'arn-你的ALB')} --protocol HTTP --port 80 "
+         f"--default-actions Type=forward,TargetGroupArn={tg.get('TargetGroupArn', 'arn-你的TG')}"] if alb and tg else [])
+    priv1, priv2 = subs.get("contest-private-1"), subs.get("contest-private-2")
+    add("asg", "创建自动伸缩组 contest-asg（2/2/4，跨两个可用区）", I["asg"],
+        [f"aws autoscaling create-auto-scaling-group --auto-scaling-group-name contest-asg "
+         f"--launch-template LaunchTemplateId={I['lts'].get('contest-lt', 'lt-你的ID')},Version='$Latest' "
+         f"--min-size 2 --max-size 4 --desired-capacity 2 --vpc-zone-identifier {priv1},{priv2} "
+         f"--target-group-arns {tg.get('TargetGroupArn', 'arn-你的TG')}"] if priv1 and priv2 and tg else [])
+    has_policy = any(p.get("AutoScalingGroupName") == "contest-asg" for p in all_policies())
+    alb_tail = (alb.get("LoadBalancerArn") or "").split("/")[-1]
+    tg_tail = (tg.get("TargetGroupArn") or "").split("/")[-1]
+    policy_cfg = {"PredefinedMetricSpecification": {"PredefinedMetricType": "ALBRequestCountPerTarget",
+                                                    "ResourceLabel": "app/contest-alb/" + alb_tail + "/targetgroup/contest-tg/" + tg_tail},
+                  "TargetValue": 50}
+    add("asg-policy", "配置目标跟踪伸缩策略", has_policy,
+        ["aws autoscaling put-scaling-policy --auto-scaling-group-name contest-asg --policy-name contest-target-tracking "
+         "--policy-type TargetTrackingScaling --target-tracking-configuration '" + json.dumps(policy_cfg) + "'"]
+        if I["asg"] and alb and tg else [])
+    dsg = aws_json("rds", "describe-db-subnet-groups", "--db-subnet-group-name", "contest-private-subnets")
+    add("rds-subnets", "创建数据库子网组（两个私有子网）", dsg,
+        [f'aws rds create-db-subnet-group --db-subnet-group-name contest-private-subnets '
+         f'--db-subnet-group-description "contest private" --subnet-ids {priv1} {priv2}'] if priv1 and priv2 else [])
+    add("rds", "创建 RDS MySQL contest-db", by_name(all_rds(), "contest-db", key="DBInstanceIdentifier"),
+        [f"aws rds create-db-instance --db-instance-identifier contest-db --engine mysql --db-instance-class db.t3.micro "
+         f"--allocated-storage 20 --master-username gameday --master-user-password GameDay@2026 "
+         f"--db-subnet-group-name contest-private-subnets --vpc-security-group-ids {db_sg.get('GroupId', 'sg-DB')} "
+         f"--no-publicly-accessible --multi-az"] if db_sg else [])
+    try:
+        import contest_real
+        table_ok = contest_real.rds_table_exists()
+    except Exception:  # noqa: BLE001
+        table_ok = False
+    add("rds-sql", "执行官方初始化 SQL（到「赛题 SQL」终端粘贴）", table_ok,
+        ["create database test;", "use test;", "create table RdsKillsTest(id varchar(255), value varchar(255));"],
+        "这一步不在 AWS CLI 里敲：打开「网页终端 → 赛题 SQL」，把上面三行粘进去回车。")
+    fs = I["fs"]
+    add("efs", "创建 EFS 文件系统 contest-efs", fs,
+        ["aws efs create-file-system --creation-token contest-efs --tags '[{\"Key\":\"Name\",\"Value\":\"contest-efs\"}]'"])
+    mounts = {m.get("SubnetId") for m in (efs_mounts(fs["FileSystemId"]) if fs else [])}
+    for sub in ("contest-private-1", "contest-private-2"):
+        sid = subs.get(sub)
+        add(f"efs-mt-{sub}", f"在 {sub} 创建 EFS 挂载目标", sid and sid in mounts,
+            [f"aws efs create-mount-target --file-system-id {(fs or {}).get('FileSystemId', 'fs-你的ID')} "
+             f"--subnet-id {sid} --security-groups {ec2_sg.get('GroupId', 'sg-EC2')}"] if fs and sid and ec2_sg else [])
+    return steps
+
+
+def next_step():
+    steps = _micro_steps()
+    total = len(steps)
+    for idx, st in enumerate(steps, 1):
+        if not st["done"]:
+            return {"ok": True, "index": idx, "total": total, "id": st["id"], "title": st["title"],
+                    "commands": st["commands"], "note": st["note"], "finished": False}
+    return {"ok": True, "index": total, "total": total, "id": None, "title": "全部做完了",
+            "commands": [], "note": "现在去 SUNGAME 提交 http://127.0.0.1:18086/ 拿面板分", "finished": True}
