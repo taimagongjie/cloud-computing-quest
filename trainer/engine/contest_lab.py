@@ -736,7 +736,14 @@ def solve_all():
     try:
         import contest_real
         contest_real.sync()
-        contest_real.run_official_sql()   # 标准答案包含「执行官方初始化 SQL」这一步
+        for attempt in range(15):   # 标准答案包含「执行官方初始化 SQL」这一步；MySQL 容器可能要几十秒才就绪
+            if contest_real.rds_table_exists():
+                break
+            sql = contest_real.OFFICIAL_SQL if attempt < 3 else (
+                "CREATE DATABASE IF NOT EXISTS test;\nUSE test;\n"
+                "CREATE TABLE IF NOT EXISTS RdsKillsTest(id varchar(255), value varchar(255));")
+            contest_real.run_official_sql(sql)
+            time.sleep(4)
         contest_real.sync()
     except Exception as exc:  # noqa: BLE001
         print(f"contest real provision failed: {exc}", flush=True)
@@ -746,6 +753,11 @@ def solve_all():
 def reset():
     if not api_ready():
         return {"ok": False, "error": "本地 AWS API 未响应"}
+    try:
+        import contest_bonus  # 加分项资源也一起清掉，保证重练时从零开始
+        contest_bonus.reset()
+    except Exception as exc:  # noqa: BLE001
+        print(f"contest bonus reset: {exc}", flush=True)
     for group in all_asgs():
         if group["AutoScalingGroupName"].startswith(PREFIX):
             for policy in all_policies():

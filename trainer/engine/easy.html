@@ -19,17 +19,20 @@
   button:hover { border-color:var(--accent); }
   button.big { background:var(--accent); color:#1a1205; border-color:var(--accent); font-weight:700; font-size:19px; padding:13px 26px; }
   textarea { width:100%; min-height:70px; background:#070d1a; color:var(--text); border:1px solid var(--line); border-radius:12px; padding:12px; font-family:Consolas,monospace; font-size:15px; }
-  .out { background:#070d1a; border:1px solid var(--line); border-radius:12px; padding:12px; font-family:Consolas,monospace; font-size:14px; white-space:pre-wrap; max-height:260px; overflow:auto; margin-top:10px; color:#c7d2fe; }
+  .out { background:#070d1a; border:1px solid var(--line); border-radius:12px; padding:12px; font-family:Consolas,monospace; font-size:14px; white-space:pre-wrap; max-height:280px; overflow:auto; margin-top:10px; color:#c7d2fe; }
   .dim { color:var(--dim); font-size:14px; }
   .ok { color:var(--ok); } .bad { color:var(--bad); }
   a { color:#93c5fd; }
   .links { font-size:14px; color:var(--dim); margin-top:10px; }
+  .bonus { border-style:dashed; }
+  .tip { background:#1b2742; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:15px; margin-top:10px; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>极简模式 · 一次只做一条</h1>
-  <p class="sub">什么都不用记：命令已经给你填好 ID，你只要 复制 → 粘贴 → 执行 → 下一条。</p>
+  <p class="sub">什么都不用记：命令已经给你填好 ID，你只要 复制 → 粘贴 → 执行。</p>
+  <div class="dim" id="timer"></div>
 
   <div class="card">
     <div class="step" id="step">正在读取…</div>
@@ -49,32 +52,74 @@
       <button onclick="resetAll()">清空重练</button>
     </div>
     <div class="out" id="out">（执行结果会显示在这里）</div>
+    <div class="tip" id="tip" style="display:none"></div>
+  </div>
+
+  <div class="card bonus">
+    <div class="step" id="bstep">加分项（可选，做完上面 33 步就已经 100 分）</div>
+    <div class="title" id="btitle" style="font-size:20px"></div>
+    <pre id="bcmd"></pre>
+    <div id="bnote" class="dim" style="margin-bottom:10px"></div>
+    <button onclick="copyBonus()">复制加分项命令</button>
+    <button onclick="runBonus()">执行加分项</button>
+    <button onclick="checkBonus()">加分项判分</button>
+    <div class="out" id="bout">（加分项：监控告警 / IAM 角色 / 用户数据自动化部署——技术文件里都有，但不在 12 项核心评分点里）</div>
   </div>
 
   <div class="card">
     <div id="score" class="dim">还没判分。</div>
-    <div class="links">其他页面：<a href="/contest">完整任务书</a> · <a href="/trouble">故障排除实训</a> · <a href="/terminal">网页终端</a> · <a href="/sun">SUNGAME 提交</a></div>
+    <div class="links">
+      卡住了？<a href="#" onclick="solveAll();return false;">点这里自动跑完看答案</a> ·
+      其他页面：<a href="/contest">完整任务书</a> · <a href="/trouble">故障排除实训</a> · <a href="/terminal">网页终端</a> · <a href="/sun">SUNGAME 提交</a>
+    </div>
   </div>
 </div>
 
 <script>
 const $ = (id) => document.getElementById(id);
 let CUR = null;
+let BONUS = null;
 
 async function api(path, body) {
   const opt = body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {};
   return (await fetch(path, opt)).json();
 }
 
+function tipFor(text) {
+  if (/already exists|AlreadyExists|EntityAlreadyExists|Duplicate/i.test(text)) return '提示已经存在了：不用管，直接点「下一条」。';
+  if (/还没有赛题数据库|No such container/i.test(text)) return '数据库容器正在开通：等 30 秒再点一次「执行」。';
+  if (/Could not connect|Connection refused|endpoint URL/i.test(text)) return '本地 AWS API 没响应：双击「启动美国区赛场.bat」再试。';
+  if (/InvalidVpcID|NotFound|does not exist/i.test(text)) return '有个 ID 不对：先点「下一条」刷新，再复制新的命令。';
+  if (/Unauthorized|InvalidAccessKey/i.test(text)) return '账号或端点不对：确认用的是「AWS CLI」环境。';
+  return '看上面红字原因；不确定就把这段字发我。';
+}
+
 async function next() {
-  const r = await api('/api/contest/next');
+  let r = null;
+  try { r = await api('/api/contest/next'); } catch (e) { r = null; }
+  if (!r || r.ok === false) {
+    $('step').textContent = '环境没起来';
+    $('title').textContent = '双击「启动美国区赛场.bat」，然后刷新这个页面';
+    $('cmd').textContent = '';
+    return;
+  }
   CUR = r;
   $('step').textContent = r.finished ? '全部完成' : `第 ${r.index} / ${r.total} 步`;
   $('title').textContent = r.title;
   $('cmd').textContent = (r.commands || []).join('\n') || '（不用敲了）';
   $('note').textContent = r.note || '';
   $('input').value = '';
-  if (r.finished) $('out').innerHTML = '<span class="ok">做完了！去 SUNGAME 提交 ALB 地址拿面板分。</span>';
+  if (r.finished) $('out').innerHTML = '<span class="ok">核心 33 步做完了！去 SUNGAME 提交 ALB 地址拿面板分。下面的加分项有余力再做。</span>';
+  await loadBonus();
+}
+
+async function loadBonus() {
+  const r = await api('/api/contest/bonus');
+  BONUS = r.next;
+  $('bstep').textContent = BONUS.finished ? '加分项：全部完成' : `加分项 第 ${BONUS.index} / ${BONUS.total} 条（可选）`;
+  $('btitle').textContent = BONUS.title || '';
+  $('bcmd').textContent = (BONUS.commands || []).join('\n') || '（不用敲了）';
+  $('bnote').textContent = BONUS.note || '';
 }
 
 async function copyCmd() {
@@ -84,15 +129,37 @@ async function copyCmd() {
   catch (e) { $('input').value = text; $('out').textContent = '已帮你填到下面的框里，直接点「执行」。'; }
 }
 
+async function copyBonus() {
+  const text = (BONUS && BONUS.commands || []).join('\n');
+  if (!text) return;
+  try { await navigator.clipboard.writeText(text); $('bout').textContent = '已复制，粘贴到上面的框里点「执行」即可。'; }
+  catch (e) { $('input').value = text; $('bout').textContent = '已填到上面的框里，点「执行」。'; }
+}
+
+async function exec(shell, command, outId) {
+  $(outId).textContent = '执行中…';
+  const r = await api('/api/term/exec', { shell, command });
+  const head = r.ok ? '<span class="ok">执行成功</span>' : '<span class="bad">执行失败</span>';
+  $(outId).innerHTML = head + '\n' + (r.output || '').replace(/</g, '&lt;');
+  return r;
+}
+
 async function run() {
   const command = $('input').value.trim() || ((CUR && CUR.commands || []).join('\n'));
   if (!command) { $('out').textContent = '先复制命令或粘贴进来。'; return; }
   const shell = (CUR && CUR.id === 'rds-sql') ? 'sqlcontest' : 'aws';
-  $('out').textContent = '执行中…';
-  const r = await api('/api/term/exec', { shell, command });
-  const head = r.ok ? '<span class="ok">执行成功</span>' : '<span class="bad">执行失败（看下面原因）</span>';
-  $('out').innerHTML = head + '\n' + (r.output || '').replace(/</g, '&lt;');
+  const r = await exec(shell, command, 'out');
+  if (!r.ok) { $('tip').style.display = 'block'; $('tip').textContent = tipFor(r.output || ''); }
+  else { $('tip').style.display = 'none'; }
   await next();
+}
+
+async function runBonus() {
+  const command = (BONUS && BONUS.commands || []).join('\n');
+  if (!command) { $('bout').textContent = '加分项已经做完了。'; return; }
+  const r = await exec('aws', command, 'bout');
+  if (!r.ok) $('bout').innerHTML += '\n<span class="dim">' + tipFor(r.output || '') + '</span>';
+  await loadBonus();
 }
 
 async function check() {
@@ -102,13 +169,40 @@ async function check() {
     (r.results || []).filter(x => !x.pass).map(x => `<div class="bad">· ${x.title}</div>`).join('');
 }
 
+async function checkBonus() {
+  const r = await api('/api/contest/bonus');
+  $('bout').innerHTML = `加分项 <b>${r.check.score} / ${r.check.max}</b>` +
+    r.check.results.map(x => `<div class="${x.ok ? 'ok' : 'bad'}">· ${x.title}：${x.detail}</div>`).join('');
+  await loadBonus();
+}
+
+async function solveAll() {
+  if (!confirm('会直接用标准答案把整套架构搭好（你自己搭的会被覆盖）。确定吗？')) return;
+  $('out').textContent = '正在自动搭建，请等 1-2 分钟…';
+  await api('/api/contest/solve', {});
+  await next();
+  await check();
+}
+
 async function resetAll() {
   if (!confirm('会删掉你搭的所有 contest- 资源，从头再来。确定吗？')) return;
   await api('/api/contest/reset', {});
+  localStorage.removeItem('easy-start');
   $('score').textContent = '已清空，可以从第 1 步重新来。';
   $('out').textContent = '';
   await next();
 }
+
+function tick() {
+  let start = Number(localStorage.getItem('easy-start') || 0);
+  if (!start) { start = Date.now(); localStorage.setItem('easy-start', String(start)); }
+  const s = Math.floor((Date.now() - start) / 1000);
+  const mm = String(Math.floor(s / 60)).padStart(2, '0');
+  const ss = String(s % 60).padStart(2, '0');
+  $('timer').textContent = `已练 ${mm}:${ss}（比赛限时 6 小时）`;
+}
+setInterval(tick, 1000);
+tick();
 
 next();
 </script>

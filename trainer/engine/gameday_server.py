@@ -24,6 +24,7 @@ import contest_lab
 import aws_boot
 import contest_real
 import trouble_lab
+import contest_bonus
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "runtime" / "data"
@@ -783,6 +784,8 @@ class Handler(BaseHTTPRequestHandler):
             self.html(EASY_HTML)
         elif self.path == "/api/contest/next":
             self.json_response(contest_lab.next_step())
+        elif self.path == "/api/contest/bonus":
+            self.json_response({"next": contest_bonus.next_step(), "check": contest_bonus.check()})
         elif self.path == "/api/trouble/list":
             self.json_response({"faults": trouble_lab.list_faults(), "env": trouble_lab.env_ready()})
         elif self.path == "/api/status":
