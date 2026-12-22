@@ -48,6 +48,7 @@ SUN_HTML = ROOT / "engine" / "sun.html"
 CONTEST_HTML = ROOT / "engine" / "contest.html"
 TROUBLE_HTML = ROOT / "engine" / "trouble.html"
 EASY_HTML = ROOT / "engine" / "easy.html"
+EXAM_HTML = ROOT / "engine" / "exam.html"
 PAGE_HTML = ROOT / "engine" / "gameday.html"
 HOST, PORT = "127.0.0.1", 8766
 DOCKER = "docker" if os.name == "nt" else "docker.exe"
@@ -744,6 +745,7 @@ class Handler(BaseHTTPRequestHandler):
         return json.loads(self.rfile.read(length) or b"{}")
 
     def do_GET(self):
+        self.path = self.path.split('?', 1)[0]   # 忽略查询串，路由按路径匹配
         if self.path == "/":
             self.html(PAGE_HTML)
         elif self.path == "/console":
@@ -782,6 +784,8 @@ class Handler(BaseHTTPRequestHandler):
             self.html(TROUBLE_HTML)
         elif self.path == "/easy":
             self.html(EASY_HTML)
+        elif self.path == "/exam":
+            self.html(EXAM_HTML)
         elif self.path == "/api/contest/next":
             self.json_response(contest_lab.next_step())
         elif self.path == "/api/contest/bonus":

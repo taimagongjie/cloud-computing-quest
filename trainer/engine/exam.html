@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全真考试模式 · SUN GAME</title>
+<style>
+  :root { --bg:#f4f6fb; --card:#ffffff; --line:#e3e8f2; --text:#1c2433; --dim:#6b7a90; --brand:#2f6fed; --ok:#16a34a; --bad:#dc2626; --accent:#f59e0b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif; font-size:15px; }
+  .hidden { display:none !important; }
+  /* 登录页 */
+  .login-wrap { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+  .login-card { width:100%; max-width:400px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:28px 26px; box-shadow:0 8px 30px rgba(20,40,90,.08); }
+  .login-title { margin:0 0 4px; font-size:22px; text-align:center; }
+  .login-sub { margin:0 0 20px; text-align:center; color:var(--dim); font-size:13px; }
+  label { display:block; font-size:13px; color:var(--dim); margin:12px 0 6px; }
+  input { width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:9px; font-size:15px; background:#fbfcfe; }
+  .login-btn { width:100%; margin-top:20px; padding:12px; border:0; border-radius:10px; background:var(--brand); color:#fff; font-size:16px; font-weight:700; cursor:pointer; }
+  .login-msg { min-height:20px; margin-top:10px; font-size:13px; color:var(--bad); text-align:center; }
+  .foot { margin-top:14px; font-size:12px; color:var(--dim); text-align:center; }
+  /* 主界面 */
+  header { display:flex; align-items:center; gap:14px; padding:10px 18px; background:var(--card); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
+  .logo { font-weight:800; color:var(--brand); letter-spacing:.5px; }
+  .tabs { display:flex; gap:6px; }
+  .tabs button { border:1px solid var(--line); background:#f7f9fd; color:var(--text); border-radius:9px; padding:8px 14px; font-size:14px; cursor:pointer; }
+  .tabs button.active { background:var(--brand); color:#fff; border-color:var(--brand); font-weight:700; }
+  .spacer { flex:1; }
+  .timer { font-variant-numeric:tabular-nums; font-weight:700; color:var(--accent); font-size:16px; }
+  .who { color:var(--dim); font-size:13px; }
+  .end-btn { border:1px solid #fca5a5; background:#fff5f5; color:var(--bad); border-radius:9px; padding:8px 12px; font-size:13px; cursor:pointer; }
+  main { padding:0; }
+  iframe { width:100%; height:calc(100vh - 54px); border:0; display:block; background:var(--bg); }
+  /* 结束弹窗 */
+  .modal-bg { position:fixed; inset:0; background:rgba(15,23,42,.45); display:flex; align-items:center; justify-content:center; z-index:20; }
+  .modal { width:92%; max-width:520px; background:var(--card); border-radius:14px; padding:22px 24px; }
+  .modal h3 { margin:0 0 10px; font-size:18px; }
+  .modal ol { margin:8px 0 16px 20px; padding:0; line-height:1.9; }
+  .modal .row { display:flex; gap:10px; justify-content:flex-end; }
+  .btn { border:1px solid var(--line); background:#f7f9fd; border-radius:9px; padding:9px 14px; cursor:pointer; font-size:14px; }
+  .btn.primary { background:var(--brand); color:#fff; border-color:var(--brand); font-weight:700; }
+</style>
+</head>
+<body>
+
+<!-- ① 登录（和官方 SUN GAME 登录页一致的三个字段） -->
+<div id="loginView" class="login-wrap">
+  <div class="login-card">
+    <h1 class="login-title">欢迎登录</h1>
+    <p class="login-sub">全真考试模式 · 本地模拟（事件代码 / 用户名 / 密码）</p>
+    <form id="loginForm">
+      <label for="eventid">事件代码</label>
+      <input id="eventid" value="test" autocomplete="off">
+      <label for="username">用户名</label>
+      <input id="username" value="user_1" autocomplete="off">
+      <label for="password">密码</label>
+      <input id="password" type="password" value="GameDay@2026" autocomplete="off">
+      <button class="login-btn" id="loginBtn" type="submit">登录</button>
+      <div class="login-msg" id="loginMsg"></div>
+    </form>
+    <div class="foot">练习账号已帮你填好，直接点「登录」。真比赛时这三个值由考场发给你。</div>
+  </div>
+</div>
+
+<!-- ② 主界面：任务书 / 提交 / 排行榜 / 控制台 -->
+<div id="appView" class="hidden">
+  <header>
+    <span class="logo">SUN GAME</span>
+    <div class="tabs">
+      <button id="tab-task" class="active" onclick="openTab('task')">任务书</button>
+      <button id="tab-submit" onclick="openTab('submit')">提交</button>
+      <button id="tab-ranking" onclick="openTab('ranking')">排行榜</button>
+      <button id="tab-console" onclick="openTab('console')">控制台</button>
+    </div>
+    <span class="spacer"></span>
+    <span class="timer" id="timer">剩余 06:00:00</span>
+    <span class="who" id="who"></span>
+    <button class="end-btn" onclick="showEnd()">结束考试</button>
+  </header>
+  <main>
+    <iframe id="frame-task" title="任务书"></iframe>
+    <iframe id="frame-submit" class="hidden" title="提交"></iframe>
+    <iframe id="frame-ranking" class="hidden" title="排行榜"></iframe>
+    <iframe id="frame-console" class="hidden" title="控制台"></iframe>
+  </main>
+</div>
+
+<!-- ③ 结束提醒 -->
+<div id="endModal" class="modal-bg hidden">
+  <div class="modal">
+    <h3>结束前最后检查（和真比赛一样）</h3>
+    <ol>
+      <li>提交页里填的是<b>最终那个负载均衡器地址</b>，不是单台服务器地址。</li>
+      <li>排行榜里你的<b>总分</b>已经稳定（近 30 秒趋势不再掉）。</li>
+      <li><b>保持设备运行</b>：不要关浏览器、不要关终端、不要重启服务。</li>
+      <li>架构分要点自查：VPC 双可用区、EC2 全标签、用了 ELB、ASG 双可用区、RDS 已建。</li>
+    </ol>
+    <div class="row">
+      <button class="btn" onclick="restartExam()">重新开始考试</button>
+      <button class="btn primary" onclick="hideEnd()">我知道了，继续练</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const SRC = {
+  task: '/easy',
+  submit: '/sun?auto=1&tab=submit',
+  ranking: '/sun?auto=1&tab=ranking',
+  console: '/aws-console',
+};
+let loaded = {};
+
+function openTab(name) {
+  ['task', 'submit', 'ranking', 'console'].forEach(k => {
+    $('tab-' + k).classList.toggle('active', k === name);
+    $('frame-' + k).classList.toggle('hidden', k !== name);
+  });
+  if (!loaded[name]) { $('frame-' + name).src = SRC[name]; loaded[name] = true; }
+}
+
+$('loginForm').onsubmit = async (ev) => {
+  ev.preventDefault();
+  $('loginBtn').disabled = true; $('loginBtn').textContent = '登录中…';
+  $('loginMsg').textContent = '';
+  try {
+    const r = await fetch('/api/sun/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ eventid: $('eventid').value.trim(), username: $('username').value.trim(), password: $('password').value }) });
+    const j = await r.json();
+    if (j.code === 200 && j.data && j.data.token) {
+      localStorage.setItem('sun_token', j.data.token);
+      localStorage.setItem('sun_username', $('username').value.trim());
+      enterApp($('username').value.trim());
+    } else {
+      $('loginMsg').textContent = j.message || '登录失败，检查事件代码 / 用户名 / 密码';
+    }
+  } catch (e) {
+    $('loginMsg').textContent = '登录失败：' + e.message;
+  }
+  $('loginBtn').disabled = false; $('loginBtn').textContent = '登录';
+};
+
+function enterApp(user) {
+  $('loginView').classList.add('hidden');
+  $('appView').classList.remove('hidden');
+  $('who').textContent = user || '';
+  startTimer();
+  openTab('task');
+}
+
+let deadline = 0;
+function startTimer() {
+  if (!deadline) deadline = Date.now() + 6 * 3600 * 1000;
+  setInterval(() => {
+    const left = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
+    const h = String(Math.floor(left / 3600)).padStart(2, '0');
+    const m = String(Math.floor(left % 3600 / 60)).padStart(2, '0');
+    const s = String(left % 60).padStart(2, '0');
+    $('timer').textContent = `剩余 ${h}:${m}:${s}`;
+  }, 1000);
+}
+
+function showEnd() { $('endModal').classList.remove('hidden'); }
+function hideEnd() { $('endModal').classList.add('hidden'); }
+async function restartExam() {
+  if (!confirm('会清空你搭的所有资源并重新计时，确定吗？')) return;
+  await fetch('/api/contest/reset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+  localStorage.removeItem('easy-start');
+  deadline = Date.now() + 6 * 3600 * 1000;
+  loaded = {};
+  ['task', 'submit', 'ranking', 'console'].forEach(k => { $('frame-' + k).src = ''; });
+  hideEnd();
+  openTab('task');
+}
+</script>
+</body>
+</html>

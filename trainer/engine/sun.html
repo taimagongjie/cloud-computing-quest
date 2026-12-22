@@ -503,7 +503,22 @@ window.addEventListener('hashchange', () => {
   if(['ranking','submit','events'].includes(h2) && h2 !== currentView) switchView(h2);
 });
 
-if(token) enterApp(); else showLogin();
+const __q = new URLSearchParams(location.search);
+const __tab = __q.get('tab');
+function __go(tab){ if(tab && ['submit','ranking','events'].includes(tab)) switchView(tab); }
+if(token){ enterApp(); __go(__tab); }
+else if(__q.get('auto') === '1'){
+  fetch('/api/sun/login', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({eventid:'test', username:'user_1', password:'GameDay@2026'})})
+    .then(r => r.json()).then(j => {
+      if(j.code === 200 && j.data && j.data.token){
+        token = j.data.token; username = 'user_1';
+        localStorage.setItem('sun_token', token); localStorage.setItem('sun_username', username);
+        enterApp(); __go(__tab);
+      }else{ showLogin(); }
+    }).catch(() => showLogin());
+}
+else{ showLogin(); }
 </script>
 </body>
 </html>
