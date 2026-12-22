@@ -18,6 +18,13 @@ $ready=$false
 for($i=0;$i -lt 30;$i++){if(Get-NetTCPConnection -LocalPort 5001 -State Listen -ErrorAction SilentlyContinue){$ready=$true;break};Start-Sleep -Seconds 1}
 if(-not $ready){throw 'AWS API 5001 未启动'}
 
+Write-Host '=== 1b/5 启动 AWS API 守护（掉线自动拉起）===' -ForegroundColor Cyan
+$ka=Join-Path $PSScriptRoot 'moto_keepalive.ps1'
+if((Test-Path -LiteralPath $ka) -and -not (Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'moto_keepalive' })){
+  $shell=(Get-Process -Id $PID).Path
+  Start-Process -FilePath $shell -ArgumentList '-NoProfile','-WindowStyle','Hidden','-File',$ka,'-Python',$awsPython -WindowStyle Hidden
+}
+
 Write-Host '=== 2/5 构建 EC2 原生 Server 镜像 ===' -ForegroundColor Cyan
 if(-not $SkipBuild){& docker build -t gameday-ec2:1.1 (Join-Path $root 'ec2'); if($LASTEXITCODE -ne 0){throw 'EC2 镜像构建失败'}; & docker build -t gameday-efs:1.0 (Join-Path $root 'efs'); if($LASTEXITCODE -ne 0){throw 'EFS 镜像构建失败'}}
 

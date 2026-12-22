@@ -324,6 +324,8 @@ select{background:#fff;border:1px solid var(--border2);color:var(--text);border-
             <div class="ls-list" id="lessonList"></div>
             <div class="ls-foot">
               <button class="btn sm primary" onclick="openLab('contest')">🏁 赛题任务书（真机判分）</button>
+              <button class="btn sm" onclick="openLab('trouble')">🧯 故障排除实训</button>
+              <a class="btn sm" href="赛前速查.html" target="_blank">⚡ 赛前速查一页纸</a>
               <button class="btn sm" onclick="go('path')">🗺️ 赛前冲刺路线</button>
               <button class="btn sm" onclick="openLibraryDoc('reference/73_官方附件最新解读（2026-12-15）.md')">📌 官方附件解读</button>
               <button class="btn sm" onclick="go('exam')">🏆 模拟考场</button>
@@ -465,6 +467,8 @@ select{background:#fff;border:1px solid var(--border2);color:var(--text);border-
           <a class="card" href="reference/云计算命令速背手册.html" target="_blank"><h3>⌨️ 云计算命令速背手册</h3><p>Linux / Docker / AWS 常用命令一页背（HTML）</p></a>
           <a class="card" href="reference/aws-sim/full.html" target="_blank"><h3>🧩 AWS 模拟页</h3><p>离线 AWS 交互模拟（HTML）</p></a>
           <a class="card" href="http://localhost:8766/contest" target="_blank"><h3>🏁 官方样题任务书</h3><p>12 项架构评分点 · 本地 us-east-1 真机判分</p></a>
+          <a class="card" href="赛前速查.html" target="_blank"><h3>⚡ 赛前速查一页纸</h3><p>AWS CLI / Linux / Docker / SQL / 排查手册 / 架构分</p></a>
+          <a class="card" href="http://localhost:8766/trouble" target="_blank"><h3>🧯 故障排除实训</h3><p>真实故障注入 · 排查修复 · 真实判分</p></a>
           <button class="card" style="text-align:left;cursor:pointer;font-family:inherit" onclick="openLibraryDoc('reference/73_官方附件最新解读（2026-12-15）.md')"><h3>📌 官方附件最新解读</h3><p>12·29 赛程 / SUN GAME 平台 / 评分规则 / 样题钩子</p></button>
         </div>
         <h2 class="sec">🌐 官方权威参考 <small>全网研究 · 优先官方文档</small></h2>
@@ -706,6 +710,7 @@ const LABS=[
 ];
 const LAB_ENVS=[
   {id:'contest',name:'赛题任务书',url:'http://localhost:8766/contest',desc:'12 项 · 真实开通服务器/ALB/RDS/EFS 并判分'},
+  {id:'trouble',name:'故障排除实训',url:'http://localhost:8766/trouble',desc:'真实故障注入 + 真实判分 · 7 类故障'},
   {id:'sun',name:'SUNGAME 比赛平台',url:'http://localhost:8766/sun',desc:'官方同款界面 · 提交网址判分'},
   {id:'aws-console',name:'AWS 管理控制台',url:'http://localhost:8766/aws-console',desc:'us-east-1 官方风格 · 实时资源'},
   {id:'terminal',name:'网页真实终端',url:'http://localhost:8766/terminal',desc:'直接敲命令：Linux / Docker / SQL / Python / AWS'},

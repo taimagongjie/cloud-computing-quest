@@ -23,6 +23,7 @@ import term_lab
 import contest_lab
 import aws_boot
 import contest_real
+import trouble_lab
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "runtime" / "data"
@@ -44,6 +45,7 @@ PORTAL_HTML = ROOT / "portal" / "index.html"
 TERMINAL_HTML = ROOT / "engine" / "terminal.html"
 SUN_HTML = ROOT / "engine" / "sun.html"
 CONTEST_HTML = ROOT / "engine" / "contest.html"
+TROUBLE_HTML = ROOT / "engine" / "trouble.html"
 PAGE_HTML = ROOT / "engine" / "gameday.html"
 HOST, PORT = "127.0.0.1", 8766
 DOCKER = "docker" if os.name == "nt" else "docker.exe"
@@ -774,6 +776,10 @@ class Handler(BaseHTTPRequestHandler):
             self.html(SUN_HTML)
         elif self.path == "/contest":
             self.html(CONTEST_HTML)
+        elif self.path == "/trouble":
+            self.html(TROUBLE_HTML)
+        elif self.path == "/api/trouble/list":
+            self.json_response({"faults": trouble_lab.list_faults(), "env": trouble_lab.env_ready()})
         elif self.path == "/api/status":
             self.json_response(status())
         elif self.path == "/api/logs":
@@ -839,6 +845,14 @@ class Handler(BaseHTTPRequestHandler):
             data = self.body()
             if self.path == "/api/action":
                 self.json_response(action(str(data.get("action", "")), data))
+            elif self.path == "/api/trouble/inject":
+                self.json_response(trouble_lab.inject(str(data.get("id") or "") or None))
+            elif self.path == "/api/trouble/check":
+                self.json_response(trouble_lab.check())
+            elif self.path == "/api/trouble/fix":
+                self.json_response(trouble_lab.fix(str(data.get("id") or "") or None))
+            elif self.path == "/api/trouble/reset":
+                self.json_response(trouble_lab.reset())
             elif self.path == "/api/docker/check":
                 self.json_response(docker_lab.check_all())
             elif self.path == "/api/docker/reset":

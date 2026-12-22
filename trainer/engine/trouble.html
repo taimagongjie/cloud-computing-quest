@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>故障排除实训 · 真实故障注入</title>
+<style>
+  :root { --bg:#0b1220; --card:#111a2e; --line:#22304d; --text:#e8eefc; --dim:#93a3c0; --accent:#f59e0b; --ok:#22c55e; --bad:#ef4444; --code:#0a1020; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; font-size:15px; line-height:1.7; }
+  header { display:flex; align-items:center; gap:12px; padding:14px 20px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--bg); z-index:5; flex-wrap:wrap; }
+  header .logo { color:var(--accent); font-weight:700; letter-spacing:.5px; }
+  header .sub { color:var(--dim); font-size:13px; }
+  header .spacer { flex:1; }
+  a.btn, button { background:#1b2742; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:7px 12px; font-size:13px; cursor:pointer; text-decoration:none; }
+  button:hover, a.btn:hover { border-color:var(--accent); }
+  button.primary { background:var(--accent); color:#1a1205; border-color:var(--accent); font-weight:700; }
+  button.danger { border-color:#7f1d1d; color:#fecaca; }
+  main { max-width:1180px; margin:0 auto; padding:20px; display:grid; gap:18px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; }
+  h2 { margin:0 0 6px; font-size:18px; }
+  .hint { color:var(--dim); font-size:13px; margin:0 0 12px; }
+  .env { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:12px 0; }
+  .env div { background:var(--code); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  .env b { display:block; font-size:20px; }
+  .env span { color:var(--dim); font-size:12px; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); } .warn { color:var(--accent); }
+  .faults { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:12px; }
+  .fault { background:var(--code); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .fault.injected { border-color:var(--accent); }
+  .fault h3 { margin:0 0 6px; font-size:15px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .tag { font-size:11px; padding:1px 7px; border-radius:99px; border:1px solid var(--line); color:var(--dim); }
+  .tag.real { color:#86efac; border-color:#166534; }
+  .tag.aws { color:#fde68a; border-color:#854d0e; }
+  .fault p { margin:6px 0; color:var(--dim); font-size:13px; }
+  pre { background:#060b16; border:1px solid var(--line); border-radius:8px; padding:10px 12px; overflow:auto; margin:6px 0; font-family:Consolas, "Courier New", monospace; font-size:13px; color:#dbe7ff; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:8px 0; }
+  .copy { font-size:12px; padding:3px 9px; }
+  .result { border-left:3px solid var(--line); padding:6px 10px; margin:8px 0; background:var(--code); border-radius:0 8px 8px 0; }
+  .result.fixed { border-left-color:var(--ok); }
+  .result.broken { border-left-color:var(--bad); }
+  .answer { display:none; margin-top:6px; padding:8px 10px; border:1px dashed #854d0e; border-radius:8px; color:#fde68a; font-size:13px; }
+  .show .answer { display:block; }
+  #toast { position:fixed; right:20px; bottom:20px; background:#1b2742; border:1px solid var(--accent); border-radius:10px; padding:10px 14px; font-size:13px; display:none; max-width:420px; }
+  ol.steps { margin:6px 0 0 18px; padding:0; } ol.steps li { margin:4px 0; }
+</style>
+</head>
+<body>
+<header>
+  <span class="logo">aws</span>
+  <span class="sub">故障排除实训 · 真实故障注入 + 真实判分 · 区域 us-east-1（美国弗吉尼亚北部）</span>
+  <span class="spacer"></span>
+  <a class="btn" href="/">回赛场</a>
+  <a class="btn" href="/contest">赛题任务书</a>
+  <a class="btn" href="/terminal">网页终端</a>
+  <a class="btn" href="/sun">SUNGAME 提交</a>
+</header>
+
+<main>
+  <section>
+    <h2>步骤 1 · 先确认标准架构在跑</h2>
+    <p class="hint">故障是在真实环境里注入的，所以要先把 12 项任务书的架构搭好（2 台 Web + ALB + RDS + EFS + ASG）。不会搭就点「一键生成标准架构」。</p>
+    <div class="env" id="env"></div>
+    <div class="row">
+      <button class="primary" onclick="solve()">一键生成标准架构</button>
+      <button onclick="load()">刷新状态</button>
+      <span id="envNote" class="hint" style="margin:0"></span>
+    </div>
+  </section>
+
+  <section>
+    <h2>步骤 2 · 注入故障（真的把环境弄坏）</h2>
+    <p class="hint">「真实」类故障会真的让服务挂掉/挂载掉/表没了/容量变少，症状真实出现；「配置」类只改 AWS 资源状态，判分看 AWS 状态。</p>
+    <div class="row">
+      <button class="primary" onclick="inject('random')">随机注入一个故障</button>
+      <button onclick="injectAll()">全部注入（极限压力）</button>
+    </div>
+    <div class="faults" id="faults"></div>
+  </section>
+
+  <section>
+    <h2>步骤 3 · 排查并修复</h2>
+    <p class="hint">先自己查：按「去哪查」打开对应终端，把排查命令敲一遍，定位原因再修。修完点「判分」。卡住再点「显示答案」。</p>
+    <div class="row">
+      <button class="primary" onclick="check()">判分</button>
+      <button onclick="fixAll()">一键修复（看答案）</button>
+      <button class="danger" onclick="resetAll()">清空故障记录</button>
+    </div>
+    <div id="injected"></div>
+  </section>
+
+  <section>
+    <h2>判分结果</h2>
+    <div id="score" class="hint">还没有判分。注入故障 → 排查修复 → 点「判分」。</div>
+    <div id="results"></div>
+  </section>
+
+  <section>
+    <h2>排查套路（比赛通用）</h2>
+    <ol class="steps">
+      <li><b>先看现象</b>：哪个组件不健康？ALB 返回 200 / 502 / 503？健康后端有几台？</li>
+      <li><b>分层定位</b>：ALB → 目标组 → 实例 → 服务进程 → 依赖（数据库 / 共享日志）。</li>
+      <li><b>用命令确认</b>：<code>aws elbv2 describe-target-health</code>、<code>systemctl status</code>、<code>journalctl -u 服务 -n 30</code>、<code>ss -lntp</code>、<code>df -h</code>。</li>
+      <li><b>改最小的一处</b>：只修根因，不乱改别的；改完立刻复测（<code>curl</code> 健康检查 + 重新判分）。</li>
+      <li><b>留证据</b>：修复前后各跑一次判分，确认分数真的回来了。</li>
+    </ol>
+  </section>
+</main>
+
+<div id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let DATA = { faults: [], env: {} };
+
+function toast(msg, isErr) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.style.borderColor = isErr ? '#ef4444' : '#f59e0b';
+  el.style.display = 'block';
+  clearTimeout(window.__t);
+  window.__t = setTimeout(() => { el.style.display = 'none'; }, 4200);
+}
+
+async function api(path, body) {
+  const opt = body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {};
+  const res = await fetch(path, opt);
+  return res.json();
+}
+
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); toast('已复制：' + text.slice(0, 40)); }
+  catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); ta.remove(); toast('已复制');
+  }
+}
+
+function renderEnv(env) {
+  const cell = (v, label, good) => `<div><b class="${good ? 'ok' : 'bad'}">${v}</b><span>${label}</span></div>`;
+  $('env').innerHTML =
+    cell(env.web + ' 台', '赛题 Web 服务器', (env.web || 0) >= 2) +
+    cell(env.healthy + ' 台', '健康', (env.healthy || 0) >= 2) +
+    cell(env.alb || 0, '真实 ALB 状态码', env.alb === 200) +
+    cell(env.rds ? '运行中' : '未运行', '真实 RDS', !!env.rds) +
+    cell((env.efs_mounted || 0) + ' 台', 'EFS 已挂载', (env.efs_mounted || 0) >= 2);
+  $('envNote').innerHTML = env.ok ? '<span class="ok">标准架构运行正常，可以注入故障</span>'
+                                  : '<span class="bad">' + (env.note || '环境不完整') + '</span>';
+}
+
+function renderFaults() {
+  $('faults').innerHTML = DATA.faults.map(f => `
+    <div class="fault ${f.injected ? 'injected' : ''}">
+      <h3>${f.title}
+        <span class="tag ${f.kind}">${f.kind === 'real' ? '真实故障' : '配置故障'}</span>
+        <span class="tag">${f.points} 分</span>
+        ${f.injected ? '<span class="tag" style="color:#f59e0b;border-color:#f59e0b">已注入</span>' : ''}
+      </h3>
+      <p>${f.symptom}</p>
+      <p>去哪查：${f.where}</p>
+      ${f.injected
+        ? `<p class="warn">已做的手脚：${f.what}</p>`
+        : `<button onclick="inject('${f.id}')">注入这个故障</button>`}
+    </div>`).join('');
+}
+
+function renderInjected() {
+  const list = DATA.faults.filter(f => f.injected);
+  if (!list.length) { $('injected').innerHTML = '<p class="hint">现在没有注入任何故障。</p>'; return; }
+  $('injected').innerHTML = list.map((f, i) => `
+    <div class="result" id="inj-${i}">
+      <b>${f.title}</b> <span class="tag ${f.kind}">${f.kind === 'real' ? '真实故障' : '配置故障'}</span>
+      <span class="tag">${f.points} 分</span>
+      <div class="row">
+        <button class="copy" onclick="document.getElementById('inj-${i}').classList.toggle('show')">显示/隐藏答案</button>
+      </div>
+      <div>排查命令（复制到对应终端执行）：</div>
+      ${f.diagnose.map(c => `<pre>${c}<button class="copy" onclick="copy(${JSON.stringify(c).replace(/"/g, '&quot;')})">复制</button></pre>`).join('')}
+      <div class="answer"><b>答案：</b>${f.answer}</div>
+    </div>`).join('');
+}
+
+async function load() {
+  const data = await api('/api/trouble/list');
+  DATA = data;
+  renderEnv(data.env || {});
+  renderFaults();
+  renderInjected();
+}
+
+async function solve() {
+  toast('正在用 AWS CLI 搭标准架构，请稍等…');
+  const r = await api('/api/contest/solve', {});
+  if (r && r.result) toast('标准架构已生成，得分 ' + r.result.score + '/' + r.result.max);
+  else toast('生成失败：' + JSON.stringify(r).slice(0, 120), true);
+  await load();
+}
+
+async function inject(id) {
+  const r = await api('/api/trouble/inject', { id });
+  if (r.ok) toast('已注入：' + r.title + '（' + r.what + '）');
+  else toast(r.error || '注入失败', true);
+  await load();
+}
+
+async function injectAll() {
+  for (const f of DATA.faults) {
+    if (f.injected) continue;
+    const r = await api('/api/trouble/inject', { id: f.id });
+    if (!r.ok) toast(f.title + '：' + (r.error || '注入失败'), true);
+  }
+  toast('已注入全部故障，开始排查吧');
+  await load();
+}
+
+async function check() {
+  const r = await api('/api/trouble/check', {});
+  if (!r.results || !r.results.length) { $('score').textContent = '现在没有注入任何故障，先注入再判分。'; $('results').innerHTML = ''; return; }
+  $('score').innerHTML = `得分 <b class="${r.score === r.max ? 'ok' : 'warn'}">${r.score}</b> / ${r.max}（已修复 ${r.results.filter(x => x.fixed).length} / ${r.results.length}）`;
+  $('results').innerHTML = r.results.map(x => `
+    <div class="result ${x.fixed ? 'fixed' : 'broken'}">
+      <b>${x.fixed ? '已修复' : '未修复'}</b> · ${x.title}（${x.points} 分）<br>
+      <span class="hint" style="margin:0">${x.detail}</span>
+    </div>`).join('');
+}
+
+async function fixAll() {
+  const r = await api('/api/trouble/fix', {});
+  toast((r.actions || []).join('；') || '没有需要修复的故障');
+  await load();
+  await check();
+}
+
+async function resetAll() {
+  await api('/api/trouble/reset', {});
+  $('results').innerHTML = '';
+  $('score').textContent = '故障记录已清空（环境里的故障如果还没修，仍然是坏的）。';
+  await load();
+}
+
+load();
+</script>
+</body>
+</html>

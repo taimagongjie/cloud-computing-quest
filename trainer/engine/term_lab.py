@@ -50,8 +50,24 @@ def exec_command(shell, command, timeout=30):
             code, out = 1, f"赛题 RDS 还没开通（先在赛题任务书里创建 contest-db）：{exc}"
         out = "\n".join(line for line in out.splitlines() if "Using a password on the command line" not in line).strip()
     elif shell == "contest":
-        code, names = _run(["docker.exe", "ps", "--filter", "label=Project=contest", "--filter", "name=contest-ec2-", "--format", "{{.Names}}"], timeout=20)
-        target = names.splitlines()[0].strip() if code == 0 and names.strip() else ""
+        code, rows_raw = _run(["docker.exe", "ps", "--filter", "label=Project=contest", "--filter", "name=contest-ec2-",
+                               "--format", "{{.Names}}\t{{.Label \"Name\"}}"], timeout=20)
+        rows = [line.split("\t") for line in rows_raw.splitlines() if line.strip()]
+        target = ""
+        if command.startswith("@"):
+            head, _, rest = command.partition(" ")
+            want = head[1:].strip()
+            for row in rows:
+                name = row[0].strip()
+                tag = row[1].strip() if len(row) > 1 else ""
+                if want in (name, tag):
+                    target, command = name, rest.strip()
+                    break
+            if not target:
+                usable = "、".join((r[1].strip() if len(r) > 1 and r[1].strip() else r[0].strip()) for r in rows) or "（无）"
+                return {"ok": False, "code": 1, "output": f"没有这台服务器；可用：{usable}"}
+        elif rows:
+            target = rows[0][0].strip()
         if not target:
             code, out = 1, "还没有赛题服务器：请先在赛题任务书里创建 contest-web-* 实例"
         else:

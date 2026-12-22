@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>赛前速查 · 云计算赛项一页纸</title>
+<style>
+  :root { --bg:#0b1220; --card:#111a2e; --line:#22304d; --text:#e8eefc; --dim:#93a3c0; --accent:#f59e0b; --ok:#22c55e; --bad:#ef4444; --code:#070d1a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif; font-size:15px; line-height:1.75; }
+  header { padding:14px 20px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--bg); z-index:5; }
+  header h1 { margin:0; font-size:18px; }
+  header p { margin:2px 0 0; color:var(--dim); font-size:13px; }
+  .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .tabs button { background:#1b2742; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:6px 12px; font-size:13px; cursor:pointer; }
+  .tabs button.on { background:var(--accent); color:#1a1205; border-color:var(--accent); font-weight:700; }
+  #q { margin-top:10px; width:100%; max-width:420px; background:var(--code); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:7px 10px; font-size:13px; }
+  main { max-width:1180px; margin:0 auto; padding:20px; }
+  section { display:none; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:16px; }
+  section.on { display:block; }
+  h2 { margin:0 0 4px; font-size:17px; }
+  h3 { margin:18px 0 6px; font-size:15px; color:#fde68a; }
+  .hint { color:var(--dim); font-size:13px; margin:0 0 10px; }
+  pre { background:var(--code); border:1px solid var(--line); border-radius:8px; padding:10px 12px; overflow:auto; margin:6px 0; font-family:Consolas,"Courier New",monospace; font-size:13px; color:#dbe7ff; white-space:pre; }
+  .copy { float:right; font-size:12px; padding:2px 8px; background:#1b2742; color:var(--text); border:1px solid var(--line); border-radius:6px; cursor:pointer; }
+  .copy:hover { border-color:var(--accent); }
+  table { width:100%; border-collapse:collapse; margin:8px 0; font-size:13.5px; }
+  th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:#16223b; color:#fde68a; font-weight:600; }
+  td code, li code, p code { background:var(--code); border:1px solid var(--line); border-radius:5px; padding:1px 5px; font-family:Consolas,monospace; font-size:12.5px; }
+  ol, ul { margin:6px 0 6px 20px; padding:0; } li { margin:3px 0; }
+  .kv { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:10px; }
+  .kv div { background:var(--code); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:13px; }
+  .kv b { color:#fde68a; }
+  .warn { color:#fca5a5; } .good { color:#86efac; }
+</style>
+</head>
+<body>
+<header>
+  <h1>赛前速查 · 云计算赛项一页纸</h1>
+  <p>只放比赛用得上的：AWS CLI / Linux / Docker / SQL / 排查 / 架构分要点。全部命令可直接复制。</p>
+  <div class="tabs" id="tabs">
+    <button class="on" data-t="flow">当天流程</button>
+    <button data-t="aws">AWS CLI</button>
+    <button data-t="linux">Linux</button>
+    <button data-t="docker">Docker</button>
+    <button data-t="sql">SQL</button>
+    <button data-t="fix">排查手册</button>
+    <button data-t="score">架构分</button>
+    <button data-t="local">本地环境</button>
+  </div>
+  <input id="q" placeholder="搜索命令或关键词，例如：target-health、mount、503">
+</header>
+
+<main>
+<section class="on" id="flow">
+  <h2>当天 6 小时怎么打</h2>
+  <p class="hint">比赛 8:30–14:30，100 分 = 面板 60 分（按排名折算）+ 架构 40 分（裁判打分）。</p>
+  <ol>
+    <li><b>先读题</b>：确认命名规则（<code>contest-</code> 前缀，判分只认它）、网段、区域 <code>us-east-1</code>、AMI。</li>
+    <li><b>按这个顺序搭</b>（顺序错会返工）：VPC → 4 个子网 → IGW + 路由表 → 3 个安全组 → 2 台 EC2 → 启动模板 → 目标组 + 注册 → ALB + 监听器 → ASG → RDS → EFS。</li>
+    <li><b>每步自检</b>：建完立刻 <code>describe-*</code> 看一眼，别攒到最后。</li>
+    <li><b>数据库要自己初始化</b>：连上 RDS 执行官方 SQL（<code>create database test; use test; create table RdsKillsTest(...)</code>），不建表就没有缓存加分。</li>
+    <li><b>提交</b>：把 ALB 的 DNS 名填到 SUNGAME 提交页，看面板 8 项；再对着架构评分表自查（双 AZ、标签、ELB、ASG 双 AZ、RDS）。</li>
+    <li><b>收尾</b>：结束前保持设备运行、不要关服务；确认提交链接是最终那个 ALB。</li>
+  </ol>
+  <h3>最容易丢分的地方</h3>
+  <ul>
+    <li>资源没加 <code>Name</code> 标签或没用 <code>contest-</code> 前缀 → 判分直接找不到。</li>
+    <li>两台 Web 放在同一个可用区 → 架构分「双 AZ」丢分。</li>
+    <li>目标组健康检查路径不是 <code>/health</code>、或安全组没放行 80 → 后端一直 unhealthy。</li>
+    <li>忘了执行官方初始化 SQL → MySQL 命中加分拿不到。</li>
+    <li>EFS 没真挂到 <code>/var/log/efs</code> → 日志不集中，面板项不过。</li>
+  </ul>
+</section>
+
+<section id="aws">
+  <h2>AWS CLI（比赛只需要这些）</h2>
+  <p class="hint">本地训练环境的「AWS CLI」终端已经带好端点和区域，直接敲 <code>aws ...</code> 即可，和真比赛语法一致。</p>
+
+  <h3>0. 先确认身份和区域</h3>
+  <pre>aws sts get-caller-identity
+aws configure get region</pre>
+
+  <h3>1. 建资源（12 项任务书命令）</h3>
+  <pre>aws ec2 create-vpc --cidr-block 10.20.0.0/16 --tag-specifications 'ResourceType=vpc,Tags=[{Key=Name,Value=contest-vpc}]'
+aws ec2 create-subnet --vpc-id vpc-你的ID --cidr-block 10.20.1.0/24 --availability-zone us-east-1a --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=contest-public-1}]'
+aws ec2 create-internet-gateway --tag-specifications 'ResourceType=internet-gateway,Tags=[{Key=Name,Value=contest-igw}]'
+aws ec2 attach-internet-gateway --internet-gateway-id igw-你的ID --vpc-id vpc-你的ID
+aws ec2 create-route-table --vpc-id vpc-你的ID --tag-specifications 'ResourceType=route-table,Tags=[{Key=Name,Value=contest-public-rt}]'
+aws ec2 create-route --route-table-id rtb-你的ID --destination-cidr-block 0.0.0.0/0 --gateway-id igw-你的ID
+aws ec2 associate-route-table --route-table-id rtb-你的ID --subnet-id subnet-你的ID
+aws ec2 create-security-group --group-name contest-alb-sg --description "Internet to ALB" --vpc-id vpc-你的ID
+aws ec2 authorize-security-group-ingress --group-id sg-ALB --protocol tcp --port 80 --cidr 0.0.0.0/0
+aws ec2 create-security-group --group-name contest-ec2-sg --description "ALB to EC2" --vpc-id vpc-你的ID
+aws ec2 authorize-security-group-ingress --group-id sg-EC2 --protocol tcp --port 80 --source-group sg-ALB
+aws ec2 create-security-group --group-name contest-db-sg --description "EC2 to RDS" --vpc-id vpc-你的ID
+aws ec2 authorize-security-group-ingress --group-id sg-DB --protocol tcp --port 3306 --source-group sg-EC2
+aws ec2 create-key-pair --key-name contest-key
+aws ec2 run-instances --image-id ami-0abcdef1234567890 --instance-type t3.micro --key-name contest-key --security-group-ids sg-EC2 --subnet-id subnet-私有1 --no-associate-public-ip-address --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=contest-web-1}]'
+aws ec2 create-launch-template --launch-template-name contest-lt --launch-template-data '{"ImageId":"ami-0abcdef1234567890","InstanceType":"t3.micro","KeyName":"contest-key","SecurityGroupIds":["sg-EC2"],"TagSpecifications":[{"ResourceType":"instance","Tags":[{"Key":"Name","Value":"contest-asg-web"}]}]}'
+aws elbv2 create-target-group --name contest-tg --protocol HTTP --port 80 --vpc-id vpc-你的ID --health-check-path /health --matcher HttpCode=200
+aws elbv2 register-targets --target-group-arn arn-你的TG --targets Id=i-实例1,Port=80 Id=i-实例2,Port=80
+aws elbv2 create-load-balancer --name contest-alb --scheme internet-facing --type application --subnets subnet-公有1 subnet-公有2 --security-groups sg-ALB
+aws elbv2 create-listener --load-balancer-arn arn-你的ALB --protocol HTTP --port 80 --default-actions Type=forward,TargetGroupArn=arn-你的TG
+aws autoscaling create-auto-scaling-group --auto-scaling-group-name contest-asg --launch-template LaunchTemplateName=contest-lt,Version='$Latest' --min-size 2 --max-size 4 --desired-capacity 2 --vpc-zone-identifier "subnet-私有1,subnet-私有2" --target-group-arns arn-你的TG
+aws rds create-db-instance --db-instance-identifier contest-db --engine mysql --db-instance-class db.t3.micro --master-username admin --master-user-password '你的密码' --allocated-storage 20 --vpc-security-group-ids sg-DB --db-subnet-group-name 你的子网组 --no-publicly-accessible
+aws efs create-file-system --performance-mode generalPurpose --tags Key=Name,Value=contest-efs
+aws efs create-mount-target --file-system-id fs-你的ID --subnet-id subnet-私有1 --security-groups sg-EFS</pre>
+
+  <h3>2. 查资源（排错必用）</h3>
+  <pre>aws ec2 describe-vpcs --query 'Vpcs[].{Id:VpcId,Name:Tags[?Key==`Name`].Value|[0]}' --output table
+aws ec2 describe-instances --filters "Name=tag:Name,Values=contest-web-*" --query 'Reservations[].Instances[].{Id:InstanceId,Name:Tags[?Key==`Name`].Value|[0],AZ:Placement.AvailabilityZone,State:State.Name}' --output table
+aws elbv2 describe-load-balancers --names contest-alb
+aws elbv2 describe-target-groups --names contest-tg
+aws elbv2 describe-target-health --target-group-arn arn-你的TG
+aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names contest-asg
+aws autoscaling describe-scaling-activities --auto-scaling-group-name contest-asg
+aws rds describe-db-instances --db-instance-identifier contest-db
+aws efs describe-file-systems
+aws efs describe-mount-targets --file-system-id fs-你的ID</pre>
+
+  <h3>3. 取 ID 的固定写法（背下来）</h3>
+  <pre>--query 'Vpcs[0].VpcId' --output text
+--query 'TargetGroups[0].TargetGroupArn' --output text
+--query 'LoadBalancers[0].LoadBalancerArn' --output text
+--query 'DBInstances[0].Endpoint.Address' --output text</pre>
+
+  <h3>4. 常用修改</h3>
+  <pre>aws autoscaling update-auto-scaling-group --auto-scaling-group-name contest-asg --min-size 2 --max-size 4 --desired-capacity 3
+aws autoscaling put-scaling-policy --auto-scaling-group-name contest-asg --policy-name contest-target-tracking --policy-type TargetTrackingScaling --target-tracking-configuration '{"PredefinedMetricSpecification":{"PredefinedMetricType":"ALBRequestCountPerTarget","ResourceLabel":"app/contest-alb/你的ALBID/targetgroup/contest-tg/你的TGID"},"TargetValue":50}'
+aws elbv2 modify-target-group --target-group-arn arn-你的TG --health-check-path /health
+aws ec2 authorize-security-group-ingress --group-id sg-EC2 --protocol tcp --port 80 --source-group sg-ALB
+aws ec2 create-tags --resources i-实例ID --tags Key=Name,Value=contest-web-1</pre>
+</section>
+
+<section id="linux">
+  <h2>Linux（服务器上要会）</h2>
+  <p class="hint">本地用「网页终端 → 赛题服务器」，或 <code>ssh -p 22301 root@127.0.0.1</code>（端口每台不同，见真实运行状态面板）。</p>
+
+  <h3>1. 连服务器 / 身份</h3>
+  <pre>ssh -i contest-key.pem ec2-user@你的公网IP
+whoami
+sudo -i
+chmod 400 contest-key.pem</pre>
+
+  <h3>2. 服务管理（最常考）</h3>
+  <pre>systemctl status gameday --no-pager
+systemctl restart gameday
+systemctl stop gameday
+systemctl enable --now gameday
+journalctl -u gameday -n 50 --no-pager
+journalctl -u gameday -f</pre>
+
+  <h3>3. 端口 / 连通性</h3>
+  <pre>ss -lntp
+ss -lntp | grep ':80'
+curl -I http://127.0.0.1/
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1/health
+ping -c 3 目标IP</pre>
+
+  <h3>4. 文件 / 配置 / 日志</h3>
+  <pre>cat /opt/gameday/server.json
+sed -i 's/"port": 8080/"port": 80/' /opt/gameday/server.json
+tail -f /var/log/efs/access.jsonl
+tail -n 100 /var/log/efs/access.jsonl | grep -c 503
+grep -n "error" /var/log/efs/access.jsonl | head
+ls -l /var/log/efs
+cp app.log /tmp/ && mv /tmp/app.log .</pre>
+
+  <h3>5. 磁盘 / 挂载（EFS）</h3>
+  <pre>df -h
+mount | grep efs
+systemctl status var-log-efs.mount --no-pager
+mount -t nfs4 -o vers=4.1 fs-你的ID.efs.us-east-1.amazonaws.com:/ /var/log/efs
+umount /var/log/efs</pre>
+
+  <h3>6. 装包 / 进程 / 资源</h3>
+  <pre>sudo yum install -y nfs-utils          # Amazon Linux
+sudo apt-get update && sudo apt-get install -y nfs-common   # Ubuntu
+ps aux | grep -i server
+top -bn1 | head -20
+free -m
+kill -9 进程PID</pre>
+
+  <h3>7. 压测（验证 503 / 扩容）</h3>
+  <pre>for i in $(seq 1 30); do curl -s -o /dev/null -w '%{http_code} ' http://你的ALB/; done; echo
+ab -n 200 -c 20 http://你的ALB/          # 需要 httpd-tools
+watch -n 2 'curl -s -o /dev/null -w "%{http_code}\n" http://你的ALB/'</pre>
+</section>
+
+<section id="docker">
+  <h2>Docker（主办方明确要考）</h2>
+  <p class="hint">本地环境里 EC2/ALB/RDS/EFS 全是 Docker 容器，所以这套命令你能立刻练手；真比赛里用来在 EC2 上跑 Server。</p>
+
+  <h3>1. 镜像</h3>
+  <pre>docker images
+docker pull nginx:alpine
+docker build -t myapp:1.0 .
+docker tag myapp:1.0 你的仓库/myapp:1.0
+docker rmi myapp:1.0</pre>
+
+  <h3>2. 容器（重点）</h3>
+  <pre>docker run -d --name server -p 80:80 server:1.0
+docker run -d --name server -p 80:80 -v /var/log/efs:/var/log/efs -e DB_HOST=你的RDS端点 --restart always server:1.0
+docker ps
+docker ps -a
+docker logs -f server
+docker logs --tail 50 server
+docker exec -it server sh
+docker exec server cat /etc/os-release
+docker stop server
+docker start server
+docker restart server
+docker rm -f server</pre>
+
+  <h3>3. 排查</h3>
+  <pre>docker inspect server
+docker port server
+docker stats --no-stream
+docker system df
+docker cp server:/var/log/app.log ./app.log</pre>
+
+  <h3>4. 清理</h3>
+  <pre>docker rm -f $(docker ps -aq)
+docker image prune -f
+docker volume prune -f</pre>
+
+  <h3>5. 参数速记</h3>
+  <ul>
+    <li><code>-d</code> 后台运行；<code>-it</code> 交互终端；<code>--name</code> 起名。</li>
+    <li><code>-p 宿主端口:容器端口</code>（顺序别写反）。</li>
+    <li><code>-v 宿主路径:容器路径</code> 挂目录；<code>-e KEY=VALUE</code> 环境变量。</li>
+    <li><code>--restart always</code> 开机自启；<code>--network</code> 指定网络。</li>
+  </ul>
+</section>
+
+<section id="sql">
+  <h2>SQL（MySQL）</h2>
+  <p class="hint">本地用「网页终端 → 赛题 SQL」。真比赛用 <code>mysql -h RDS端点 -u 用户 -p</code> 连。</p>
+
+  <h3>1. 连接</h3>
+  <pre>mysql -h 你的RDS端点 -u admin -p
+mysql -h 127.0.0.1 -P 13306 -u contestadmin -p     # 本地赛题库</pre>
+
+  <h3>2. 官方初始化 SQL（必须自己敲）</h3>
+  <pre>create database test;
+use test;
+create table RdsKillsTest(id varchar(255), value varchar(255));</pre>
+  <p class="hint warn">坑：test 库已存在时，第一句会报 <code>Can't create database 'test'; database exists</code> 并<b>中断整段</b>，后面的建表不会执行。这时改成：<code>use test; create table RdsKillsTest(id varchar(255), value varchar(255));</code></p>
+
+  <h3>3. 自检</h3>
+  <pre>show databases;
+use test;
+show tables;
+desc RdsKillsTest;
+select count(*) from RdsKillsTest;
+select * from RdsKillsTest limit 5;</pre>
+
+  <h3>4. 账号 / 权限 / 排错</h3>
+  <pre>select user, host from mysql.user;
+show grants for 'gameday'@'%';
+grant select, insert, update on test.* to 'gameday'@'%';
+flush privileges;
+show processlist;
+show variables like 'port';
+show variables like 'max_connections';</pre>
+
+  <h3>5. 常见报错</h3>
+  <ul>
+    <li><code>Access denied</code> → 账号/密码错，或没授权；用管理员账号 <code>grant</code>。</li>
+    <li><code>Can't connect to MySQL server</code> → 安全组没放 3306、端点写错、RDS 还在创建中。</li>
+    <li><code>Unknown database 'test'</code> → 还没执行 <code>create database test;</code>。</li>
+    <li><code>Table doesn't exist</code> → 表没建，重新执行初始化 SQL。</li>
+  </ul>
+</section>
+
+<section id="fix">
+  <h2>排查手册（现象 → 原因 → 怎么查 → 怎么修）</h2>
+  <p class="hint">比赛有「故障排除」模块，套路固定：先看现象 → 分层定位 → 用命令确认 → 改最小一处 → 立刻复测。</p>
+  <table>
+    <tr><th>现象</th><th>常见原因</th><th>怎么查</th><th>怎么修</th></tr>
+    <tr><td>ALB 返回 502 / 503</td><td>后端不健康、没注册目标、监听器没建</td><td><code>aws elbv2 describe-target-health --target-group-arn ARN</code>；<code>aws elbv2 describe-listeners --load-balancer-arn ARN</code></td><td>注册目标、修健康检查路径、建监听器、放行安全组</td></tr>
+    <tr><td>目标 unhealthy（Health checks failed）</td><td>服务没起 / 端口不对 / 安全组没放 80 / 健康检查路径错</td><td>服务器上 <code>systemctl status 服务</code>、<code>ss -lntp</code>、<code>curl 127.0.0.1/health</code></td><td>启动服务、改回端口、<code>authorize-security-group-ingress</code>、<code>modify-target-group --health-check-path /health</code></td></tr>
+    <tr><td>实例 SSH 连不上 / 拿不到公网</td><td>公有子网没路由到 IGW；私有子网没 NAT；安全组没放 22</td><td><code>aws ec2 describe-route-tables</code>、<code>aws ec2 describe-subnets</code></td><td>加 <code>0.0.0.0/0 → igw</code> 路由并关联子网；放行 22</td></tr>
+    <tr><td>EFS 挂不上</td><td>没装 NFS 客户端、没建 mount target、安全组没放 2049</td><td><code>df -h</code>、<code>mount | grep efs</code>、<code>aws efs describe-mount-targets</code></td><td>装 <code>nfs-utils</code>；建 mount target；放行 2049；重新 <code>mount -t nfs4</code></td></tr>
+    <tr><td>RDS 连不上</td><td>安全组没放 3306、端点写错、账号没权限</td><td><code>aws rds describe-db-instances --db-instance-identifier contest-db</code>；<code>mysql -h 端点 -u 用户 -p</code></td><td>放行 3306（来源=EC2 安全组）、用对端点、<code>grant</code> 授权</td></tr>
+    <tr><td>ASG 不扩容</td><td>没配伸缩策略、指标没数据、已到 max</td><td><code>aws autoscaling describe-scaling-activities</code>、<code>describe-policies</code></td><td>配目标跟踪策略、调大 <code>--max-size</code></td></tr>
+    <tr><td>Server 503 变多</td><td>并发超过 5 且队列满</td><td>看 <code>/var/log/efs/access.jsonl</code> 里 503 数量；<code>aws autoscaling describe-auto-scaling-groups</code></td><td>加实例（提高 desired）、启用 MySQL 缓存（建表）</td></tr>
+    <tr><td>提交后面板分低</td><td>ALB 地址不对 / 健康后端不足 2 / EFS 未挂 / 表没建</td><td>面板 8 项逐条看；<code>curl -I http://你的ALB/</code></td><td>重新提交正确 ALB；补齐后端、挂载、建表</td></tr>
+  </table>
+
+  <h3>通用排查命令（背这 6 条）</h3>
+  <pre>aws elbv2 describe-target-health --target-group-arn ARN
+systemctl status 服务 --no-pager
+journalctl -u 服务 -n 50 --no-pager
+ss -lntp | grep ':端口'
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1/健康路径
+tail -n 100 日志文件 | grep -c 503</pre>
+</section>
+
+<section id="score">
+  <h2>架构分（40 分）要点</h2>
+  <p class="hint">裁判按评分表打分，样例给分点如下（≥3 名裁判，权重 0/1）。</p>
+  <table>
+    <tr><th>给分点</th><th>分值</th><th>怎么保证拿到</th></tr>
+    <tr><td>VPC 双可用区</td><td>2</td><td>子网分别建在 <code>us-east-1a</code> 和 <code>us-east-1b</code>，公有/私有各 2 个</td></tr>
+    <tr><td>EC2 全标签</td><td>1</td><td>所有实例带 <code>Name</code> 标签，命名 <code>contest-*</code></td></tr>
+    <tr><td>创建并使用 ELB</td><td>2</td><td>ALB + 目标组 + 监听器都建好，并且真的把流量转给后端</td></tr>
+    <tr><td>ASG 双 AZ</td><td>2</td><td>ASG 的 <code>--vpc-zone-identifier</code> 写两个不同 AZ 的私有子网</td></tr>
+    <tr><td>RDS</td><td>2</td><td>建好 <code>contest-db</code>，并执行官方初始化 SQL</td></tr>
+  </table>
+  <h3>面板分（60 分）怎么来</h3>
+  <ul>
+    <li>面板分按排名线性折算（中位固定 30 分），所以<b>多做对一项、少出错一项</b>都直接影响名次。</li>
+    <li>面板 8 项：Server 健康可访问、ALB 接入 ≥2 健康后端、MySQL 缓存命中、EFS 共享日志、ASG 可扩缩…（在 SUNGAME 提交页逐项看）。</li>
+    <li>提交的是 <b>ALB 的地址</b>，不是某台服务器地址。</li>
+  </ul>
+</section>
+
+<section id="local">
+  <h2>本地训练环境速查</h2>
+  <div class="kv">
+    <div><b>赛场首页</b><br><code>http://127.0.0.1:8766/</code></div>
+    <div><b>赛题任务书（12 项）</b><br><code>http://127.0.0.1:8766/contest</code></div>
+    <div><b>故障排除实训</b><br><code>http://127.0.0.1:8766/trouble</code></div>
+    <div><b>网页终端（Linux/AWS/SQL/Python/Docker）</b><br><code>http://127.0.0.1:8766/terminal</code></div>
+    <div><b>SUNGAME 提交页</b><br><code>http://127.0.0.1:8766/sun</code></div>
+    <div><b>AI 智学台</b><br><code>http://127.0.0.1:8765</code></div>
+  </div>
+  <h3>真实端口</h3>
+  <ul>
+    <li>赛题 ALB：<code>http://127.0.0.1:18086/</code>（提交到 SUNGAME 就填这个）</li>
+    <li>赛题 RDS：<code>127.0.0.1:13306</code>（容器内 <code>contest-rds:3306</code>）</li>
+    <li>赛题 EC2：HTTP <code>18201</code> 起、SSH <code>22301</code> 起（每台不同，看任务书「真实运行状态」）</li>
+  </ul>
+  <h3>本地训练账号</h3>
+  <ul>
+    <li>SUNGAME：事件码 <code>test</code> / 用户 <code>user_1</code> / 密码 <code>GameDay@2026</code></li>
+    <li>赛题 RDS 管理员：<code>contestadmin</code> / <code>GameDay@2026</code>；root：<code>GameDayRoot@2026</code></li>
+  </ul>
+  <h3>提醒</h3>
+  <ul>
+    <li class="warn">本地 AWS API 是内存态：重启服务或重开 bat 会清空你搭的赛题资源（服务器容器一并回收），需要重练。</li>
+    <li class="good">判分同时检查 AWS 资源和真实运行状态：真实组件没跑起来，该项直接不过。</li>
+  </ul>
+</section>
+</main>
+
+<script>
+const tabs = document.querySelectorAll('#tabs button');
+const sections = document.querySelectorAll('main section');
+tabs.forEach(b => b.addEventListener('click', () => {
+  tabs.forEach(x => x.classList.remove('on'));
+  sections.forEach(s => s.classList.remove('on'));
+  b.classList.add('on');
+  document.getElementById(b.dataset.t).classList.add('on');
+  document.getElementById('q').value = '';
+  filter();
+}));
+
+document.querySelectorAll('pre').forEach(pre => {
+  const btn = document.createElement('button');
+  btn.className = 'copy';
+  btn.textContent = '复制';
+  btn.onclick = () => {
+    const text = pre.innerText.replace(/复制$/, '').trim();
+    navigator.clipboard?.writeText(text).then(() => { btn.textContent = '已复制'; setTimeout(() => btn.textContent = '复制', 1200); });
+  };
+  pre.appendChild(btn);
+});
+
+function filter() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const active = document.querySelector('main section.on');
+  if (!active) return;
+  const blocks = active.querySelectorAll('pre, table, h3, .kv div, li');
+  blocks.forEach(el => { el.style.display = (!q || el.innerText.toLowerCase().includes(q)) ? '' : 'none'; });
+}
+document.getElementById('q').addEventListener('input', filter);
+</script>
+</body>
+</html>
