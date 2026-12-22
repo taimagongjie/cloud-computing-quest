@@ -1,13 +1,13 @@
 # 云梯 · 云计算一体化学习平台
 
 把桌面所有云计算备赛资料（课程 / 题库 / 讲义 / 速查 / 试卷 / 模拟考场 / 本地真实实训环境）**整合成一个全新的单页学习平台**：
-一个入口、左侧导航、十个模块，桌面和 GitHub Pages 完全一致。
+一个入口、左侧导航、十一个模块，采用 **AWS 控制台 / Cloudscape 风格全新主页**（深色顶栏 + 服务网格 + 学习计划进度环 + 橙色主按钮 + 蓝色链接），桌面和 GitHub Pages 完全一致。
 
 ## 🌐 在线访问
 
 GitHub Pages：https://taimagongjie.github.io/cloud-computing-quest/
 
-## ✨ 平台功能（v2 全新整合）
+## ✨ 平台功能（v3 · AWS 风格主页 + 源码中心）
 
 | 模块 | 内容 |
 |---|---|
@@ -20,7 +20,7 @@ GitHub Pages：https://taimagongjie.github.io/cloud-computing-quest/
 | 🖥️ 六科真机实训 | Linux / Docker / SQL / Python / AWS CLI / 下载传输，直达本机 localhost:8766 真实环境 |
 | 📖 资料库 · 速查 | 165 篇 Markdown 全文搜索 + 阅读器（按分组），附命令速背手册与 AWS 模拟页 |
 | 📄 试卷与报告 | 官方技术工作文件 PDF、A/B 卷题面与答案解析、3 份深度研究报告 |
-| 🤖 AI 智学台 | 本地 AI 陪学工具启动说明与入口 |
+| 🤖 AI 智学台 | 本地 AI 陪学工具启动说明与入口 |\n| 🧩 源码中心 | trainer / rpg / wsc-lab / AI智学台 / 平台本体全部源码入口与目录结构 |
 
 ## 🚀 怎么用
 
