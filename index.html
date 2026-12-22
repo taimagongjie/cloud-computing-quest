@@ -202,7 +202,7 @@ select{background:#fff;border:1px solid var(--border2);color:var(--text);border-
 .lesson-item.done .lt i{font-style:normal;color:var(--green);margin-left:4px;font-weight:700}
 .ls-foot{border-top:1px solid var(--border);margin-top:8px;padding:8px 4px 2px;display:flex;flex-direction:column;gap:5px}
 .ls-foot .btn{justify-content:flex-start;font-size:12px;padding:5px 8px}
-.learn-main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(360px,.85fr);gap:14px;align-items:start;min-width:0}
+.learn-main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(470px,1fr);gap:14px;align-items:start;min-width:0}
 .lesson-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);min-width:0}
 .lesson-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:16px 22px 12px;border-bottom:1px solid var(--border);flex-wrap:wrap}
 .lesson-kicker{font-size:11.5px;color:var(--muted)}
@@ -235,6 +235,32 @@ select{background:#fff;border:1px solid var(--border2);color:var(--text);border-
 .practice-bar{font-size:11.5px;color:var(--muted);padding:6px 12px;border-bottom:1px solid var(--border);background:#fbfcfd}
 .practice-card iframe{width:100%;height:calc(100vh - 230px);min-height:500px;border:0;display:block;background:#0d1117}
 .ls-note{font-size:11px;color:var(--muted);background:#f6f8fa;border:1px solid var(--border);border-radius:6px;padding:6px 8px;margin:0 4px 8px;line-height:1.6}
+
+.lesson-goals{margin:14px 22px 0;padding:12px 14px;background:#f6fbff;border:1px solid #b6e3ff;border-radius:7px}
+.lesson-goals b{font-size:13px;display:block;margin-bottom:4px}
+.lesson-goals ul{margin:0;padding-left:19px;font-size:13px;color:var(--text2);line-height:1.8}
+.lesson-goals .lmeta{font-size:11.5px;color:var(--muted);margin-left:8px;font-weight:400}
+.lesson-task{margin:0 22px 16px;padding:11px 14px;background:#fff8c5;border:1px solid #eac54f;border-radius:7px;font-size:13px;color:#4d3a00;line-height:1.7}
+.lesson-task b{display:block;margin-bottom:2px}
+.lesson-quiz{margin:0 22px 16px;padding:12px 14px;border:1px solid var(--border);border-radius:7px;background:#fff}
+.quiz-head{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.quiz-head b{font-size:13.5px}.quiz-head span{font-size:11.5px;color:var(--muted)}
+.quiz-q{padding:8px 0;border-top:1px solid #eef1f4}
+.quiz-q:first-of-type{border-top:0;padding-top:0}
+.quiz-q p{margin:0 0 6px;font-size:13.5px;font-weight:600;color:var(--text)}
+.quiz-opts{display:flex;flex-direction:column;gap:5px}
+.quiz-opt{text-align:left;border:1px solid var(--border);background:#fff;color:var(--text);border-radius:6px;padding:6px 10px;font-size:13px;line-height:1.55}
+.quiz-opt:hover{border-color:var(--blue);background:#f6fbff}
+.quiz-opt.done{pointer-events:none}
+.quiz-opt.ok{border-color:#4ac26b;background:#dafbe1;color:#116329}
+.quiz-opt.bad{border-color:#ff8182;background:#ffebe9;color:#a40e26}
+.quiz-fb{margin-top:5px;font-size:12.5px;min-height:1em}
+.quiz-fb.ok{color:var(--green)}.quiz-fb.bad{color:var(--red)}
+.lesson-notes{margin:0 22px 20px;border:1px solid var(--border);border-radius:7px;overflow:hidden}
+.lesson-notes .nh{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;background:#f6f8fa;border-bottom:1px solid var(--border);font-size:12.5px}
+.lesson-notes .nh span{font-size:11px;color:var(--muted)}
+.lesson-notes textarea{width:100%;min-height:86px;border:0;resize:vertical;padding:10px 12px;font-family:inherit;font-size:13px;line-height:1.7;color:var(--text);outline:none;display:block;background:#fff}
+.practice-task{font-size:12px;color:#4d3a00;background:#fff8c5;border-bottom:1px solid #eac54f;padding:7px 12px;line-height:1.6}
 @media(max-width:1100px){
   .learn-main{grid-template-columns:1fr}
   .practice-card{position:static}
@@ -306,9 +332,13 @@ select{background:#fff;border:1px solid var(--border2);color:var(--text);border-
             <div class="lesson-card">
               <div class="lesson-head">
                 <div><div class="lesson-kicker" id="lessonKicker">第 1 课 / 共 12 课</div><h1 id="lessonTitle">开始之前：这本教程怎么用</h1></div>
-                <div class="lesson-nav"><button class="btn sm" id="learnPrev" onclick="prevLesson()">上一课</button><button class="btn sm" id="learnNext" onclick="nextLesson()">下一课</button></div>
+                <div class="lesson-nav"><button class="btn sm" id="speakBtn" onclick="speakLesson()">朗读本课</button><button class="btn sm" id="learnPrev" onclick="prevLesson()">上一课</button><button class="btn sm" id="learnNext" onclick="nextLesson()">下一课</button></div>
               </div>
+              <div class="lesson-goals" id="lessonGoals"></div>
               <div class="lesson-doc" id="lessonView"></div>
+              <div class="lesson-task" id="lessonTask"></div>
+              <div class="lesson-quiz" id="lessonQuiz"></div>
+              <div class="lesson-notes"><div class="nh"><b>课堂笔记</b><span id="noteStatus">自动保存</span></div><textarea id="lessonNote" placeholder="记下自己的理解、容易忘的命令…（自动保存）"></textarea></div>
               <div class="lesson-foot">
                 <button class="btn" id="lessonDoneBtn" onclick="toggleLessonDone()">标记已学</button>
                 <button class="btn primary" onclick="nextLesson()">学完，下一课 →</button>
@@ -320,7 +350,8 @@ select{background:#fff;border:1px solid var(--border2);color:var(--text);border-
                 <b>动手练习（真实终端）</b>
                 <div style="display:flex;gap:5px"><button class="btn sm" onclick="reloadPractice()">刷新</button><a class="btn sm" href="http://localhost:8766/terminal" target="_blank">新窗口打开</a></div>
               </div>
-              <div class="practice-bar">在下方输入框直接敲命令，按回车执行。先试试：<code>whoami</code> 或 <code>ls -l</code>；上方可切换 Linux / Docker / SQL / Python / AWS CLI。</div>
+              <div class="practice-task" id="practiceTask"></div>
+              <div class="practice-bar">在下方输入框直接敲命令，按回车执行；上方可切换 Linux / Docker / SQL / Python / AWS CLI。</div>
               <iframe id="practiceFrame" title="动手练习真实终端"></iframe>
             </div>
           </div>
@@ -843,6 +874,15 @@ function initLearn(){
   }
   const pf=$('#practiceFrame');
   if(pf && !pf.dataset.loaded){ pf.dataset.loaded='1'; pf.src='http://localhost:8766/terminal'; }
+  const note=$('#lessonNote');
+  if(note && !note.dataset.bound){
+    note.dataset.bound='1';
+    note.addEventListener('input',()=>{
+      const ls=window.CLOUD_LESSONS||[]; const l=ls[curLesson]; if(!l) return;
+      S.notes=S.notes||{}; S.notes[l.id]=note.value; save();
+      const st=$('#noteStatus'); if(st){ st.textContent='已自动保存'; setTimeout(()=>{ if(st) st.textContent='自动保存'; },1200); }
+    });
+  }
   renderLessonList(); renderLesson();
 }
 function renderLessonList(){
@@ -859,15 +899,50 @@ function renderLesson(){
   $('#lessonKicker').textContent='第 '+(curLesson+1)+' 课 / 共 '+ls.length+' 课';
   $('#lessonTitle').textContent=l.title;
   $('#lessonView').innerHTML=mdToHtml(l.md);
+  const g=$('#lessonGoals');
+  if(g) g.innerHTML='<b>本课学习目标 <span class="lmeta">预计用时：'+esc(l.time||'20 分钟')+'</span></b><ul>'+((l.goals||[]).map(x=>'<li>'+esc(x)+'</li>').join('')||'<li>跟着讲义学完本课内容</li>')+'</ul>';
+  const tk=$('#lessonTask'); if(tk) tk.innerHTML='<b>动手练一练</b>'+esc(l.task||'在右侧终端输入 whoami 试一试。');
+  const pt=$('#practiceTask'); if(pt) pt.innerHTML='<b>本课实操：</b>'+esc(l.task||'在下方终端输入 whoami 试一试。');
+  renderLessonQuiz(l);
+  const note=$('#lessonNote'); if(note){ note.value=(S.notes&&S.notes[l.id])||''; }
+  setSpeakBtn(false);
   $('#learnPrev').disabled=curLesson===0;
   $('#learnNext').disabled=curLesson===ls.length-1;
   const done=!!(S.learnDone&&S.learnDone[l.id]);
   const b=$('#lessonDoneBtn'); if(b){ b.textContent=done?'✓ 已学完':'标记已学'; b.classList.toggle('primary',!done); }
   S.learnLast=curLesson; save();
 }
+function renderLessonQuiz(l){
+  const box=$('#lessonQuiz'); if(!box) return;
+  const qs=(l.quizIds||[]).map(id=>OFFICIAL_BANK.find(q=>q.id===id)).filter(Boolean);
+  if(!qs.length){ box.style.display='none'; return; }
+  box.style.display='block';
+  box.innerHTML='<div class="quiz-head"><b>随堂小测</b><span>趁热打铁，点选项立刻出答案</span></div>'+qs.map((q,qi)=>'<div class="quiz-q" data-q="'+q.id+'"><p>'+(qi+1)+'. '+esc(q.q)+'</p><div class="quiz-opts">'+q.options.map((o,oi)=>'<button class="quiz-opt" data-o="'+oi+'" onclick="answerQuiz('+q.id+','+oi+',this)">'+String.fromCharCode(65+oi)+'. '+esc(o)+'</button>').join('')+'</div><div class="quiz-fb"></div></div>').join('');
+}
+function answerQuiz(qid, oi, btn){
+  const q=OFFICIAL_BANK.find(x=>x.id===qid); if(!q) return;
+  const wrap=btn.closest('.quiz-q'); if(!wrap||wrap.dataset.answered) return;
+  wrap.dataset.answered='1';
+  const correct=q.answer.map(a=>a-1); const ok=correct.includes(oi);
+  wrap.querySelectorAll('.quiz-opt').forEach(b=>b.classList.add('done'));
+  btn.classList.add(ok?'ok':'bad');
+  if(!ok){ const cb=wrap.querySelector('.quiz-opt[data-o="'+correct[0]+'"]'); if(cb) cb.classList.add('ok'); }
+  const fb=wrap.querySelector('.quiz-fb'); if(fb){ fb.textContent=ok?'回答正确！':'正确答案：'+correct.map(i=>String.fromCharCode(65+i)).join('、'); fb.className='quiz-fb '+(ok?'ok':'bad'); }
+}
+let speaking=false;
+function setSpeakBtn(on){ const b=$('#speakBtn'); if(b) b.textContent=on?'停止朗读':'朗读本课'; speaking=!!on; }
+function speakLesson(){
+  if(!('speechSynthesis' in window)){ alert('当前浏览器不支持朗读'); return; }
+  if(speaking){ window.speechSynthesis.cancel(); setSpeakBtn(false); return; }
+  const ls=window.CLOUD_LESSONS||[]; const l=ls[curLesson]; if(!l) return;
+  const text=l.title+'。'+($('#lessonView')?$('#lessonView').innerText.replace(/\s+/g,' ').slice(0,1600):'');
+  const u=new SpeechSynthesisUtterance(text); u.lang='zh-CN'; u.rate=1.05;
+  u.onend=()=>setSpeakBtn(false); u.onerror=()=>setSpeakBtn(false);
+  window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); setSpeakBtn(true);
+}
 function openLesson(i){
   const ls=window.CLOUD_LESSONS||[]; if(i<0||i>=ls.length) return;
-  curLesson=i; renderLessonList(); renderLesson(); window.scrollTo({top:0});
+  curLesson=i; if(speaking && window.speechSynthesis) window.speechSynthesis.cancel(); renderLessonList(); renderLesson(); window.scrollTo({top:0});
 }
 function prevLesson(){ if(curLesson>0) openLesson(curLesson-1); }
 function nextLesson(){ const ls=window.CLOUD_LESSONS||[]; if(curLesson<ls.length-1) openLesson(curLesson+1); }
