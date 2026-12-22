@@ -38,6 +38,9 @@ def exec_command(shell, command, timeout=30):
         code, out = _run(["docker.exe", "exec", "gameday-rds", "mysql", "-ugameday", "-pGameDay@2026", "--default-character-set=utf8mb4", "-t", "sql_lab", "-e", command], timeout=timeout)
         out = "\n".join(line for line in out.splitlines() if "Using a password on the command line" not in line).strip()
     elif shell == "sqlcontest":
+        code, probe = _run(["docker.exe", "inspect", "-f", "{{.State.Status}}", "contest-rds"], timeout=20)
+        if code != 0 or probe.strip() != "running":
+            return {"ok": False, "code": 1, "output": "还没有赛题数据库：请先在赛题任务书里创建 contest-db（RDS）"}
         try:
             import subprocess as _sp
             proc = _sp.run(["docker.exe", "exec", "-i", "-e", "MYSQL_PWD=GameDay@2026", "contest-rds", "mysql", "-ucontestadmin", "--default-character-set=utf8mb4", "-t"],

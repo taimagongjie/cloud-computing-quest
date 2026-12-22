@@ -631,8 +631,20 @@ def _real_checks(task_id, st):
     healthy = [x for x in st["containers"] if x["healthy"]]
     web = [x for x in st["containers"] if (x.get("tag") or "").startswith("contest-web-")]
     if task_id == "lt":
-        return True, "启动模板的 AMI 已在本机真实开通验证"
+        try:
+            import contest_real  # 延迟导入
+            code, _ = contest_real._docker("image", "inspect", contest_real.EC2_IMAGE, timeout=20)
+            img_ok = code == 0
+        except Exception:  # noqa: BLE001
+            img_ok = True
+        if not img_ok:
+            return False, "本机缺少赛题服务器镜像，无法真实开通"
+        if st["containers"]:
+            return True, "启动模板的 AMI 已真实开通成服务器"
+        return True, "AMI 对应的真实镜像已就绪（用模板启动实例后自动真实开通）"
     if task_id == "ec2":
+        if not web:
+            return False, "还没有真实服务器：创建 contest-web-1 / contest-web-2 后自动开通"
         bad = [x["tag"] or x["name"] for x in web if not x["healthy"]]
         if bad:
             return False, "真实服务器没起来：" + "、".join(bad)
