@@ -1,0 +1,134 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>6小时实战手册 · 第三届山东省赛云计算项目</title>
+<style>
+:root{--bg:#0f1115;--s:#171a21;--s2:#1e222b;--b:#2a2f3a;--t:#e8e5de;--m:#8b93a1;--a:#e8a33d;--ok:#4fb0a5;--warn:#d9604f;--blue:#6aa6d8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.8 "PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:920px;margin:0 auto;padding:34px 22px 80px}
+h1{font-size:26px;margin:0 0 6px;line-height:1.4}
+.lead{color:var(--m);font-size:13.5px;margin:0 0 24px}
+h2{font-size:18px;color:var(--a);margin:34px 0 10px;padding-bottom:7px;border-bottom:1px solid var(--b)}
+h3{font-size:15px;color:var(--blue);margin:20px 0 6px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin:10px 0}
+th,td{border:1px solid var(--b);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--s2);color:var(--m);font-size:12.5px;font-weight:600}
+code{background:var(--s2);color:var(--ok);padding:1px 6px;border-radius:4px;font-family:Consolas,monospace;font-size:12.5px}
+.box{background:var(--s);border:1px solid var(--b);border-radius:10px;padding:14px 18px;margin:14px 0}
+.box.hot{border-left:4px solid var(--warn)}
+.box.good{border-left:4px solid var(--ok)}
+.box b{color:var(--a)}
+.box.hot b{color:var(--warn)}
+ul,ol{margin:6px 0 6px 20px;padding:0}li{margin:4px 0}
+.mut{color:var(--m);font-size:13px}
+.chk{list-style:none;margin-left:0}
+.chk li:before{content:"☐ ";color:var(--a);font-size:15px}
+.tl{list-style:none;margin-left:0;border-left:2px solid var(--b);padding-left:18px}
+.tl li{position:relative;margin:12px 0}
+.tl li:before{content:"●";position:absolute;left:-25px;color:var(--a);font-size:11px;top:5px}
+.tl b{color:var(--t);background:var(--s2);padding:1px 7px;border-radius:4px;font-family:Consolas,monospace;font-size:12.5px}
+</style></head><body><div class="wrap">
+
+<h1>6 小时实战手册</h1>
+<p class="lead">依据：第三届山东省职业技能大赛云计算项目技术工作文件（2026 年 12 月）。全部内容只来自该文件，未掺外部资料。</p>
+
+<div class="box hot">
+<b>先记住赛制的三个硬事实：</b>
+<ul>
+<li><b>只有 1 个模块，6 小时连续做，8:30–14:30。</b>午饭 11:40–12:10 也计入比赛时间。</li>
+<li><b>分数＝GameDay 面板分 60 ＋ 架构分 40。</b>不是把题做完就有分，两套账分开算。</li>
+<li><b>6 小时内要覆盖四块：</b>网络资源划分 → 服务功能搭建 → 集群自动伸缩 → 故障排除。</li>
+</ul>
+</div>
+
+<h2>一、分数怎么来（决定你的时间怎么花）</h2>
+
+<h3>1. 面板分 60：按名次折算，不是按完成度</h3>
+<p>GameDay 平台自动评分，采用分段线性折算：第一名 60，最后一名 0，中位名次 30。中位以上、以下各自在区间内线性折算。公式（x＝平台评分，y＝换算后得分）：</p>
+<div class="box">
+<p><b>高于中位：</b>\[ y=30+\frac{30}{\text{第一名得分}-\text{中位得分}}\times(x-\text{中位得分}) \]</p>
+<p><b>低于中位：</b>\[ y=0+\frac{30}{\text{中位得分}-\text{最后一名得分}}\times(x-\text{最后一名得分}) \]</p>
+<p class="mut">翻译成人话：你的分数取决于你比同场其他人快多少、全多少。中位线是生死线，掉到中位以下，前一半的分直接没了。</p>
+</div>
+
+<h3>2. 架构分 40：绝对分，达成就有</h3>
+<p>至少 3 名裁判独立打分，取平均权重分，再乘该子项分值。</p>
+<table>
+<tr><th>权重</th><th>要求描述</th></tr>
+<tr><td>0 分</td><td>各方面均低于行业标准，包括“未做尝试”</td></tr>
+<tr><td>1 分</td><td>达到行业标准</td></tr>
+</table>
+<p>文件给出的评分表样例，就是你的最低必做清单：</p>
+<table>
+<tr><th>任务考核点</th><th>任务分值</th><th>你要交出的东西</th></tr>
+<tr><td>VPC 至少双可用区创建</td><td>2</td><td>VPC 里出现 2 个不同可用区的子网，不是单 AZ</td></tr>
+<tr><td>EC2 实例全部创建标签</td><td>1</td><td>每台实例都有 Name 等标签，中文项目要求写清用途</td></tr>
+<tr><td>创建并使用负载均衡器</td><td>2</td><td>ALB 已建 ＋ 已有目标注册且 healthy，只建不用算未达成</td></tr>
+<tr><td>自动扩缩组使用至少双可用区</td><td>2</td><td>伸缩组的子网横跨两个 AZ</td></tr>
+<tr><td>创建 RDS 数据库</td><td>2</td><td>RDS 实例已建，放私有子网</td></tr>
+</table>
+<div class="box good">
+<b>策略结论：</b>架构分是“做了就有”的确定性分数，面板分是“比别人强才有”的相对分。<br>
+所以顺序永远是：<b>先把架构分那 9 个分值对应的资源全部建出来（约 25 分钟），再去追面板分。</b>赛场上最常见的失分不是不会，而是 6 小时全花在调一个服务上，交卷时 RDS 没建、标签没打。
+</div>
+
+<h2>二、四块内容各要做到什么程度</h2>
+
+<table>
+<tr><th>模块</th><th>文件原话</th><th>你要产出的可见证据</th></tr>
+<tr><td><b>1. 网络资源划分</b></td><td>完成题目要求的网络地址划分，使用 VPC 等组件，对题目考察的服务有针对性地设计网络架构</td><td>VPC＋双 AZ 子网（公有/私有）＋IGW＋NAT＋路由表；<b>地址段算得对</b>（按题给掩码切分，不重叠）</td></tr>
+<tr><td><b>2. 服务功能搭建</b></td><td>使用 PuTTY 或 Xshell 等工具连接云上服务器，使用必要的 AWS 服务完成服务器启动；符合五大支柱：安全性、效能效率、可靠性、卓越运营、成本最优化</td><td>密钥对能连上（PuTTY 用 .ppk，Xshell 用 .pem 转换）＋服务跑起来（httpd/nginx/docker 等按题）＋安全组只放必要端口</td></tr>
+<tr><td><b>3. 集群自动伸缩</b></td><td>根据已建设的服务器创建扩展策略，实现集群化，可根据指标自动扩展或收缩</td><td>启动模板＋目标组＋伸缩组（双 AZ）＋目标跟踪策略（如 CPU 60%）＋期望容量；能演示“杀一台自动补回”</td></tr>
+<tr><td><b>4. 故障排除</b></td><td>识别并修复预设的系统异常（服务中断、性能下降、安全漏洞）</td><td>修复动作＋一句说明“异常是什么、怎么修的”，因为架构分要靠人看得懂</td></tr>
+</table>
+
+<div class="box">
+<b>模块 2 的隐藏考点：</b>文件写的是“云计算运维的五大支柱”——安全性、效能效率、可靠性、卓越运营、成本最优化。<br>
+这四个字不是凑数的：<b>建资源时每做一步都问自己属于哪根支柱</b>（双 AZ＝可靠性，最小权限安全组＝安全性，t3.micro＋按需＝成本最优化，打标签＋监控＝卓越运营）。架构分的裁判就是按这个逻辑看的。
+</div>
+
+<h2>三、6 小时时间轴（建议）</h2>
+
+<ul class="tl">
+<li><b>8:30–8:40</b>　通读全部题目，把四块的题号标出来；<b>先不动手</b>。这 10 分钟决定后面 5 小时会不会返工。</li>
+<li><b>8:40–9:20</b>　网络资源划分：把题给的地址段算完写在纸上，再建 VPC。地址算错，后面全部推倒。</li>
+<li><b>9:20–11:00</b>　服务功能搭建：EC2＋密钥对＋安全组＋用户数据脚本＋连上验证。这一段最容易卡死，卡超 20 分钟就先跳过，回头补。</li>
+<li><b>11:00–11:40</b>　负载均衡＋RDS：把架构分里还没拿的先建出来（这些是确定性分数）。</li>
+<li><b>11:40–12:10</b>　午饭（计入时间）。<b>建议边吃边在纸上写下半场清单</b>，别纯休息。</li>
+<li><b>12:10–12:50</b>　集群自动伸缩：启动模板→目标组→伸缩组→策略，并实测一次自动补回。</li>
+<li><b>12:50–13:50</b>　故障排除：按题目逐个修，每修一个立刻截图/记一句。</li>
+<li><b>13:50–14:15</b>　<b>回头抢面板分</b>：GameDay 面板上还有哪些任务没打钩，按分值从高到低补。</li>
+<li><b>14:15–14:30</b>　自查清单走一遍（见下），不再改架构。</li>
+</ul>
+
+<h2>四、交卷前 15 分钟自查清单</h2>
+<ul class="chk">
+<li>VPC 子网是不是真的跨了 2 个可用区（点开子网看 AZ 列，别靠印象）</li>
+<li>每台 EC2 都有 Name 标签，没有一台是空的“—”</li>
+<li>负载均衡器：已创建，且目标组里有 healthy 目标</li>
+<li>伸缩组：子网跨 2 个 AZ，期望容量已设，策略已挂</li>
+<li>RDS：已创建，且在私有子网（不在公有）</li>
+<li>安全组：没有 0.0.0.0/0 全放通的 22/3389</li>
+<li>NAT 网关数量＝AZ 数量，路由表 0.0.0.0/0 指向正确</li>
+<li>所有资源名按题目要求命名（裁判靠名字认你的架构）</li>
+<li>GameDay 面板里的任务，能提交的都点过提交</li>
+<li>故障排除的每一项都写了“异常→修复”一句话</li>
+</ul>
+
+<h2>五、规则红线（违规直接扣到没成绩）</h2>
+<table>
+<tr><th>规则</th><th>后果</th></tr>
+<tr><td>迟到 30 分钟以上</td><td>不得入场，按自动弃权处理</td></tr>
+<tr><td>携带抽签单、身份证、参赛证以外的物品进场</td><td>违规处理</td></tr>
+<tr><td><b>使用 ChatGPT 等 AIGC 系统获取帮助</b></td><td>文件明确禁止</td></tr>
+<tr><td>与其他选手、本单位裁判交流</td><td>除裁判长许可外严禁</td></tr>
+<tr><td>在试卷答题纸上做无关标记</td><td>违规处理</td></tr>
+</table>
+<p class="mut">场地：16 个工位，单人赛，选手须 2003 年 1 月 1 日以后出生。注意文件里“竞赛设备清单（表 4-1）”只印了表头、没有内容，实际用什么机器、什么网络环境要向教练确认。</p>
+
+<h2>六、这份文件没告诉你、但你必须自己去问的三件事</h2>
+<ol>
+<li><b>GameDay 平台的登录方式与赛题语言。</b>平台自动评分意味着“操作必须落到平台认的资源上”，用错区域、错命名可能程序判 0。</li>
+<li><b>区域（Region）要求。</b>世赛通常指定 us-east-1 之类，文件没写，做错区等于全废。</li>
+<li><b>账号额度与是否预置 VPC。</b>影响你能不能自由重建；有些赛场预置了半成品环境，删了不给恢复。</li>
+</ol>
+
+</div></body></html>

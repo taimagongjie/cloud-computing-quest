@@ -1,0 +1,275 @@
+# ============================================================
+#  WSC 云计算 · 容器云模块实战包（省赛/国赛「容器云」对应）
+#  一键部署：kubectl apply -f wsc-app.yaml
+#  自动判分：pwsh -File grade.ps1
+# ============================================================
+
+# ---------- 1. 命名空间 ----------
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: wsc
+  labels:
+    purpose: competition-training
+
+---
+# ---------- 2. 两个版本的应用页面（灰度用） ----------
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-html-v1
+  namespace: wsc
+data:
+  index.html: |
+    <!doctype html>
+    <html><head><meta charset="utf-8"><title>WSC v1</title></head>
+    <body style="font-family:sans-serif;background:#0d1117;color:#dbe4ef;padding:40px">
+      <h1>WSC App &mdash; v1</h1>
+      <p>version: <b>v1</b></p>
+      <p>如果是灰度演练，这里应该只占约 90% 的流量。</p>
+    </body></html>
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-html-v2
+  namespace: wsc
+data:
+  index.html: |
+    <!doctype html>
+    <html><head><meta charset="utf-8"><title>WSC v2</title></head>
+    <body style="font-family:sans-serif;background:#0d1117;color:#dbe6ff;padding:40px">
+      <h1>WSC App &mdash; v2</h1>
+      <p>version: <b>v2</b></p>
+      <p>新版本。灰度时先只放约 10% 流量进来。</p>
+    </body></html>
+
+---
+# ---------- 3. v1 Deployment（2 副本） ----------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-v1
+  namespace: wsc
+  labels:
+    app: demo
+    version: v1
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: demo
+      version: v1
+  template:
+    metadata:
+      labels:
+        app: demo
+        version: v1
+    spec:
+      containers:
+      - name: app
+        image: nginx:1.27-alpine
+        ports:
+        - containerPort: 80
+        resources:
+          requests: { cpu: 50m, memory: 32Mi }
+          limits:   { cpu: 300m, memory: 96Mi }
+        readinessProbe:
+          httpGet: { path: /, port: 80 }
+          initialDelaySeconds: 2
+          periodSeconds: 5
+        livenessProbe:
+          httpGet: { path: /, port: 80 }
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        volumeMounts:
+        - name: html
+          mountPath: /usr/share/nginx/html
+      volumes:
+      - name: html
+        configMap:
+          name: app-html-v1
+
+---
+# ---------- 4. v2 Deployment（1 副本，灰度用） ----------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-v2
+  namespace: wsc
+  labels:
+    app: demo
+    version: v2
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: demo
+      version: v2
+  template:
+    metadata:
+      labels:
+        app: demo
+        version: v2
+    spec:
+      containers:
+      - name: app
+        image: nginx:1.27-alpine
+        ports:
+        - containerPort: 80
+        resources:
+          requests: { cpu: 50m, memory: 32Mi }
+          limits:   { cpu: 300m, memory: 96Mi }
+        readinessProbe:
+          httpGet: { path: /, port: 80 }
+          initialDelaySeconds: 2
+          periodSeconds: 5
+        volumeMounts:
+        - name: html
+          mountPath: /usr/share/nginx/html
+      volumes:
+      - name: html
+        configMap:
+          name: app-html-v2
+
+---
+# ---------- 5. Service（用 app: demo 选中两个版本） ----------
+apiVersion: v1
+kind: Service
+metadata:
+  name: app
+  namespace: wsc
+spec:
+  type: ClusterIP
+  selector:
+    app: demo
+  ports:
+  - name: http
+    port: 80
+    targetPort: 80
+
+---
+# ---------- 6. Ingress ----------
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: app
+  namespace: wsc
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: wsc.local
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: app
+            port:
+              number: 80
+
+---
+# ---------- 7. HPA（目标追踪 CPU 50%） ----------
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: app-v1
+  namespace: wsc
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: app-v1
+  minReplicas: 2
+  maxReplicas: 5
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 50
+
+---
+# ---------- 8. Secret（不要明文写进 Deployment） ----------
+apiVersion: v1
+kind: Secret
+metadata:
+  name: db-secret
+  namespace: wsc
+type: Opaque
+stringData:
+  MYSQL_ROOT_PASSWORD: "Skills39"
+  MYSQL_DATABASE: "wscdb"
+
+---
+# ---------- 9. PVC（验证存储） ----------
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: app-data
+  namespace: wsc
+spec:
+  accessModes: [ ReadWriteOnce ]
+  storageClassName: standard
+  resources:
+    requests:
+      storage: 1Gi
+
+---
+# ---------- 10. NetworkPolicy ----------
+# ⚠ 重要：kind 默认 CNI（kindnetd）不实现 NetworkPolicy，
+#   这个对象会创建成功但"不生效"。要验证真实拦截效果，需要装 Calico 或 Cilium。
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: app-allow-web
+  namespace: wsc
+spec:
+  podSelector:
+    matchLabels:
+      app: demo
+  policyTypes: [ Ingress ]
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: ingress-nginx
+    - podSelector:
+        matchLabels:
+          access: allowed
+    ports:
+    - protocol: TCP
+      port: 80
+
+---
+# ---------- 11. 使用 PVC 的 Pod ----------
+# storageClass 是 WaitForFirstConsumer：没有 Pod 挂载时 PVC 会一直 Pending。
+# 这个 Pod 就是"第一个消费者"，挂上之后 PVC 才会绑定 —— 这正是要理解的点。
+apiVersion: v1
+kind: Pod
+metadata:
+  name: data-writer
+  namespace: wsc
+  labels:
+    app: data-writer
+spec:
+  containers:
+  - name: writer
+    image: nginx:1.27-alpine
+    command:
+    - /bin/sh
+    - -c
+    - echo "written at $(date -u +%FT%TZ)" >> /data/access.log && sleep 3600
+    volumeMounts:
+    - name: data
+      mountPath: /data
+  volumes:
+  - name: data
+    persistentVolumeClaim:
+      claimName: app-data
+

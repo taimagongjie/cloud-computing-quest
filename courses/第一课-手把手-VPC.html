@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 1 课 · 手把手划网络（VPC）</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --panel2:#1e222b; --line:#2a2f3a;
+    --ink:#e8ecf3; --muted:#98a2b3; --accent:#4f9cf9; --ok:#3ecf8e; --warn:#f5a524; --bad:#f4666b;
+    --code:#12151b; --code-ink:#d7e2f0;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",system-ui,-apple-system,"Segoe UI",sans-serif;
+    line-height:1.75; font-size:16px;
+  }
+  a{color:var(--accent)}
+  .wrap{display:grid; grid-template-columns:250px minmax(0,1fr); gap:0; max-width:1240px; margin:0 auto}
+  nav{
+    position:sticky; top:0; align-self:start; height:100vh; overflow:auto;
+    padding:22px 16px; border-right:1px solid var(--line); background:#0c0e12;
+  }
+  nav .brand{font-weight:700; font-size:15px; letter-spacing:.5px; color:#fff; margin-bottom:4px}
+  nav .sub{font-size:12px; color:var(--muted); margin-bottom:18px}
+  nav a{
+    display:block; padding:7px 10px; margin:2px 0; border-radius:7px;
+    color:var(--muted); text-decoration:none; font-size:13.5px;
+  }
+  nav a:hover{background:#1b202a; color:#fff}
+  nav a.on{background:#1d2b3f; color:#cfe3ff}
+  main{padding:34px 38px 90px; min-width:0}
+  h1{font-size:27px; line-height:1.35; margin:0 0 6px}
+  .lede{color:var(--muted); font-size:14.5px; margin:0 0 26px}
+  h2{font-size:19px; margin:44px 0 12px; padding-top:8px; border-top:1px solid var(--line)}
+  h3{font-size:16px; margin:26px 0 8px; color:#fff}
+  p{margin:10px 0}
+  .step{
+    background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:18px 20px; margin:16px 0;
+  }
+  .step-head{display:flex; align-items:center; gap:10px; margin-bottom:6px}
+  .num{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:26px; height:26px; border-radius:50%; background:var(--accent); color:#08111f;
+    font-weight:700; font-size:14px; flex:0 0 auto;
+  }
+  .step-head b{font-size:16.5px}
+  .why{color:var(--muted); font-size:14px; margin:6px 0 12px}
+  .label{font-size:12.5px; color:var(--muted); letter-spacing:1px; margin:14px 0 6px; display:block}
+  pre{
+    background:var(--code); color:var(--code-ink); border:1px solid #232936; border-radius:9px;
+    padding:13px 15px; overflow:auto; font-size:13.5px; line-height:1.65; margin:0;
+    font-family:Consolas,"Cascadia Mono",ui-monospace,Menlo,monospace; white-space:pre;
+  }
+  pre.out{background:#0b0e13; color:#9fd6b4; border-color:#1d2a24}
+  .cmdbar{display:flex; gap:8px; align-items:center; margin-bottom:6px}
+  .cmdbar span{font-size:12px; color:var(--muted)}
+  button.copy{
+    background:#233145; color:#cfe3ff; border:1px solid #2f425c; border-radius:7px;
+    padding:4px 11px; font-size:12.5px; cursor:pointer; font-family:inherit;
+  }
+  button.copy:hover{background:#2b3c55}
+  .tip{border-left:3px solid var(--accent); background:#141a24; padding:10px 14px; border-radius:0 8px 8px 0; margin:12px 0; font-size:14px}
+  .warn{border-left:3px solid var(--warn); background:#1f1a10; padding:10px 14px; border-radius:0 8px 8px 0; margin:12px 0; font-size:14px}
+  .ok{border-left:3px solid var(--ok); background:#101c16; padding:10px 14px; border-radius:0 8px 8px 0; margin:12px 0; font-size:14px}
+  table{width:100%; border-collapse:collapse; margin:12px 0; font-size:14px}
+  th,td{border:1px solid var(--line); padding:9px 11px; text-align:left; vertical-align:top}
+  th{background:#1b202a; color:#cfd8e6; font-weight:600; font-size:13px}
+  td code, p code, li code{
+    background:#20262f; padding:1px 6px; border-radius:4px; font-size:13px;
+    font-family:Consolas,ui-monospace,monospace; color:#bcd2ee;
+  }
+  ul,ol{margin:10px 0 10px 22px; padding:0}
+  li{margin:5px 0}
+  .check{display:flex; gap:9px; align-items:flex-start; margin:7px 0; font-size:14.5px}
+  .check input{margin-top:5px; width:16px; height:16px; accent-color:var(--accent)}
+  .timer{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:12px 0}
+  .timer .clock{font-family:Consolas,ui-monospace,monospace; font-size:26px; color:#fff; min-width:110px}
+  .timer button{
+    background:#1d2b3f; color:#cfe3ff; border:1px solid #2f425c; border-radius:8px;
+    padding:6px 14px; cursor:pointer; font-family:inherit; font-size:13.5px;
+  }
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .card{background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:14px 16px}
+  .card b{color:#fff}
+  .card p{margin:4px 0 0; font-size:14px; color:var(--muted)}
+  footer{margin-top:56px; padding-top:18px; border-top:1px solid var(--line); color:var(--muted); font-size:13px}
+  @media (max-width:880px){
+    .wrap{grid-template-columns:1fr}
+    nav{position:static; height:auto; border-right:none; border-bottom:1px solid var(--line)}
+    nav a{display:inline-block}
+    main{padding:22px 18px 70px}
+    .grid2{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav id="nav">
+  <div class="brand">第 1 课 · 划网络</div>
+  <div class="sub">零基础 · 45 分钟 · 目标 100 分</div>
+  <a href="#s0">0 开课前准备</a>
+  <a href="#s1">1 先看懂这张图</a>
+  <a href="#s2">2 第 1 步：看空环境</a>
+  <a href="#s3">3 第 2 步：建 VPC</a>
+  <a href="#s4">4 第 3 步：建 4 个子网</a>
+  <a href="#s5">5 第 4 步：建网关</a>
+  <a href="#s6">6 第 5 步：建路由表</a>
+  <a href="#s7">7 第 6 步：建安全组</a>
+  <a href="#s8">8 第 7 步：判分</a>
+  <a href="#s9">9 自查表</a>
+  <a href="#s10">10 20 分钟挑战</a>
+  <a href="#s11">11 报错对照表</a>
+  <a href="#s12">12 配套视频</a>
+</nav>
+<main>
+  <h1>第 1 课：把一张网划出来</h1>
+  <p class="lede">这一课只做一件事：在你自己电脑的练习场里，从零建出一套 VPC 网络，最后拿到判分 100 / 100。<br>
+  每一步都写了三样东西：<b>为什么</b>、<b>敲哪一行</b>、<b>屏幕上会看到什么</b>。照着敲就行，不用懂原理也能做完。</p>
+
+  <h2 id="s0">0 · 开课前准备（60 秒）</h2>
+  <div class="step">
+    <div class="step-head"><span class="num">1</span><b>打开练习场</b></div>
+    <p class="why">打开文件夹 <code>D:\Desktop\云计算_备赛资料大全\awslab\</code>，双击 <code>进入AWS练习场.bat</code>。<br>
+    会出现一个黑窗口，顶部写着「AWS 练习场 · 已就绪」——看到这行字就成功了。</p>
+    <span class="label">你应该看到</span>
+    <pre class="out">==========================================================
+        AWS 练习场 · 已就绪（本地模拟，不花钱，不联网）
+==========================================================
+  直接敲 aws 命令即可，例如：
+      aws ec2 describe-vpcs</pre>
+    <div class="warn"><b>黑窗口里不要关。</b>后面所有命令都在这个窗口里敲，关掉就等于把整台云关机了（里面的资源会清空）。</div>
+  </div>
+
+  <div class="step">
+    <div class="step-head"><span class="num">2</span><b>准备两个窗口</b></div>
+    <p class="why">左边：这个网页（看着抄）。右边：那个黑窗口（动手敲）。<br>
+    不要切来切去背命令——零基础阶段，<b>抄</b>比<b>记</b>有效。</p>
+  </div>
+
+  <h2 id="s1">1 · 先看懂这张图（3 分钟，别跳过）</h2>
+  <p>比赛里的网络题，永远是这五个东西的组合。用小区打比方，一次记住：</p>
+  <div class="grid2">
+    <div class="card"><b>VPC</b><p>整个小区，有自己的地址段，比如 10.10.0.0/16。别人小区的地址和你无关。</p></div>
+    <div class="card"><b>子网 Subnet</b><p>小区里的楼。楼分两种：临街的（公有，能直接对外）和院里的（私有，只能内部走）。</p></div>
+    <div class="card"><b>网关 IGW</b><p>小区大门，通向互联网。建了还得「挂上」——这是两步，最容易漏。</p></div>
+    <div class="card"><b>路由表 Route Table</b><p>路标。告诉你「出门往哪走」。建了还得「关联到子网」才生效。</p></div>
+    <div class="card"><b>安全组 SG</b><p>每栋楼的门禁。放行 80 就是允许别人来访问网页。</p></div>
+    <div class="card"><b>可用区 AZ</b><p>小区附近的几个地块（us-east-1a、1b）。两台机器分在不同地块，一个地块停电也不全挂——这才叫高可用。</p></div>
+  </div>
+  <div class="tip">比赛的判分逻辑就一句话：<b>它按 Name 标签找资源</b>。名字写错、标签忘了加，做得再对也是 0 分。所以本课每一行命令后面都跟着 <code>--tag-specifications</code>，那不是装饰。</div>
+
+  <h2 id="s2">2 · 第 1 步：先看看现在是空的（2 分钟）</h2>
+  <div class="step">
+    <div class="step-head"><span class="num">1</span><b>敲这一行</b></div>
+    <div class="cmdbar"><span>在练习场黑窗口里</span><button class="copy" data-c="aws ec2 describe-vpcs">复制</button></div>
+    <pre>aws ec2 describe-vpcs</pre>
+    <p class="why">这是「查」命令，不改任何东西。养成习惯：<b>做任何事之前先查一次现状</b>。</p>
+    <span class="label">你应该看到（大概长这样）</span>
+    <pre class="out">{
+    "Vpcs": [
+        {
+            "CidrBlock": "172.31.0.0/16",
+            "IsDefault": true,
+            "VpcId": "vpc-de4526cec557052ce",
+            "State": "available"
+        }
+    ]
+}</pre>
+    <p>这里有一个 <code>172.31.0.0/16</code> 的<b>默认 VPC</b>。留着别动，我们不碰它——比赛里也一样，题目给了网段就按题目建新的。</p>
+  </div>
+
+  <h2 id="s3">3 · 第 2 步：建 VPC（3 分钟）</h2>
+  <div class="step">
+    <div class="step-head"><span class="num">2</span><b>敲这一行</b></div>
+    <div class="cmdbar"><span>整行复制，一行敲完</span><button class="copy" data-c="aws ec2 create-vpc --cidr-block 10.10.0.0/16 --tag-specifications 'ResourceType=vpc,Tags=[{Key=Name,Value=app-vpc}]'">复制</button></div>
+    <pre>aws ec2 create-vpc --cidr-block 10.10.0.0/16 --tag-specifications 'ResourceType=vpc,Tags=[{Key=Name,Value=app-vpc}]'</pre>
+    <p class="why">三个参数，各管一件事：<code>--cidr-block</code> 是地址段（题目给什么写什么）；<code>--tag-specifications</code> 是贴名字牌；<code>ResourceType=vpc</code> 是告诉它「这块牌子贴给 VPC」。</p>
+    <span class="label">你应该看到</span>
+    <pre class="out">{
+    "Vpc": {
+        "CidrBlock": "10.10.0.0/16",
+        "VpcId": "vpc-dab95a0c88aabc188",
+        "State": "available",
+        "Tags": [ { "Key": "Name", "Value": "app-vpc" } ]
+    }
+}</pre>
+    <div class="tip">记下这个 <code>VpcId</code>（你的一定和我不同），下一步要用。<b>但别手抄</b>——见下面这招。</div>
+  </div>
+
+  <div class="step">
+    <div class="step-head"><span class="num">3</span><b>专业做法：用变量接住 ID</b></div>
+    <p class="why">后面每一步都要用上一步的 ID。手抄会抄错，正确做法是让 PowerShell 替你记。<b>从现在开始，后面的命令都依赖这个变量。</b></p>
+    <div class="cmdbar"><span>先重置一下，从头干净地来</span><button class="copy" data-c="pwsh -File .\awslab.ps1 reset">复制</button></div>
+    <pre>pwsh -File .\awslab.ps1 reset</pre>
+    <div class="cmdbar"><span>然后建 VPC，并把 ID 存进 $vpc</span><button class="copy" data-c="$vpc = aws ec2 create-vpc --cidr-block 10.10.0.0/16 --tag-specifications 'ResourceType=vpc,Tags=[{Key=Name,Value=app-vpc}]' --query 'Vpc.VpcId' --output text">复制</button></div>
+    <pre>$vpc = aws ec2 create-vpc --cidr-block 10.10.0.0/16 --tag-specifications 'ResourceType=vpc,Tags=[{Key=Name,Value=app-vpc}]' --query 'Vpc.VpcId' --output text</pre>
+    <p class="why"><code>--query 'Vpc.VpcId'</code> = 只要这一个字段；<code>--output text</code> = 去掉引号和括号，变成纯文字。<br>
+    <span style="color:#f4666b">注意：<code>reset</code> 是在<b>另一个</b> PowerShell 窗口里敲的，会把你黑窗口里的资源清空；变量 $vpc 要在黑窗口里重新执行。</span></p>
+    <span class="label">验证（敲这一行，应该打印出一串 vpc-xxxx）</span>
+    <pre>$vpc</pre>
+  </div>
+
+  <h2 id="s4">4 · 第 3 步：建 4 个子网（10 分钟，本课最长）</h2>
+  <p>题目要求：两个公有子网（1.0/24、2.0/24）+ 两个私有子网（11.0/24、12.0/24），而且两个公有子网<b>必须落在不同可用区</b>。</p>
+  <div class="warn"><b>为什么必须跨 AZ：</b>建在同一个可用区，等于两台机器插在同一个插排上——插排一跳闸全灭。判分脚本会单独查这一条（值 9 分），这也是架构分和 JAM 里最常考的高可用点。</div>
+
+  <div class="step">
+    <div class="step-head"><span class="num">4</span><b>四行，一行一个子网</b></div>
+    <div class="cmdbar"><span>公有子网 1（us-east-1a）</span><button class="copy" data-c="$s1 = aws ec2 create-subnet --vpc-id $vpc --cidr-block 10.10.1.0/24 --availability-zone us-east-1a --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=app-public-1}]' --query 'Subnet.SubnetId' --output text">复制</button></div>
+    <pre>$s1 = aws ec2 create-subnet --vpc-id $vpc --cidr-block 10.10.1.0/24 --availability-zone us-east-1a --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=app-public-1}]' --query 'Subnet.SubnetId' --output text</pre>
+    <div class="cmdbar"><span>公有子网 2（us-east-1b）</span><button class="copy" data-c="$s2 = aws ec2 create-subnet --vpc-id $vpc --cidr-block 10.10.2.0/24 --availability-zone us-east-1b --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=app-public-2}]' --query 'Subnet.SubnetId' --output text">复制</button></div>
+    <pre>$s2 = aws ec2 create-subnet --vpc-id $vpc --cidr-block 10.10.2.0/24 --availability-zone us-east-1b --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=app-public-2}]' --query 'Subnet.SubnetId' --output text</pre>
+    <div class="cmdbar"><span>私有子网 1（us-east-1a）</span><button class="copy" data-c="$s3 = aws ec2 create-subnet --vpc-id $vpc --cidr-block 10.10.11.0/24 --availability-zone us-east-1a --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=app-private-1}]' --query 'Subnet.SubnetId' --output text">复制</button></div>
+    <pre>$s3 = aws ec2 create-subnet --vpc-id $vpc --cidr-block 10.10.11.0/24 --availability-zone us-east-1a --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=app-private-1}]' --query 'Subnet.SubnetId' --output text</pre>
+    <div class="cmdbar"><span>私有子网 2（us-east-1b）</span><button class="copy" data-c="$s4 = aws ec2 create-subnet --vpc-id $vpc --cidr-block 10.10.12.0/24 --availability-zone us-east-1b --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=app-private-2}]' --query 'Subnet.SubnetId' --output text">复制</button></div>
+    <pre>$s4 = aws ec2 create-subnet --vpc-id $vpc --cidr-block 10.10.12.0/24 --availability-zone us-east-1b --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=app-private-2}]' --query 'Subnet.SubnetId' --output text</pre>
+    <span class="label">四行都敲完，检查一下（应该看到 4 行，名字和网段一一对上）</span>
+    <div class="cmdbar"><span>整行复制（注意是双引号，里面是单引号）</span><button class="copy" data-c="aws ec2 describe-subnets --query &quot;Subnets[?VpcId=='$vpc'].{name:Tags[?Key=='Name']|[0].Value,cidr:CidrBlock,az:AvailabilityZone}&quot; --output table">复制</button></div>
+    <pre>aws ec2 describe-subnets --query "Subnets[?VpcId=='$vpc'].{name:Tags[?Key=='Name']|[0].Value,cidr:CidrBlock,az:AvailabilityZone}" --output table</pre>
+    <pre class="out">--------------------------------------------
+|            DescribeSubnets              |
++----------+-----------------+------------+
+|   az     |      cidr       |    name    |
++----------+-----------------+------------+
+| us-east-1a | 10.10.1.0/24  | app-public-1  |
+| us-east-1b | 10.10.2.0/24  | app-public-2  |
+| us-east-1a | 10.10.11.0/24 | app-private-1 |
+| us-east-1b | 10.10.12.0/24 | app-private-2 |
++----------+-----------------+------------+</pre>
+  </div>
+
+  <h2 id="s5">5 · 第 4 步：建网关并挂上（4 分钟）</h2>
+  <div class="step">
+    <div class="step-head"><span class="num">5</span><b>建 IGW</b></div>
+    <div class="cmdbar"><span>建</span><button class="copy" data-c="$igw = aws ec2 create-internet-gateway --tag-specifications 'ResourceType=internet-gateway,Tags=[{Key=Name,Value=app-igw}]' --query 'InternetGateway.InternetGatewayId' --output text">复制</button></div>
+    <pre>$igw = aws ec2 create-internet-gateway --tag-specifications 'ResourceType=internet-gateway,Tags=[{Key=Name,Value=app-igw}]' --query 'InternetGateway.InternetGatewayId' --output text</pre>
+    <div class="cmdbar"><span>挂到 VPC 上（漏了这步，网关就是个摆设）</span><button class="copy" data-c="aws ec2 attach-internet-gateway --internet-gateway-id $igw --vpc-id $vpc">复制</button></div>
+    <pre>aws ec2 attach-internet-gateway --internet-gateway-id $igw --vpc-id $vpc</pre>
+    <p class="why">「建」和「挂」是两条命令，这是新手第一大坑——建完了看列表里明明有网关，机器却出不了网。</p>
+    <span class="label">挂成功后不会有花哨输出，验证一下</span>
+    <pre>aws ec2 describe-internet-gateways --query 'InternetGateways[].{igw:InternetGatewayId,attached:Attachments[0].VpcId}' --output table</pre>
+  </div>
+
+  <h2 id="s6">6 · 第 5 步：路由表（5 分钟）</h2>
+  <p class="why" style="margin-top:0">网关挂上了，还得告诉子网「出门走哪」。这一步是三条命令：建表 → 加默认路由 → 关联子网。</p>
+  <div class="step">
+    <div class="step-head"><span class="num">6</span><b>建表 + 加路由 + 关联两个公有子网</b></div>
+    <div class="cmdbar"><span>① 建路由表</span><button class="copy" data-c="$rt = aws ec2 create-route-table --vpc-id $vpc --tag-specifications 'ResourceType=route-table,Tags=[{Key=Name,Value=app-rt-public}]' --query 'RouteTable.RouteTableId' --output text">复制</button></div>
+    <pre>$rt = aws ec2 create-route-table --vpc-id $vpc --tag-specifications 'ResourceType=route-table,Tags=[{Key=Name,Value=app-rt-public}]' --query 'RouteTable.RouteTableId' --output text</pre>
+    <div class="cmdbar"><span>② 加一条「所有出网流量都去 IGW」</span><button class="copy" data-c="aws ec2 create-route --route-table-id $rt --destination-cidr-block 0.0.0.0/0 --gateway-id $igw">复制</button></div>
+    <pre>aws ec2 create-route --route-table-id $rt --destination-cidr-block 0.0.0.0/0 --gateway-id $igw</pre>
+    <span class="label">你应该看到</span>
+    <pre class="out">{ "Return": true }</pre>
+    <div class="cmdbar"><span>③ 关联公有子网 1</span><button class="copy" data-c="aws ec2 associate-route-table --route-table-id $rt --subnet-id $s1">复制</button></div>
+    <pre>aws ec2 associate-route-table --route-table-id $rt --subnet-id $s1</pre>
+    <div class="cmdbar"><span>④ 关联公有子网 2</span><button class="copy" data-c="aws ec2 associate-route-table --route-table-id $rt --subnet-id $s2">复制</button></div>
+    <pre>aws ec2 associate-route-table --route-table-id $rt --subnet-id $s2</pre>
+    <span class="label">你应该看到（两条，各是一个关联 ID）</span>
+    <pre class="out">{
+    "AssociationId": "rtbassoc-5541f790e72ddad63",
+    "AssociationState": { "State": "associated" }
+}</pre>
+    <div class="tip"><code>0.0.0.0/0</code> 读作「所有地址」。它的意思是：凡是本地网段之外的目的地，全从这个门出去。<b>私有子网故意不关联这张表</b>——它们就该出不去，这正是「私有」的含义。</div>
+  </div>
+
+  <h2 id="s7">7 · 第 6 步：安全组（4 分钟）</h2>
+  <div class="step">
+    <div class="step-head"><span class="num">7</span><b>建门禁，放行 80 和 443</b></div>
+    <div class="cmdbar"><span>① 建安全组（必须带 --vpc-id，否则建到默认 VPC 去了）</span><button class="copy" data-c="$sg = aws ec2 create-security-group --group-name app-sg-web --description 'web sg' --vpc-id $vpc --tag-specifications 'ResourceType=security-group,Tags=[{Key=Name,Value=app-sg-web}]' --query 'GroupId' --output text">复制</button></div>
+    <pre>$sg = aws ec2 create-security-group --group-name app-sg-web --description 'web sg' --vpc-id $vpc --tag-specifications 'ResourceType=security-group,Tags=[{Key=Name,Value=app-sg-web}]' --query 'GroupId' --output text</pre>
+    <div class="cmdbar"><span>② 放行 80（HTTP）</span><button class="copy" data-c="aws ec2 authorize-security-group-ingress --group-id $sg --protocol tcp --port 80 --cidr 0.0.0.0/0">复制</button></div>
+    <pre>aws ec2 authorize-security-group-ingress --group-id $sg --protocol tcp --port 80 --cidr 0.0.0.0/0</pre>
+    <div class="cmdbar"><span>③ 放行 443（HTTPS）</span><button class="copy" data-c="aws ec2 authorize-security-group-ingress --group-id $sg --protocol tcp --port 443 --cidr 0.0.0.0/0">复制</button></div>
+    <pre>aws ec2 authorize-security-group-ingress --group-id $sg --protocol tcp --port 443 --cidr 0.0.0.0/0</pre>
+    <p class="why">安全组是「白名单」：不写就是不通过。<code>0.0.0.0/0</code> = 允许任何人。<b>每加一条规则都要单独敲一次</b>，不能一条命令写两个端口。</p>
+  </div>
+
+  <h2 id="s8">8 · 第 7 步：判分（1 分钟）</h2>
+  <div class="step">
+    <div class="step-head"><span class="num">8</span><b>让脚本给你打分</b></div>
+    <div class="cmdbar"><span>在练习场窗口里敲</span><button class="copy" data-c="powershell -File .\评分-01-VPC基础.ps1">复制</button></div>
+    <pre>powershell -File .\评分-01-VPC基础.ps1</pre>
+    <span class="label">你应该看到（这才是成功）</span>
+    <pre class="out">=== 正在收集资源 ===
+
+序号  检查项                                分值   结果
+1   VPC 10.10.0.0/16 存在且命名 app-vpc      15   PASS
+2   公有子网 1 = 10.10.1.0/24               10   PASS
+3   公有子网 2 = 10.10.2.0/24               10   PASS
+4   私有子网 1 = 10.10.11.0/24               8   PASS
+5   私有子网 2 = 10.10.12.0/24               8   PASS
+6   两个公有子网在不同可用区（真高可用）        9   PASS
+7   IGW app-igw 已附加到 VPC                10   PASS
+8   公有路由表有 0.0.0.0/0 → app-igw          15   PASS
+9   两个公有子网已关联该路由表                 10   PASS
+10  安全组 app-sg-web 放行 80 和 443          5   PASS
+----------------------------------------------------------------------
+得分：100 / 100   （100%）</pre>
+    <div class="ok"><b>到 100 分，这一课就算完成了。</b>没到 100 也不要重做整个流程——直接看下面第 11 节报错对照，只修 FAIL 的那一项。</div>
+  </div>
+
+  <h2 id="s9">9 · 自查表（比赛里比判分脚本更重要）</h2>
+  <p>比赛现场没有判分脚本，你得自己会查。把这三行存成习惯：</p>
+  <table>
+    <tr><th>查什么</th><th>命令</th><th>看什么</th></tr>
+    <tr><td>网络骨架</td><td><code>aws ec2 describe-vpcs --output table</code></td><td>网段对不对、名字有没有</td></tr>
+    <tr><td>子网与可用区</td><td><code>aws ec2 describe-subnets --output table</code></td><td>四个网段在不在、AZ 是不是分开了</td></tr>
+    <tr><td>路由是否生效</td><td><code>aws ec2 describe-route-tables --output table</code></td><td>有没有 0.0.0.0/0、关联了几个子网</td></tr>
+  </table>
+  <div class="tip">每做完一个模块，<b>立刻</b>跑一遍这三行。不要攒到最后一起查——出问题时你分不清是哪一步错的。</div>
+
+  <h2 id="s10">10 · 20 分钟挑战（真正的训练）</h2>
+  <p>第一遍允许慢。第二遍开始，目标是把上面全部内容在 20 分钟内重做出来，不看任务书，只看需求表。</p>
+  <div class="step">
+    <div class="step-head"><span class="num">↺</span><b>流程：重置 → 计时 → 凭记忆做 → 判分</b></div>
+    <div class="cmdbar"><span>重置（在另一个 PowerShell 窗口里）</span><button class="copy" data-c="pwsh -File .\awslab.ps1 reset">复制</button></div>
+    <pre>pwsh -File .\awslab.ps1 reset</pre>
+    <div class="timer">
+      <div class="clock" id="clock">00:00</div>
+      <button id="btnStart">开始计时</button>
+      <button id="btnPause">暂停</button>
+      <button id="btnReset">归零</button>
+      <span style="font-size:13px;color:#98a2b3">目标：20:00 内拿到 100 分</span>
+    </div>
+    <p class="why">计时器数据只存在本机浏览器里，关掉页面就清零，不影响任何东西。</p>
+    <div class="check"><input type="checkbox" data-k="r1"><span>第 1 遍：照着本页抄完，拿到 100 分（允许 40 分钟）</span></div>
+    <div class="check"><input type="checkbox" data-k="r2"><span>第 2 遍：只抄命令不看讲解，30 分钟内 100 分</span></div>
+    <div class="check"><input type="checkbox" data-k="r3"><span>第 3 遍：完全闭卷，20 分钟内 100 分</span></div>
+    <div class="check"><input type="checkbox" data-k="r4"><span>第 4 遍：闭卷 + 只允许查 <code>aws ec2 &lt;命令&gt; help</code>，模拟考场</span></div>
+  </div>
+
+  <h2 id="s11">11 · 报错对照表（照着抄也会撞上的坑）</h2>
+  <table>
+    <tr><th>你看到的报错 / 现象</th><th>原因</th><th>怎么改</th></tr>
+    <tr><td><code>'aws' 不是内部或外部命令</code></td><td>不在练习场窗口里，或者在普通 PowerShell 里敲</td><td>回到那个黑窗口；或先双击 <code>进入AWS练习场.bat</code></td></tr>
+    <tr><td><code>InvalidParameterValue: The CIDR ... conflicts</code></td><td>网段和已有子网重叠</td><td>先 <code>describe-subnets</code> 看谁占了，或 <code>reset</code> 重来</td></tr>
+    <tr><td>命令只执行了一半，或报 <code>Missing argument</code></td><td>反引号续行后面多了空格</td><td><b>本课所有命令都写成一行</b>，不要续行</td></tr>
+    <tr><td><code>InvalidGroup.Duplicate</code></td><td>安全组重名了（练习场是内存态，重启就没了）</td><td><code>reset</code> 后从头做，或换个组名</td></tr>
+    <tr><td>判分脚本报一堆红字、中文变乱码</td><td>Windows PowerShell 把无 BOM 的 UTF-8 当 GBK 读</td><td><b>已修好</b>（脚本都补了 BOM）。若还乱码，把 <code>powershell</code> 换成 <code>pwsh</code></td></tr>
+    <tr><td>判分只有几十分，某项写 FAIL</td><td>九成是 Name 标签写错，或某步漏了关联</td><td>只修那一项，再判一次；不要全删重来</td></tr>
+    <tr><td>$vpc / $s1 打印出来是空的</td><td>在另一个窗口重置了，当前窗口的变量没了</td><td>重新执行建资源那几行，变量和资源必须在同一个窗口里</td></tr>
+  </table>
+
+  <h2 id="s12">12 · 配套视频（看这一段就够）</h2>
+  <p>我给的是<b>和你这一课对得上</b>的片段，不是让你从头刷课。看 10 分钟，回来动手。</p>
+  <table>
+    <tr><th>看什么</th><th>在哪</th><th>看哪段</th></tr>
+    <tr><td>AWS 官方中文课 · 第二课 计算服务</td><td>amazonaws.cn/getting-started/class8_ext/</td><td>VPC 与网络那 10 分钟，建立「控制台里长什么样」的印象</td></tr>
+    <tr><td>官方文档：用 AWS CLI 开始使用 VPC</td><td>docs.aws.amazon.com/zh_cn/vpc/latest/userguide/getting-started-with-amazon-vpc-using-the-aws-cli.html</td><td>整页，命令级，和本课一一对应</td></tr>
+    <tr><td>B 站 BV1R8QgY9Ew2（EC2 + 安全组）</td><td>下一课再看</td><td>现在不看，避免概念过载</td></tr>
+  </table>
+  <div class="warn">说明：我无法替你录屏。这一页就是「一对一视频」的文字版脚本——每一步的讲解词、该敲的命令、屏幕上该出现的输出，都已经按你这台机器的真实结果写好了。你按顺序敲，等于我坐在旁边念一步、你做一步。</div>
+
+  <footer>
+    第 1 课 / 共 5 课 · 对应比赛模块「网络资源划分」 · 判分脚本 <code>评分-01-VPC基础.ps1</code>（满分 100）<br>
+    下一课：第 2 课 · 起两台机器（EC2 + 密钥 + User-Data + 跨 AZ）
+  </footer>
+</main>
+</div>
+
+<script>
+(function(){
+  // 复制按钮
+  document.querySelectorAll('button.copy').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var text = btn.getAttribute('data-c') || '';
+      var done = function(){
+        var old = btn.textContent;
+        btn.textContent = '已复制';
+        setTimeout(function(){ btn.textContent = old; }, 1200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(text, done); });
+      } else {
+        fallback(text, done);
+      }
+    });
+  });
+
+  function fallback(text, cb){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); cb(); } catch(e) { alert('请手动选中复制：\n' + text); }
+    document.body.removeChild(ta);
+  }
+
+  // 计时器
+  var sec = 0, tid = null;
+  var clock = document.getElementById('clock');
+  function paint(){
+    var m = String(Math.floor(sec/60)).padStart(2,'0');
+    var s = String(sec%60).padStart(2,'0');
+    clock.textContent = m + ':' + s;
+    clock.style.color = sec >= 1200 ? '#f4666b' : '#fff';
+  }
+  document.getElementById('btnStart').addEventListener('click', function(){
+    if (tid) return;
+    tid = setInterval(function(){ sec++; paint(); }, 1000);
+  });
+  document.getElementById('btnPause').addEventListener('click', function(){
+    clearInterval(tid); tid = null;
+  });
+  document.getElementById('btnReset').addEventListener('click', function(){
+    clearInterval(tid); tid = null; sec = 0; paint();
+  });
+  paint();
+
+  // 进度勾选（localStorage）
+  document.querySelectorAll('.check input[type=checkbox]').forEach(function(cb){
+    var key = 'lesson1_' + cb.getAttribute('data-k');
+    try { if (localStorage.getItem(key) === '1') cb.checked = true; } catch(e) {}
+    cb.addEventListener('change', function(){
+      try { localStorage.setItem(key, cb.checked ? '1' : '0'); } catch(e) {}
+    });
+  });
+
+  // 导航高亮
+  var links = Array.prototype.slice.call(document.querySelectorAll('#nav a'));
+  var secs = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  function onScroll(){
+    var y = window.scrollY + 120, idx = 0;
+    for (var i = 0; i < secs.length; i++){
+      if (secs[i] && secs[i].offsetTop <= y) idx = i;
+    }
+    links.forEach(function(a, i){ a.classList.toggle('on', i === idx); });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+</script>
+</body>
+</html>

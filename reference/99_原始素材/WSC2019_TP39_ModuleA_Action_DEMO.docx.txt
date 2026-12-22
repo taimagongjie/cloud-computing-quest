@@ -1,0 +1,107 @@
+﻿Normal | IT 网络系统管理项目
+Heading 1 | WSC2019_TP39_ModuleA_Action
+Normal | 第 46 届世界技能大赛 
+Normal | 山东省选拔赛样题
+Normal | WSC2019
+Heading 2 | 简介
+Normal | 比赛有一个固定的开始和结束的时间。你必须自行决定合理分配你的时间。
+Normal | 请认真阅读以下指引！
+Normal | 当比赛结束时，离开时请不要关机。
+Normal | 除了CD-ROM/HDD驱动器，请不要修改VMware的配置以及虚拟机本身的硬件设置。
+Heading 3 | 物理机 (HOST)
+Heading 3 | 文件夹路径
+Normal | 虚拟机:：		C:\VMs (Host)
+Normal | ISO 镜像：		C:\ISO (Host)
+Normal | 软件：			C:\TOOLS (Host)
+Heading 2 | 项目任务描述
+Normal | 你作为一个Linux的技术工程师，被指派去构建一个公司的内部网络。你必须在规定的时间内完成要求的任务，并进行充分的测试，确保设备和应用正常运行。
+Normal | 你的任务是为这家公司构建一个新的IT基础设施。整个网络应基于Linux系统;
+Normal | 基于Linux构建网关,建立网络；
+Normal | 搭建一个Web平台，整个平台基于SSL协议，为公司建立门户网站做准备;
+Normal | 员工们应能访问共享文档以及FTP。
+Normal | 更多信息参见以下具体要求。
+Normal | 如果题目中没有特殊要求，请保持所有密码均为“Skills39”。
+Heading 2 | TASK ONE
+Normal | 任务设备清单（CLIENT,ROUTER）
+Normal | 注意：若题目中未明确规定，请使用默认配置。
+Heading 2 | CLIENT TASK
+Normal | 请根据附件说明配置服务器的主机名，IP 地址
+Normal | 请为该主机安装Debian Client操作系统，具体要求如下：
+列表段落1 | 调整显示分辨率至1280x768；
+列表段落1 | 虚拟机采用2核心cpu、2G内存、一块硬盘20G、单网卡采用仅主机模式；
+列表段落1 | 请为该主机安装支持GNOME桌面环境。
+列表段落1 | 设置root密码为Skills39，创建普通用户名为demo，全名为demo-sd，密码为P@ssw0rd；
+列表段落1 | 将系统安装在20G的硬盘上，安装时要求采用自动常规模式分配磁盘；
+列表段落1 | 其他设定均采用默认设定。
+Heading 2 | ROUTER TASK
+Normal | 请根据附件说明配置服务器的主机名，IP 地址：
+Normal | ROUTING
+列表段落1 | 开启路由转发，为当前实验环境提供路由功能；
+Normal | SSH
+列表段落1 | 安装SSH
+列表段落1 | 仅允许client客户端进行ssh访问，其余所有主机的请求都应该拒绝；
+Normal | NTP
+列表段落1 | 为当前实验环境提供时钟同步服务器；
+Normal | DNS
+列表段落1 | 安装bind；
+列表段落1 | 创建“worldskills2019.com”正向解析区域；
+列表段落1 | 添加www、time主机记录；
+列表段落1 | 创建该正向解析区域相对应的反向区域；
+Heading 2 | TASK TWO
+Normal | 任务设备清单（APP1,APP2）
+Normal | 注意：若题目中未明确规定，请使用默认配置。
+Heading 2 | APP1 TASK
+Normal | 请根据附件说明配置服务器的主机名，IP 地址：
+Normal | WEB
+列表段落1 | 将DATA上的NFS共享存储配置为开机自动挂载到本地/htdocs/www目录；
+列表段落1 | 创建一个静态的网站https://www.worldskills2019.com;
+列表段落1 | 站点根目录为/htdocs/www，仅在该目录内创建首页文件;
+列表段落1 | 站点内容显示为“Welcome To WorldSkills 2019 Shandong”； 
+列表段落1 | 为该站点支持PHP开发环境，并且并且用户在访问https://www.worldskills2019.com/index.php时会显示当前服务器内PHP的版本信息
+列表段落1 | 该站点要求启用安全的SSL协议，证书为自签名证书；
+列表段落1 | 调整该服务器配置，仅允许访问/htdocs/www目录
+Normal | FTP
+列表段落1 | 配置FTP服务器，安装vsftpd；
+列表段落1 | 添加用户ftpuser提供访问测试； 
+列表段落1 | 允许用户拥有上传和下载文件的权限；
+列表段落1 | 登录后囚禁在自己的家目录
+Heading 2 | APP2 TASK
+Normal | MAIL
+列表段落1 | Postfix
+列表段落1 | 安装邮件服务器
+Normal | Samba
+列表段落1 | 共享文件 “public” 
+列表段落1 | 共享路径为/share/public 
+列表段落1 | 创建用户为zhangsan、lisi、wangwu为访问Samba共享做准备
+列表段落1 | 上传的文件和创建的文件夹，所属组和所有者都归zhangsan所有
+列表段落1 | 用户可以上传文件但无法删除文件，除了zhangsan用户本身。
+Heading 2 | TASK THREE
+Normal | 任务设备清单（DATA1,DATA2）
+Normal | 注意：若题目中未明确规定，请使用默认配置。
+Heading 2 | DATA1 TASK
+Normal | 请根据附件说明配置服务器的主机名，IP 地址：
+Normal | DISK
+列表段落1 | 添加一块10G大小的硬盘
+列表段落1 | 格式化为ext4文件系统；
+列表段落1 | 把所有空间创建一个逻辑分区/dev/sdb1
+列表段落1 | 开机自动挂载到/share目录
+Normal | NFS
+列表段落1 | 共享/share目录；
+列表段落1 | 用于存储app主机的web数据；
+列表段落1 | 仅允许app访问该共享；
+列表段落1 | DATA2 TASK
+Normal | SSH
+列表段落1 | 安装SSH
+列表段落1 | 只允许route主机进行免秘钥登录，其余主机的请求都应该拒绝；
+列表段落1 | client可以通过route当作跳板机进行管理；
+Heading 2 | Network Topology
+Heading 2 | Network Setting
+Host || IP Address || Gateway || DNS
+rouuter.worldskills2019.com || eth0:192.168.1.1/24
+eth1:172.16.1.1/24
+eth2:10.10.10.1/24 || NULL || 192.168.1.1
+client.worldskills2019.com || ens33:from dhcp || 192.168.1.1 || 192.168.1.1
+data1 || eth0:172.16.1.100/24 || 172.16.1.1 || 172.16.1.1
+data2 || eth0:172.16.1.200/24 || 172.16.1.1 || 172.16.1.1
+app1 || eth0:10.10.10.100/24 || 10.10.10.1 || 10.10.10.1
+app2 || eth0:10.10.10.200/24 || 10.10.10.1 || 10.10.10.1

@@ -1,0 +1,533 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>零基础 · 云计算通关课（13 课）</title>
+<style>
+:root{--bg:#0d1014;--s:#161a21;--s2:#1d222b;--b:#2b313c;--t:#eae7e0;--m:#8f97a5;--a:#e8a33d;--ok:#4fb0a5;--bad:#d9604f;--blue:#6aa6d8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:16px/1.9 "PingFang SC","Microsoft YaHei",sans-serif}
+.layout{display:flex;max-width:1180px;margin:0 auto;gap:24px;padding:24px 18px 90px}
+nav{width:230px;flex:0 0 230px;position:sticky;top:20px;align-self:flex-start;max-height:calc(100vh - 40px);overflow:auto}
+nav h3{font-size:12px;color:var(--m);letter-spacing:1px;margin:0 0 10px;font-weight:600}
+.nitem{padding:8px 12px;border-radius:8px;font-size:13.5px;color:var(--m);cursor:pointer;margin-bottom:3px;border:1px solid transparent;line-height:1.5}
+.nitem:hover{background:var(--s)}
+.nitem.on{background:var(--a);color:#1a1206;font-weight:700}
+.nitem.done{color:var(--ok)}
+.nitem.on.done{color:#0a1a18;background:var(--ok)}
+main{flex:1;min-width:0}
+h1{font-size:26px;margin:0 0 4px;line-height:1.4}
+.sub{color:var(--m);font-size:13.5px;margin:0 0 22px}
+h2{font-size:23px;margin:0 0 6px;line-height:1.45}
+.goal{background:#1a1f27;border-left:3px solid var(--a);border-radius:6px;padding:10px 14px;margin:12px 0 20px;font-size:14.5px;color:#cfd6e0}
+.goal b{color:var(--a)}
+.body{font-size:16px;line-height:2}
+.body p{margin:14px 0}
+.body h4{font-size:16px;color:var(--blue);margin:24px 0 8px}
+.ana{background:var(--s);border:1px solid var(--b);border-radius:10px;padding:14px 18px;margin:16px 0;font-size:15px}
+.ana b{color:var(--a)}
+.pic{font-family:Consolas,monospace;font-size:13px;line-height:1.85;background:var(--s);border:1px solid var(--b);border-radius:10px;padding:16px 18px;margin:16px 0;white-space:pre;overflow-x:auto;color:#c8d0da}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:14px 0}
+th,td{border:1px solid var(--b);padding:9px 11px;text-align:left}th{background:var(--s2);color:var(--m);font-size:13px}
+code{background:var(--s2);color:var(--ok);padding:2px 6px;border-radius:4px;font-family:Consolas,monospace;font-size:13.5px}
+.aws{background:#12211f;border-left:3px solid var(--ok);border-radius:6px;padding:12px 16px;margin:18px 0;font-size:15px}
+.aws b{color:var(--ok)}
+.quiz{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:18px 20px;margin:26px 0 0}
+.quiz .qh{font-size:12.5px;color:var(--m);letter-spacing:1px;margin-bottom:12px}
+.qq{font-size:15.5px;margin:16px 0 8px;line-height:1.75}
+.opt{display:block;width:100%;text-align:left;background:var(--s2);border:1px solid var(--b);border-radius:8px;padding:11px 14px;margin:7px 0;color:var(--t);font-size:14.5px;cursor:pointer;font-family:inherit;line-height:1.7}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:#12211f}
+.opt.wrongpick{border-color:var(--bad);background:#231615}
+.why{background:#1a1f27;border-radius:8px;padding:12px 15px;margin:10px 0 4px;font-size:14px;color:#b9c2cd;line-height:1.85}
+.why b{color:var(--ok)}
+.nav2{display:flex;justify-content:space-between;gap:12px;margin:30px 0 0}
+button.btn{background:var(--a);color:#1a1206;border:none;border-radius:8px;padding:11px 24px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+button.btn.ghost{background:transparent;color:var(--m);border:1px solid var(--b);font-weight:400}
+.prog{height:5px;background:var(--s2);border-radius:3px;overflow:hidden;margin:14px 0 24px}
+.prog i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+.dict{background:var(--s);border:1px solid var(--b);border-radius:10px;padding:4px 16px;margin:12px 0}
+.dict summary{cursor:pointer;padding:10px 0;font-size:14.5px;color:var(--a);font-weight:600}
+.dict table{margin:6px 0 12px}
+@media(max-width:820px){.layout{flex-direction:column;padding:16px 14px 70px}nav{width:100%;flex:none;position:static;max-height:none}nav #list{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}.nitem{white-space:nowrap;flex:0 0 auto}body{font-size:15.5px}}
+</style></head><body>
+<div class="layout">
+<nav>
+  <h3>课程目录</h3>
+  <div id="list"></div>
+</nav>
+<main id="main"></main>
+</div>
+
+<script>
+const LESSONS=[
+{id:1,t:'云计算到底是什么',goal:'搞清一件事：为什么大家不自己买服务器了。',
+body:`
+<p>先讲一个你熟悉的场景。二十年前开公司要做网站，得去机房租个机柜，买服务器，装系统，插网线，还得有人 24 小时看着它别死。机器买回来就是你的资产，也是你的负担——用不完也退不掉，坏了要自己修。</p>
+<p>云计算把这件事变成了<strong>拧水龙头</strong>：你不用打井，按用量付费，想开多大开多大，不想用了关掉就不花钱。</p>
+<div class="ana"><b>生活类比：</b>自己买服务器 = 自己挖井 + 建水塔 + 修管道；云计算 = 接自来水，用了多少水交多少钱。</div>
+<h4>云能被"拧龙头"的三个原因</h4>
+<p><strong>一是虚拟化。</strong>一台物理服务器其实很强，但一个网站用不完。虚拟化技术把它切成很多台"虚拟机"，每台都能独立装系统、独立重启。所以卖给你的是虚拟机，不是那台真机器。</p>
+<p><strong>二是资源池化。</strong>几万台机器放在一起当一个池子，你要一台，从池子里拎一台出来给你，几十秒就好。不需要人工去插线。</p>
+<p><strong>三是软件定义。</strong>网络、硬盘、防火墙，全都能用代码和网页点出来。这就是为什么比赛中你是在浏览器里"建网络"，而不是去搬交换机。</p>
+<h4>云里你实际在"租"什么</h4>
+<table>
+<tr><th>你想要的</th><th>云给你的东西</th><th>AWS 里的名字</th></tr>
+<tr><td>一台能装软件的电脑</td><td>虚拟机</td><td>EC2</td></tr>
+<tr><td>一块硬盘</td><td>云硬盘</td><td>EBS</td></tr>
+<tr><td>一个能存文件的网盘</td><td>对象存储</td><td>S3</td></tr>
+<tr><td>一个不用自己装的数据库</td><td>托管数据库</td><td>RDS</td></tr>
+<tr><td>一套自己的内网</td><td>虚拟私有网络</td><td>VPC</td></tr>
+</table>
+<p>这五个名字，就是整个云计算的地基。后面 12 课全是围绕着它们展开。</p>
+`,
+quiz:[
+ {q:'云计算最核心的"卖点"是什么？',o:['服务器比你自己买的更便宜','按需取用、按量付费，不需要提前买硬件','云上的机器永远不会坏','云上不需要考虑安全'],a:1,why:'云的本质是把"买资产"变成"买服务"。注意第一个选项也是错的——云长期用下来不一定比自建便宜，它卖的是<b>灵活和不用操心</b>。'},
+ {q:'为什么一台物理服务器能同时卖给很多用户使用？',o:['因为网络很快','因为虚拟化技术把物理机切成了多台虚拟机','因为云厂商偷偷超卖','因为硬盘很大'],a:1,why:'虚拟化是云的技术前提。你拿到的 EC2 实例本质是一台虚拟机，它有独立的操作系统、独立的 IP，但底层和别的用户共享物理硬件。'}
+]},
+
+{id:2,t:'云的地图：区域与可用区',goal:'搞懂"可用区"这个词，它是整个可靠性设计的地基。',
+body:`
+<p>AWS 在全球有很多数据中心。它把这些数据中心按地理位置分成<strong>区域（Region）</strong>，比如东京、新加坡、法兰克福。你在哪个区域建资源，数据就存在哪个区域。</p>
+<p>每个区域内部，又分成几个独立的<strong>可用区（Availability Zone，简称 AZ）</strong>。一个可用区可以理解成一片独立的数据中心园区：有自己的供电、自己的网络、自己的消防。AZ 之间用高速光纤连着，距离几十公里，延迟极低。</p>
+<div class="pic">一个区域（比如东京 ap-northeast-1）
+├── 可用区 a   ← 一片机房，独立供电
+├── 可用区 c   ← 另一片机房，独立供电
+└── 可用区 d   ← 再一片
+
+它们之间：光纤直连，延迟 1 毫秒级</div>
+<div class="ana"><b>生活类比：</b>区域 = 一座城市；可用区 = 这座城市里的不同变电站。你家只用一路电，变电站检修你就停电；如果小区接了 Compatible 两路电，一路停了另一路顶上。</div>
+<h4>为什么这个词这么重要</h4>
+<p>因为<strong>几乎所有高可用设计，本质都是同一句话：不要把所有东西放在一个可用区里</strong>。</p>
+<p>如果你把两台服务器都放在可用区 a，那可用区 a 出问题（断电、光纤被挖断、机房进水），你两台一起死—— redundancy 白做了。只有一台在 a、一台在 c，才叫真正的高可用。</p>
+<p>所以比赛中裁判会专门检查：你的子网是不是跨了两个可用区？你的数据库子网组是不是覆盖两个可用区？你的伸缩组是不是绑了两个可用区的子网？<strong>这些都是同一个考点的不同表现形式。</strong></p>
+<h4>还有一个词：边缘站点</h4>
+<p>比可用区更小、更分散的一层，部署在离用户很近的城市里，只做缓存和加速，不跑你的服务器。对应 AWS 的 CloudFront。你现在只要知道有这层就够。</p>
+`,
+quiz:[
+ {q:'可用区（AZ）之间是什么关系？',o:['完全一样，只是名字不同','物理独立（独立供电、独立网络），但用高速网络互联','一个可用区坏了，其他可用区也会跟着坏','可用区就是不同的国家'],a:1,why:'独立性是可用区的价值所在。正因为供电和网络独立，一个 AZ 故障才不会连累另一个。但它们之间网络很快，所以应用可以跨 AZ 部署而不牺牲性能。'},
+ {q:'你有两台 Web 服务器，都放在可用区 a。这算高可用吗？',o:['算，因为有两台','不算，因为两台在同一个故障域里，可用区 a 一挂两台一起没','算，只要机器数量大于 1 就行','不算，因为需要三台才算'],a:1,why:'高可用的关键是<b>故障域隔离</b>，不是数量。两台都在同一个 AZ，等于买了一台"体积更大的单点"。'}
+]},
+
+{id:3,t:'IP 地址和 CIDR（最关键的一课）',goal:'看懂 10.0.0.0/16 这种写法。这是零基础最容易卡住的地方，学透了后面全通。',
+body:`
+<p>先说 IP 地址。它就像门牌号，一台机器在网络里要有一个地址，别人才能找到它。常见写法是四段数字，每段 0–255，中间用点分开：</p>
+<div class="pic">192.168 . 1 . 5
+  │      │   │   │
+  └──────┴───┴───┘
+  四段数字，每段 0~255</div>
+<p>每一段其实是一个 8 位二进制数（2 的 8 次方 = 256 种可能，正好 0–255）。四段加起来是 32 位，这就是我们说的"IPv4 地址"。</p>
+
+<h4>现在讲 CIDR：那个斜杠后面的数字</h4>
+<p><code>10.0.0.0/16</code> 里的 <strong>/16</strong>，意思是"前 16 位是固定的网络部分，剩下 16 位留给具体机器用"。</p>
+<p>16 位固定 = 前两段（10.0）固定不动；剩下 16 位可自由分配 = 后两段（x.x）。所以这个网段包含 <code>10.0.0.0</code> 到 <code>10.0.255.255</code>，一共 2 的 16 次方 = <strong>65536 个地址</strong>。</p>
+<table>
+<tr><th>写法</th><th>固定几位</th><th>地址总数</th><th>直白理解</th></tr>
+<tr><td>/16</td><td>16</td><td>65536</td><td>一整片园区</td></tr>
+<tr><td>/24</td><td>24</td><td>256</td><td>一栋楼</td></tr>
+<tr><td>/28</td><td>28</td><td>16</td><td>一层楼</td></tr>
+<tr><td>/32</td><td>32</td><td>1</td><td>单个门牌，精确到一台机器</td></tr>
+</table>
+<p>规律很简单：<strong>斜杠后面的数字越大，网络越小</strong>。/16 能装 65536 个，/24 只能装 256 个，/32 就一个。</p>
+
+<h4>为什么比赛里用 10.0.0.0/16 这种开头</h4>
+<p>因为 10 开头的地址段是<strong>私有地址</strong>——全世界所有公司内部都在用，不会和外网冲突，也不需要申请。云上的 VPC 就是你的内网，所以用 10.x 最自然。</p>
+
+<h4>一个必须记住的细节：可用地址不是 256</h4>
+<p>AWS 在每个子网里会<strong>保留 5 个地址</strong>给自己用（网络地址、VPC 路由、DNS、预留、广播）。所以一个 /24 子网，你能实际分配给机器的只有 <strong>251 个</strong>。这个细节在考试题里经常出现。</p>
+<div class="ana"><b>一句话记住：</b>斜杠数字越大，网越小；/24 是 256 减 5 等于 251 可用；VPC 用 /16 起步，子网用 /24 切分，是最常见的搭配。</div>
+`,
+quiz:[
+ {q:'<code>10.0.1.0/24</code> 这个网段一共有多少个 IP 地址？',o:['24 个','256 个','1024 个','65536 个'],a:1,why:'/24 意味着 32−24=8 位留给自己分配，2 的 8 次方 = 256 个总地址。注意在 AWS 里实际能用的是 251 个，因为有 5 个被系统保留。'},
+ {q:'如果我把斜杠从 /24 改成 /16，网络会变成什么样？',o:['变小了','变大了，能容纳的地址多得多','没变化，只是写法不同','变成公网地址'],a:1,why:'斜杠数字越小，表示"固定位"越少、"可变位"越多，网络就越大。/16 有 65536 个地址，是 /24 的 256 倍。'}
+]},
+
+{id:4,t:'子网：把一个大网切小',goal:'理解公有子网和私有子网的区别，以及为什么必须切。',
+body:`
+<p>你有了一个 <code>10.0.0.0/16</code> 的大网，但你不能把服务器随便扔在里面。要像盖楼一样分区：哪层是对外的营业厅，哪层是不让外人进的后场。</p>
+<p>把大网切成小块，每块就叫一个<strong>子网（Subnet）</strong>。切的时候有两个硬规则：</p>
+<p><strong>规则一：每个子网必须完整落在某一个可用区里。</strong>子网不能跨可用区。所以你想要"两个可用区各一台机器"，就必须建两个子网。</p>
+<p><strong>规则二：子网的网段不能重叠，而且必须是 VPC 网段的一部分。</strong>VPC 是 10.0.0.0/16，子网就得是 10.0.1.0/24、10.0.2.0/24 这样的。</p>
+<div class="pic">VPC：10.0.0.0/16（整个园区）
+│
+├── public-a    10.0.1.0/24   可用区 a   对外的营业厅
+├── public-b    10.0.2.0/24   可用区 c   对外的营业厅（备份）
+├── private-a   10.0.11.0/24  可用区 a   内部后场
+└── private-b   10.0.12.0/24  可用区 c   内部后场（备份）</div>
+
+<h4>公有子网 ≠ 名字叫 public</h4>
+<p>这一点极其重要：<strong>子网是公有还是私有，跟名字一点关系都没有。</strong>名字只是给人看的标签。</p>
+<p>真正的区别只有一条：<strong>这个子网的路由表里，有没有一条通往互联网网关的路。</strong></p>
+<table>
+<tr><th></th><th>公有子网</th><th>私有子网</th></tr>
+<tr><td>路由表里有 0.0.0.0/0 → 互联网网关</td><td>有</td><td>没有</td></tr>
+<tr><td>里面放的机器</td><td>负载均衡器、跳板机</td><td>应用服务器、数据库</td></tr>
+<tr><td>外面能直接连进来吗</td><td>能（如果安全组允许）</td><td>不能</td></tr>
+</table>
+<div class="ana"><b>为什么要把数据库放私有子网：</b>数据库只需要被自己的应用访问，没有任何理由让互联网能直连它。少一扇门，就少一个被攻击的入口。这就是"缩小攻击面"的具体做法。</div>
+`,
+quiz:[
+ {q:'一个子网是"公有"的，判断依据是什么？',o:['它的名字里带 public','它的路由表里有一条 0.0.0.0/0 指向互联网网关','它里面的机器有公网 IP','它在第一个可用区里'],a:1,why:'名字可以随便起，公网 IP 也可以后加，唯一决定性质的是路由。路由表决定了"从这个子网出去的数据包走哪条路"。'},
+ {q:'为什么要把数据库放在私有子网而不是公有子网？',o:['私有子网速度更快','私有子网更便宜','减少暴露面：数据库只需要被应用访问，不该让互联网直连','因为数据库不支持公网'],a:2,why:'安全的核心思路就是"最小暴露"。数据库放在没有互联网入口的子网里，即使数据库本身有漏洞，外网也够不着它。'}
+]},
+
+{id:5,t:'上网的路：网关与路由表',goal:'彻底搞懂 IGW、NAT、路由表这三样东西，网络部分的题基本就不会错了。',
+body:`
+<p>子网建好了，但机器还是上不了网。因为还缺"路"和"门"。</p>
+
+<h4>第一个东西：互联网网关（IGW）</h4>
+<p>它是 VPC 通往互联网的大门。一个 VPC 挂一个 IGW，挂上之后，VPC 里的机器才有可能和外面通信。<strong>注意：光创建不挂载是没用的</strong>，这是新手最常犯的错——点了 Create，以为完事了，其实还要 Actions → Attach to VPC。</p>
+
+<h4>第二个东西：路由表（Route Table）</h4>
+<p>路由表就是路牌。它是一张表，写着"要去某个地方，往哪个门走"。</p>
+<div class="pic">公有子网的路由表
+目的地            目标
+10.0.0.0/16    →  local        （VPC 内部，自动有，别删）
+0.0.0.0/0      →  igw-xxxx     （其他所有地方，走大门）</div>
+<p><code>0.0.0.0/0</code> 的意思是"所有不在上表中的地址"，也就是整个互联网。所以这条叫<strong>默认路由</strong>。</p>
+<p>建好路由表还不够，还要<strong>关联（Associate）到子网</strong>——告诉系统"哪些子网用这张表"。没关联的路由表是废的。</p>
+
+<h4>第三个东西：NAT 网关</h4>
+<p>私有子网没有通往 IGW 的路，那它里面的机器怎么下载软件、怎么调外部接口？答案是 NAT。</p>
+<p>NAT 的作用是：<strong>允许里面的机器主动出去，但外面的机器不能主动进来。</strong>就像一个只有员工能刷开的员工通道。</p>
+<div class="pic">私有子网机器 ──→ NAT 网关 ──→ 互联网     ✅ 能出去
+互联网       ──✗──→ NAT 网关 ──✗→ 私有子网  ❌ 进不来</div>
+<p>NAT 网关必须建在<strong>公有子网</strong>里（因为它自己要能上网），而且需要绑定一个弹性 IP。</p>
+
+<h4>最后一条：NAT 要给每个可用区建一个</h4>
+<p>这是可靠性部分的经典考点。如果你只在可用区 a 建了一个 NAT，两个私有子网的路由都指向它，那么可用区 a 一出问题，可用区 c 的私有机器全部断网——你等于把 c 的出口绑在了 a 的命上。</p>
+<div class="ana"><b>三张表的口诀：</b>公有表指 IGW，私有表各指本区 NAT。一个 VPC 里通常就是这样三张路由表。</div>
+`,
+quiz:[
+ {q:'私有子网里的服务器想安装一个软件包，需要什么才能成功？',o:['给服务器绑一个公网 IP','私有子网的路由表里有 0.0.0.0/0 指向 NAT 网关，且 NAT 在公有子网','把私有子网改成公有子网','什么都不需要，私有子网默认能上网'],a:1,why:'私有子网出网靠 NAT。两个条件缺一不可：NAT 存在且可用，以及私有子网的路由指向它。只建 NAT 不配路由是最常见的半成品。'},
+ {q:'为什么建议每个可用区各建一个 NAT 网关？',o:['因为 AWS 强制要求','因为 NAT 是可用区级资源，跨区使用会让别的可用区依赖它，形成单点','因为这样更便宜','因为一个 NAT 带不动两台机器'],a:1,why:'NAT 网关是部署在某个具体可用区里的。跨区引用就等于"把 B 的出口绑在 A 上"。A 挂了，B 就断网——这是自己给自己造的单点故障。'},
+ {q:'路由表建好了，但子网里的机器还是上不了网，最可能漏了什么？',o:['没给机器装浏览器','路由表没有关联（Associate）到该子网','没开防火墙','VPC 需要重建'],a:1,why:'路由表的作用是"决定怎么走"，关联的作用是"决定谁用这张表"。两件事都做才生效。这是新手非常高频的遗漏。'}
+]},
+
+{id:6,t:'安全组：谁能敲哪扇门',goal:'掌握安全组的判断规则，这是安全部分最核心的实操技能。',
+body:`
+<p>网络通了，接下来要控制"谁能访问什么"。这个工具叫<strong>安全组（Security Group）</strong>，它是一层虚拟防火墙，作用在每一台机器（准确说是每个网卡）上。</p>
+<p>安全组的工作方式是<strong>白名单</strong>：默认全部拒绝，你明确允许的才放行。所以它只有"允许"规则，没有"拒绝"规则。</p>
+<h4>一条规则由三样东西组成</h4>
+<div class="pic">方向：入站（别人来找我）/ 出站（我去找别人）
+协议端口：TCP 80、TCP 22、TCP 3306 …
+来源/目标：0.0.0.0/0 = 任何人；203.0.113.25/32 = 某一个 IP；sg-xxxx = 另一个安全组里的机器</div>
+
+<h4>三个必须记牢的判断</h4>
+<p><strong>第一，80 和 443 可以给所有人。</strong>因为这是网站服务，本来就是开给全世界的。所以 <code>0.0.0.0/0</code> 开放 80/443 是<strong>正确</strong>的做法，不是错误。</p>
+<p><strong>第二，22（SSH 远程登录）绝对不能给所有人。</strong>它是管理入口，只应该给你的固定 IP，比如 <code>203.0.113.25/32</code>。<code>/32</code> 表示精确到这一个地址。如果开放成 <code>0.0.0.0/0</code>，全世界都能尝试登录你的机器——这是比赛里最容易被扣分的一条。</p>
+<p><strong>第三，数据库端口（3306）只允许应用服务器的安全组访问。</strong>这里有个专业技巧：来源不要填 IP 段，而是填<strong>另一个安全组的 ID</strong>。这样规则的含义是"凡是属于 web-sg 这个组的机器，都可以连数据库"。机器增减不用改规则。</p>
+<div class="ana"><b>为什么用"安全组引用安全组"：</b>因为机器的 IP 会变（尤其自动伸缩一直在创建销毁），但它的安全组归属是稳定的。用组引用，规则就不会因为 IP 变化而失效。</div>
+
+<h4>一个容易搞混的点：安全组是有状态的</h4>
+<p>意思是：如果你允许了某个请求进来，那么它对应的回应会自动被允许出去，不需要你再写一条出站规则。</p>
+<p>与之相对的是<strong>网络 ACL（NACL）</strong>，它作用在子网层面、是<strong>无状态</strong>的——进出两个方向都要分别写规则。比赛里主要用安全组，NACL 知道有这个东西、知道它是子网级、无状态就够了。</p>
+`,
+quiz:[
+ {q:'网站服务器的安全组，80 端口应该允许谁访问？',o:['只允许自己的 IP','0.0.0.0/0，因为这是给所有人看的网站','只允许数据库的安全组','不需要开放'],a:1,why:'80/443 是公开服务的端口，开放给所有人是正确的。安全组不是"越严越好"，而是"按需要最小化"——对外服务的端口本来就需要对全世界开放。'},
+ {q:'数据库安全组允许 3306 时，来源最专业的填法是什么？',o:['0.0.0.0/0','自己家的 IP 段','应用服务器的安全组 ID','随便填'],a:2,why:'用安全组引用，规则就与"机器身份"绑定而不是与"IP"绑定。自动伸缩不断创建销毁机器时，这条规则永远有效，而且自动覆盖新机器。'},
+ {q:'SSH 的 22 端口开放成 0.0.0.0/0 有什么问题？',o:['没有问题的，方便登录','整个互联网都能尝试暴力破解你的机器，属于严重的安全配置缺陷','会让机器变慢','会导致无法登录'],a:1,why:'22 是管理入口，属于"越少人知道越好"的东西。正确做法是限制到自己的固定 IP（/32）。这一条在比赛里是典型扣分项，甚至可能直接判定低于行业标准。'}
+]},
+
+{id:7,t:'虚拟机 EC2：五个要素就够',goal:'知道开一台服务器需要做哪五个决定。',
+body:`
+<p>EC2 就是你租的那台虚拟机（Elastic Compute Cloud）。点"启动实例"的时候，系统会问你五个问题，搞清这五个，你就能开出正确的机器。</p>
+<h4>一、用什么操作系统镜像（AMI）</h4>
+<p>AMI 是一个"装好系统的模板"。相当于你买电脑时选择预装 Windows 还是 Linux。云上最常见的免费选择是 <strong>Amazon Linux</strong>，它轻、免费、和 AWS 集成好。比赛里绝大多数场景用它。</p>
+<h4>二、用多大规格（实例类型）</h4>
+<p>规格名字像 <code>t3.micro</code>。拆开看：<code>t</code> 是系列（t 是入门通用型，m 是均衡型，c 是计算型，r 是内存型），<code>3</code> 是代次，<code>micro</code> 是大小。数字越大越贵越强。<strong>练习和比赛基本都用 t3.micro</strong>：1–2 核、1GB 内存，够跑一个网站。</p>
+<h4>三、怎么登录（密钥对）</h4>
+<p>Linux 机器不用密码登录，用<strong>密钥对</strong>：创建时 AWS 给你一个 <code>.pem</code> 私钥文件，登录时用它证明身份。<strong>这个文件只能下载一次</strong>，丢了就只能重建密钥对。下载后要改权限为 400，否则 SSH 会拒绝使用（它会觉得这个密钥不安全）。</p>
+<h4>四、谁能访问（安全组）</h4>
+<p>就是上一课讲的那个。开机器时必须选一个安全组。</p>
+<h4>五、开机时自动做什么（用户数据 user data）</h4>
+<p>这是 EC2 最有用也最容易被忽略的功能。你可以在里面写一段脚本，<strong>机器第一次启动时自动执行</strong>。比如：</p>
+<div class="pic">#!/bin/bash
+yum update -y
+yum install -y httpd          # 装 Web 服务器
+systemctl start httpd         # 启动它
+systemctl enable httpd        # 设为开机自启
+echo "hello" > /var/www/html/index.html   # 写首页</div>
+<p>有了这段脚本，你启动一台机器，等两分钟它自己就变成一个能访问的网站。<strong>更重要的是：自动伸缩扩容出来的新机器，靠的就是这段脚本把自己配置好。</strong>如果模板里没写这个，扩出来的机器就是一台空壳——这就是"扩容了但新实例一直不健康"的根本原因。</p>
+<div class="ana"><b>记住这句话：</b>启动模板 + 用户数据 = 可复制的能力。这是从"手工点"升级到"能自动扩"的分水岭。</div>
+`,
+quiz:[
+ {q:'EC2 的"用户数据（user data）"有什么用？',o:['存放你的个人资料','机器首次启动时自动执行脚本，用来装软件、配置服务','用来计费','用来加密硬盘'],a:1,why:'它是自动化的起点。把"装软件、写首页、启动服务"都写进去，机器一启动就是可用状态。自动伸缩能工作，靠的就是这个能力。'},
+ {q:'私钥文件（.pem）丢了怎么办？',o:['找 AWS 客服要回来','无法找回，只能在实例上重建密钥对或重新创建实例','重新下载一次就行','用密码登录替代'],a:1,why:'AWS 不保存你的私钥副本——这是安全设计，不是缺陷。所以下载时就要保存好。实践中更稳的做法是用 SSM Session Manager 登录，完全不依赖密钥。'}
+]},
+
+{id:8,t:'存储三兄弟：EBS、S3、EFS',goal:'见到"要存东西"的需求，能立刻选对。',
+body:`
+<p>云上的存储分三类，选错会导致架构根本不合理。判断标准只有一个问题：<strong>这个东西，是一台机器用，还是很多台机器用，还是给全世界下载用？</strong></p>
+<table>
+<tr><th></th><th>EBS</th><th>S3</th><th>EFS</th></tr>
+<tr><td>像什么</td><td>一块硬盘</td><td>一个网盘 / 仓库</td><td>一个共享文件夹</td></tr>
+<tr><td>谁能用</td><td>同一时间一台机器</td><td>任何地方通过 HTTP 访问</td><td>多台机器同时读写</td></tr>
+<tr><td>绑定可用区吗</td><td>绑，不能跨区</td><td>不绑，全局可用</td><td>跨可用区可用</td></tr>
+<tr><td>典型用途</td><td>系统盘、数据库文件</td><td>图片、视频、备份、静态网站</td><td>多台 Web 服务器共享上传目录</td></tr>
+</table>
+
+<h4>最容易错的一个场景</h4>
+<p>你有多台 Web 服务器，用户上传的图片要能被任何一台读到。这时候<strong>不能用 EBS</strong>——因为 EBS 只能挂在一台机器上，其他机器看不到。正确选择是 S3（存对象）或者 EFS（共享目录）。</p>
+<p>这也是为什么"应用要无状态"：会话、上传文件都放到外部存储（ElastiCache、S3），任何一台机器都能处理任何请求，这样才能随便加机器、随便杀机器。</p>
+
+<h4>S3 的两个实用特性</h4>
+<p><strong>版本控制（Versioning）：</strong>开启后，每次覆盖或删除都会保留历史版本。误删可以恢复。这是最便宜的"防手滑"方案，成本几乎为零，比赛里开了就是白拿分。</p>
+<p><strong>阻止公共访问：</strong>默认开启，防止你不小心把桶设成公开导致数据泄露。除非题目明确要求公开静态网站，否则保持开启。</p>
+<div class="ana"><b>一句话选型：</b>一台机器的硬盘用 EBS，多台机器共享文件用 EFS，给全世界或跨区访问的用 S3。</div>
+`,
+quiz:[
+ {q:'三台 Web 服务器需要共享同一个"用户上传图片"目录，应该用哪个？',o:['EBS','S3 或 EFS','EBS 挂三次就行','每台机器各存一份'],a:1,why:'EBS 一块盘同一时间只能挂一台机器（多挂载有严格限制，不能当共享文件系统用）。共享目录必须用 EFS，或者干脆把图片存 S3 由应用直接读写。'},
+ {q:'S3 的版本控制主要解决什么问题？',o:['让下载更快','误覆盖或误删除后能找回历史版本','降低存储费用','提高安全性'],a:1,why:'版本控制是防"手滑"的。成本很低，收益很直接，所以在比赛里开启它是标准的加分动作。'}
+]},
+
+{id:9,t:'负载均衡器：把请求分给多台机器',goal:'搞懂 ALB 和目标组、健康检查的关系，这是"网站能访问"的关键一环。',
+body:`
+<p>你有了两台 Web 服务器，用户访问时应该访问哪一台？不能让用户自己选，所以需要一个"前台接待"，把请求均匀分给后面的机器。这个前台就是<strong>负载均衡器（Load Balancer）</strong>。</p>
+<p>AWS 最常用的叫 <strong>ALB（Application Load Balancer，应用型负载均衡）</strong>，它工作在 HTTP/HTTPS 层，能看懂网址和路径，所以可以按路径分流。</p>
+
+<h4>三个必须分清的角色</h4>
+<div class="pic">用户
+ │
+ ▼
+ALB（前台，有公网地址，放在公有子网）
+ │  按规则转发
+ ▼
+目标组 tg-web（一张"可服务的机器名单"）
+ │  里面有 healthy 的机器
+ ▼
+EC2 实例 1（可用区 a）   EC2 实例 2（可用区 c）</div>
+<p><strong>目标组</strong>是 ALB 背后的"名单"。ALB 不直接认识某台机器，它只知道"转发给这个目标组"，目标组里再登记着具体的机器。</p>
+<p><strong>健康检查</strong>是目标组的功能：它会每隔几十秒去访问每台机器的一个地址（比如 <code>/index.html</code>），如果返回 200 就标记为 healthy，否则标记 unhealthy，并停止往它转发流量。</p>
+
+<h4>为什么"网站 503"几乎都是健康检查的问题</h4>
+<p>因为 503 的意思是"我（ALB）找不到能服务的后端"。而最常见的原因是：健康检查配置的路径在后端根本不存在。比如你配了检查 <code>/index.html</code>，但服务器上首页叫 <code>index.html</code> 放在别的目录，或者根本没建——健康检查拿到 404，判定不健康，全部剔除，ALB 只能返回 503。</p>
+<div class="ana"><b>排错顺序（背下来）：</b>503 → 先看目标组的 Healthy 数量 → 是 0 就查健康检查路径是否真的存在、端口对不对、安全组是否允许 ALB 访问后端。</div>
+
+<h4>ALB 应该放哪里</h4>
+<p>放<strong>公有子网</strong>，因为它是接公网流量的，必须有公网入口；而且要挂<strong>至少两个可用区</strong>的子网，否则它自己就成了单点。后面的应用服务器放私有子网，只接受来自 ALB 的流量。</p>
+`,
+quiz:[
+ {q:'用户访问网站返回 503，目标组里所有实例都显示 unhealthy。最先查什么？',o:['账单余额','健康检查路径在后端是否真实存在、端口是否正确','是不是需要重启 ALB','换个浏览器试试'],a:1,why:'503 = ALB 没有可用的后端。而"实例本身活着但被判不健康"最常见的原因就是健康检查路径不存在（返回 404）。这是排错题第一高频原因。'},
+ {q:'ALB 应该部署在公有子网还是私有子网？',o:['私有子网，更安全','公有子网，因为它要接收来自互联网的请求','都可以','放在 VPC 外面'],a:1,why:'ALB 是流量的入口，必须有公网可达性，所以放公有子网。真正的保护是通过"后端放私有子网"实现的——外面只能碰到 ALB，碰不到你的应用服务器。'}
+]},
+
+{id:10,t:'数据库：为什么要用托管服务',goal:'理解 RDS 帮你做了什么，以及"多可用区"和"只读副本"的区别。',
+body:`
+<p>数据库你可以自己在 EC2 上装 MySQL，也可以直接用 AWS 的 <strong>RDS（关系型数据库服务）</strong>。区别是什么？</p>
+<table>
+<tr><th></th><th>自己在 EC2 装</th><th>用 RDS</th></tr>
+<tr><td>装系统、装数据库</td><td>你自己</td><td>AWS</td></tr>
+<tr><td>打补丁升级</td><td>你自己</td><td>AWS</td></tr>
+<tr><td>备份</td><td>自己写脚本</td><td>自动，可设保留天数</td></tr>
+<tr><td>主库挂了自动切换</td><td>自己做，很麻烦</td><td>勾一个"多可用区"就行</td></tr>
+<tr><td>成本</td><td>低</td><td>高一些，但省人力</td></tr>
+</table>
+<p>比赛里几乎总是选 RDS——因为它能一句话满足"高可用"和"自动备份"两个要求。</p>
+
+<h4>两个容易混淆的概念</h4>
+<p><strong>多可用区（Multi-AZ）：</strong>系统会在另一个可用区给你准备一台"待命的备库"，数据实时同步。主库挂了，自动切到备库，通常几十秒到两分钟。注意：<strong>备库平时不接读请求</strong>，它的唯一作用是接管。这是为了"故障切换"。</p>
+<p><strong>只读副本（Read Replica）：</strong>额外复制出来一份，<strong>专门用来读</strong>。这是为了"分担读压力"，不负责故障切换。</p>
+<div class="ana"><b>一句话区分：</b>多可用区解决"别挂"（可用性），只读副本解决"读太慢"（性能）。题目里说"数据库是瓶颈、读很多"，答案是只读副本；说"要求故障自动切换"，答案是 RDS 多可用区。</div>
+
+<h4>RDS 的三个必检查项</h4>
+<p>1）放在<strong>私有子网组</strong>里，而且子网组要覆盖两个可用区；<br>
+2）<strong>Public access 设为 No</strong>（不可公开访问）；<br>
+3）<strong>自动备份保留 7 天</strong>左右。</p>
+<p>这三项都满足，"创建 RDS"那 2 分的架构分才拿得稳。</p>
+`,
+quiz:[
+ {q:'RDS 的"多可用区"部署主要解决什么问题？',o:['提升读性能','主库故障时自动切换到备库，保证服务不中断','降低存储成本','加快备份速度'],a:1,why:'多可用区是可用性方案，备库平时不承担读流量。想提升读性能要用只读副本。这两个概念在比赛里经常被放在同一道题里对比。'},
+ {q:'应用读请求特别多，数据库 CPU 很高，应该怎么做？',o:['开启多可用区部署','增加只读副本，并把读请求分流过去','把数据库改成公开访问','把数据库迁到公有子网'],a:1,why:'读压力大 → 加只读副本 + 加缓存（ElastiCache）。多可用区解决的是"挂了怎么办"，解决不了"读不过来"。'}
+]},
+
+{id:11,t:'自动伸缩：让机器自己变多',goal:'理解伸缩组的三个数字和一个策略。',
+body:`
+<p>流量有高峰低谷。手动加减机器太累，所以有了<strong>自动伸缩组（Auto Scaling Group，ASG）</strong>：它保证"始终有 N 台机器在跑"，少了就补，多了就减。</p>
+
+<h4>一个伸缩组由四样东西组成</h4>
+<p><strong>1）启动模板：</strong>新机器的"生产配方"。用哪个镜像、多大规格、哪个安全组、用户数据写什么。扩出来的每一台都按这个模板造。</p>
+<p><strong>2）子网：</strong>新机器放在哪些子网里。<strong>必须选两个不同可用区的子网</strong>，这样机器会分散到两个可用区。</p>
+<p><strong>3）容量三个数字：</strong></p>
+<div class="pic">最小容量 1   ← 再少也不能低于这个数
+期望容量 2   ← 平时保持这个数量
+最大容量 4   ← 再涨也不超过这个数（保护钱包）</div>
+<p><strong>4）伸缩策略：</strong>什么条件下加机器。最常用的是<strong>目标跟踪</strong>：你只说"我希望平均 CPU 保持在 60%"，系统自己算要加几台。也可以设成定时（比如每天早八点扩），或者按网络流量扩。</p>
+
+<h4>两个高频考点</h4>
+<p><strong>第一，期望容量设 2 而不是 1。</strong>因为要两台分在两个可用区，挂一台还有一台。如果设 1，虽然子网跨了两个区，实际上还是单点。</p>
+<p><strong>第二，健康检查类型要选 ELB。</strong>因为 EC2 检查只看"机器是否在运行"，但机器运行着、应用已经死了的情况很常见。选 ELB 才是按"应用是否真的能服务"来判断，发现问题会自动替换掉坏机器。</p>
+<div class="ana"><b>为什么扩出来的机器不健康：</b>几乎总是启动模板里的用户数据没写全——没装 Web 服务、没写首页、没设开机自启。老机器是手工配的所以正常，新机器是模板造的所以是空壳。</div>
+`,
+quiz:[
+ {q:'伸缩组的期望容量设成 1，子网跨了两个可用区，这算高可用吗？',o:['算，因为跨了可用区','不算，因为始终只有一台机器在跑，它挂了服务就断','算，因为可以自动扩容','不算，必须至少 3 台'],a:1,why:'跨可用区只是"允许"分散，期望容量 1 意味着实际只有一台。要真正扛住单台故障，至少 2 台且分布在两个可用区。'},
+ {q:'扩容后新实例一直 unhealthy，最可能的原因是什么？',o:['扩容太快了','启动模板里的用户数据没有安装并启动 Web 服务，新机器是空壳','目标组配置错了','需要重启伸缩组'],a:1,why:'判断方法很简单：老实例健康、新实例不健康，差别就在"怎么被创建出来的"。老实例是手工配的，新实例是模板造的——所以问题一定在模板里的用户数据。'}
+]},
+
+{id:12,t:'监控与排错：四步定位法',goal:'拿到一个故障，知道按什么顺序查，而不是瞎猜。',
+body:`
+<p>监控的核心工具是 <strong>CloudWatch</strong>：它收集所有资源的指标（CPU、网络、磁盘、请求数、响应时间），可以画图，也可以设<strong>告警</strong>（比如 CPU 超过 70% 持续 5 分钟就发邮件给你）。</p>
+<p>一个细节：<strong>EC2 默认看不到内存使用率</strong>。因为内存是操作系统内部的事，AWS 从外面看不到。要看内存，必须在机器里装 CloudWatch Agent。这也是为什么"内存不足"的故障往往要靠 <code>dmesg</code> 或登录进去看。</p>
+
+<h4>排错四步法（顺序很重要）</h4>
+<p><strong>第一步：范围。</strong>是全部用户打不开，还是只有某些地区？是整站挂了，还是某个页面？先确定影响面，别一头扎进日志。</p>
+<p><strong>第二步：分层。</strong>按"从外到内"的顺序查：域名解析 → 负载均衡器 → 目标组健康 → 实例状态 → 应用进程 → 数据库依赖。每一层都有一个明确的"通/不通"判断。</p>
+<p><strong>第三步：看证据。</strong>不看猜测看数据：CloudWatch 的指标曲线、目标组的健康状态、<code>systemctl status</code>、<code>df -h</code>（磁盘）、<code>free -m</code>（内存）、<code>dmesg</code>（内核日志）、应用日志。</p>
+<p><strong>第四步：改一处，再验证。</strong>不要一次改五个地方，那样你不知道是哪个起的作用。</p>
+
+<h4>几个症状对应的方向（直接背）</h4>
+<table>
+<tr><th>症状</th><th>大概率原因</th></tr>
+<tr><td>503</td><td>目标组没有健康后端 → 健康检查路径/端口/安全组</td></tr>
+<tr><td>504</td><td>后端超时 → 应用慢、数据库慢、死锁</td></tr>
+<tr><td>SSH 超时（不是拒绝）</td><td>网络层被挡 → 安全组没放通 22</td></tr>
+<tr><td>SSH 提示权限错误</td><td>密钥不对或权限太宽（chmod 400）</td></tr>
+<tr><td>私有子网装不了软件</td><td>没有到 NAT 的路由</td></tr>
+<tr><td>网站 500</td><td>应用内部错误 → 先看磁盘是否满、日志、数据库连接</td></tr>
+<tr><td>机器莫名重启</td><td>内存不足被系统杀掉（dmesg 里找 OOM）</td></tr>
+</table>
+<div class="ana"><b>最有用的一条经验：</b>"超时"和"拒绝"是两种完全不同的故障。"超时"意味着包发出去了没人应答——通常是网络/防火墙层挡掉了；"拒绝/认证失败"意味着到达了服务，但身份或配置不对。分清这两个词，排错能快一半。</div>
+`,
+quiz:[
+ {q:'SSH 连接实例时提示"Connection timed out"，而不是"Permission denied"，说明什么？',o:['密钥错了','网络层被挡掉了，通常是安全组没放通 22 端口','机器关机了','密码错了'],a:1,why:'超时=包没到或者回不来，是网络层问题（安全组/NACL/路由）。认证失败才是密钥或账号问题。这个区分能帮你少走很多弯路。'},
+ {q:'为什么 EC2 的 CloudWatch 默认看不到内存使用率？',o:['因为要付费','因为内存使用情况在操作系统内部，虚拟化层从外部看不到，需要装 CloudWatch Agent','因为内存不重要','因为实例类型不支持'],a:1,why:'CPU、网络、磁盘 IO 这些虚拟化层能观测，内存不能。所以看到"内存不足"类故障，往往要去机器里查（free -m、dmesg 找 OOM Killer）。'}
+]},
+
+{id:13,t:'串起来：整套环境是怎么搭成的',goal:'把 12 课的知识排成一条施工顺序，你就有了完整的心智地图。',
+body:`
+<p>现在把前面所有东西按<strong>依赖顺序</strong>排一遍。这个顺序不能乱，因为后建的东西要引用先建的东西。</p>
+
+<h4>施工顺序（记住这个"先有地基再盖楼"的逻辑）</h4>
+<div class="pic">第 1 步  建 VPC（10.0.0.0/16）          ← 一切的地基
+第 2 步  建 4 个子网（2 个公有 + 2 个私有，跨 2 个可用区）
+第 3 步  建 IGW 并挂到 VPC                 ← 互联网的大门
+第 4 步  建 2 个 NAT（每个公有子网一个）    ← 私有子网的出口
+第 5 步  建 3 张路由表并关联子网            ← 路牌
+第 6 步  建 2 个安全组（web-sg / db-sg）    ← 门禁
+第 7 步  建密钥对                           ← 登录凭证
+第 8 步  建启动模板（含用户数据）           ← 生产配方
+第 9 步  建目标组（含健康检查路径）         ← 服务名单
+第 10 步 建 ALB（挂两个公有子网）           ← 前台
+第 11 步 建 RDS（私有子网组、不可公开）      ← 数据
+第 12 步 建伸缩组（挂两个私有子网 + 目标组 + 策略）
+第 13 步 验证：访问 ALB 地址、看目标组 Healthy</div>
+
+<h4>为什么是这个顺序</h4>
+<p>因为每一步都在引用前面的产物：子网要指定 VPC，路由要指定网关，伸缩组要指定子网和目标组。<strong>顺序错了不是"效率低"，是根本建不出来。</strong></p>
+
+<h4>三个反复出现的核心思想</h4>
+<p><strong>1）一切都要跨两个可用区。</strong>子网、ALB、RDS、伸缩组——四个地方都要跨。这就是高可用，也是架构分里最集中的一块分值。</p>
+<p><strong>2）入口要暴露，内部要封闭。</strong>ALB 放公有子网接流量，应用和数据库放私有子网；安全组只开放必要的端口；管理端口只给自己的 IP。</p>
+<p><strong>3）能自动的绝不手工。</strong>用户数据自动配置、伸缩组自动增减、告警自动通知。手工做的部分越多，越容易在比赛里漏掉、越容易出错。</p>
+
+<h4>接下来怎么练</h4>
+<p>这 13 课解决的是"看懂"。真正的"会做"要靠手：先在仿真台里把四模块的字段填对（它会告诉你错在哪），然后在真实账号里走一遍。零基础到能上手，正常节奏是：<strong>这 13 课花 2–3 天，仿真台 3–5 天，真账号 3–5 天</strong>。</p>
+<div class="ana"><b>如果你只能记住一句话：</b>云上的一切都是"网络怎么通、谁能访问、机器怎么来、数据放哪、坏了怎么办"这五个问题的答案。所有服务名，都是这五个问题的具体工具。</div>
+`,
+quiz:[
+ {q:'为什么必须先建 VPC 再建子网？',o:['因为习惯如此','因为子网必须属于某个 VPC，VPC 提供地址范围，子网从中切分','因为 VPC 更便宜','顺序无所谓'],a:1,why:'这是依赖关系：VPC 定义地址空间（10.0.0.0/16），子网是它的子集。没有 VPC 就没有地址范围可用。整个施工顺序都是由这类"引用关系"决定的。'},
+ {q:'"高可用"在 AWS 里最核心的一条实践是什么？',o:['买更贵的机器','所有关键组件都跨至少两个可用区部署','开更多的安全组','使用最新版本的操作系统'],a:1,why:'可用区的独立性是高可用的物理基础。子网、负载均衡、数据库、伸缩组全部跨两个 AZ，才能在单区故障时继续服务。'}
+]}
+];
+
+const KEY='cc_learn_v1';
+let P={done:[],picked:{}};
+try{const r=localStorage.getItem(KEY); if(r)P={...P,...JSON.parse(r)};}catch(e){}
+let cur=0;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
+const $=id=>document.getElementById(id);
+
+function nav(){
+  let h='';
+  LESSONS.forEach((L,i)=>{
+    const d=P.done.includes(L.id)?' done':'';
+    h+=`<div class="nitem${i===cur?' on':''}${d}" onclick="go(${i})">${i===cur?'▸ ':''}第${L.id}课 ${L.t}</div>`;
+  });
+  $('list').innerHTML=h;
+}
+
+function go(i){cur=i;nav();render();window.scrollTo({top:0});}
+
+function render(){
+  const L=LESSONS[cur];
+  let h=`<h2>第 ${L.id} 课 · ${L.t}</h2>`;
+  h+=`<div class="goal"><b>本课目标：</b>${L.goal}</div>`;
+  h+=`<div class="body">${L.body}</div>`;
+
+  h+=`<div class="quiz"><div class="qh">小测 · 答对才能算学完</div>`;
+  L.quiz.forEach((q,qi)=>{
+    const key=L.id+'_'+qi;
+    const picked=P.picked[key];
+    h+=`<div class="qq">${qi+1}. ${q.q}</div>`;
+    q.o.forEach((o,oi)=>{
+      let cls='opt';
+      if(picked!==undefined){ if(oi===q.a)cls+=' right'; else if(oi===picked)cls+=' wrongpick'; }
+      h+=`<button class="${cls}" ${picked!==undefined?'disabled':''} onclick="pick(${L.id},${qi},${oi})">${String.fromCharCode(65+oi)}. ${o}</button>`;
+    });
+    if(picked!==undefined){
+      const right=picked===q.a;
+      h+=`<div class="why"><b>${right?'✓ 对了。':'✗ 正确答案是 '+String.fromCharCode(65+q.a)+'。'}</b> ${q.why}</div>`;
+    }
+  });
+  h+=`</div>`;
+
+  const allDone=L.quiz.every((q,qi)=>{const k=L.id+'_'+qi;return P.picked[k]===q.a;});
+  if(allDone && !P.done.includes(L.id)){P.done.push(L.id);save();nav();}
+  if(P.done.includes(L.id)) h+=`<div class="why" style="border-left:3px solid var(--ok)"><b>本课已通过。</b>继续下一课。</div>`;
+
+  // 进度条
+  const pct=Math.round(P.done.length/LESSONS.length*100);
+  h+=`<div class="prog"><i style="width:${pct}%"></i></div>
+  <div style="font-size:13px;color:var(--m)">全课进度 ${P.done.length} / ${LESSONS.length} 课（${pct}%）</div>`;
+
+  // 词典
+  h+=dictHTML();
+
+  h+=`<div class="nav2">
+    ${cur>0?`<button class="btn ghost" onclick="go(${cur-1})">← 上一课</button>`:'<span></span>'}
+    ${cur<LESSONS.length-1?`<button class="btn" onclick="go(${cur+1})">下一课 →</button>`:`<button class="btn" onclick="go(0)">回到第一课</button>`}
+  </div>`;
+
+  $('main').innerHTML=h;
+}
+
+function dictHTML(){
+  const D=[
+   ['VPC','虚拟私有云，你自己的一片内网，有独立地址范围'],
+   ['CIDR','网段写法，如 10.0.0.0/16，斜杠后数字越小网越大'],
+   ['子网 Subnet','VPC 切出来的小块，必须属于某一个可用区'],
+   ['IGW','互联网网关，VPC 的大门'],
+   ['NAT','让私有子网能出去、外面进不来的出口'],
+   ['路由表','路牌，决定数据包往哪走；要关联到子网才生效'],
+   ['安全组','实例级防火墙，白名单、有状态'],
+   ['NACL','子网级防火墙，无状态，进出都要写规则'],
+   ['AZ','可用区，一片独立供电的机房，高可用的物理基础'],
+   ['EC2','虚拟机，你要租的那台电脑'],
+   ['AMI','系统镜像模板，决定新机器预装什么系统'],
+   ['用户数据','user data，机器首次启动自动执行的脚本'],
+   ['EBS','云硬盘，绑一台机器、绑一个可用区'],
+   ['S3','对象存储，存文件、图片、备份，跨区可用'],
+   ['EFS','共享文件系统，多台机器同时读写'],
+   ['ALB','应用型负载均衡，七层的"前台"'],
+   ['目标组','ALB 后面的机器名单 + 健康检查规则'],
+   ['RDS','托管关系型数据库，自动备份、可多可用区'],
+   ['多可用区','主备自动切换，解决"别挂"'],
+   ['只读副本','分担读压力，解决"慢"'],
+   ['ASG','自动伸缩组，维持 N 台机器并按策略增减'],
+   ['启动模板','新机器的生产配方，含用户数据'],
+   ['CloudWatch','监控与告警服务'],
+   ['IAM','身份与权限，谁能对什么资源做什么操作'],
+   ['RTO / RPO','允许中断多久 / 允许丢多少数据']
+  ];
+  let t='';
+  D.forEach(([k,v])=>{t+=`<tr><td style="width:110px;color:var(--ok);font-family:Consolas,monospace">${k}</td><td>${v}</td></tr>`});
+  return `<details class="dict"><summary>术语词典 · 随时展开查（25 个词）</summary><table><tr><th>词</th><th>一句话解释</th></tr>${t}</table></details>`;
+}
+
+function pick(lid,qi,oi){
+  const key=lid+'_'+qi;
+  if(P.picked[key]!==undefined) return;
+  P.picked[key]=oi; save(); render();
+}
+
+nav();render();
+</script>
+</body></html>

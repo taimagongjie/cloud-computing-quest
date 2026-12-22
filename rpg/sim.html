@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AWS 架构实验室 · 自建模拟器</title>
+<style>
+:root{--bg:#0b0e14;--s:#141a24;--s2:#1b2330;--b:#2a3444;--t:#e7ebf2;--m:#8b96a8;--a:#ff9900;--a2:#4da3ff;--g:#3fb950;--r:#f85149;--y:#d29922}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:14px/1.7 "PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:20px 18px 80px}
+h1{font:800 26px/1.2 "Noto Serif SC",serif;margin:0;color:var(--a)}
+.sub{color:var(--m);font-size:13px;margin:4px 0 18px}
+.hud{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.hud div{background:var(--s);border:1px solid var(--b);border-radius:9px;padding:8px 14px}
+.hud b{font-size:20px;color:var(--a);display:block;line-height:1.2}
+.hud small{color:var(--m);font-size:12px}
+.grid{display:grid;grid-template-columns:1fr 340px;gap:16px}
+.panel{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:16px;margin-bottom:14px}
+.panel h3{margin:0 0 12px;font-size:15px;color:var(--a2)}
+.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+button.act{background:var(--s2);border:1px solid var(--b);color:var(--t);border-radius:9px;padding:10px;cursor:pointer;text-align:left;font-size:13px}
+button.act:hover{border-color:var(--a);color:var(--a)}
+button.act b{display:block;font-size:13px}
+button.act small{color:var(--m);font-size:11px}
+button.reset{background:var(--r);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
+button.fix{background:var(--y);color:#16110a;border:0;border-radius:7px;padding:7px 13px;cursor:pointer;margin:4px 6px 4px 0;font-weight:700}
+button.fix:hover{filter:brightness(1.15)}
+button.alt{background:var(--s2);color:var(--t);border:1px solid var(--b);border-radius:7px;padding:7px 13px;cursor:pointer}
+.res{display:flex;justify-content:space-between;align-items:center;background:var(--bg);border:1px solid var(--b);border-radius:7px;padding:6px 10px;margin:5px 0;font-size:12.5px}
+.res small{color:var(--m)}
+.res .del{color:var(--r);cursor:pointer}
+.diagram{background:#0d1219;border:1px dashed var(--b);border-radius:10px;padding:14px;min-height:140px;font:12px/1.6 Consolas,monospace;white-space:pre-wrap;color:var(--a2)}
+.chk{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed var(--b);font-size:12.5px}
+.chk:last-child{border:0}
+.chk .ok{color:var(--g)}
+.chk .no{color:var(--m)}
+.chk b{color:var(--y)}
+.bar{height:10px;background:var(--s2);border-radius:99px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--a),var(--g));width:0;transition:.3s}
+.msg{color:var(--g);font-size:12.5px;min-height:20px}
+.fault{background:color-mix(in srgb,var(--r) 12%,transparent);border-left:3px solid var(--r);border-radius:7px;padding:10px 13px;margin:10px 0;font-size:13px}
+.fault b{color:var(--r)}
+pre.export{background:#0d1219;border:1px solid var(--b);border-radius:9px;padding:12px;font:12px/1.6 Consolas,monospace;color:#cfe8d8;overflow:auto;max-height:320px;display:none}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>☁️ AWS 架构实验室</h1>
+<p class="sub">100% 原创自建模拟器 ｜ 按依赖关系搭资源，实时判分 ｜ 排障模式 ｜ 自动存档</p>
+
+<div class="hud">
+  <div><b id="score">0</b><small>架构分 / 100</small></div>
+  <div><b id="rescount">0</b><small>资源数</small></div>
+  <div><b id="timer">06:00</b><small>剩余时间</small></div>
+  <div><b id="faults">0</b><small>已修复故障</small></div>
+</div>
+<div class="bar"><i id="bar"></i></div>
+<p class="msg" id="msg">从这里开始：先建 VPC，再建双可用区子网。</p>
+
+<div class="grid">
+<div>
+  <div class="panel">
+    <h3>🛠️ 操作台（点一下创建资源）</h3>
+    <div class="acts">
+      <button class="act" data-a="vpc"><b>创建 VPC</b><small>10.0.0.0/16</small></button>
+      <button class="act" data-a="sub-pub-1"><b>公有子网 AZ-a</b><small>10.0.1.0/24</small></button>
+      <button class="act" data-a="sub-pri-1"><b>私有子网 AZ-a</b><small>10.0.2.0/24</small></button>
+      <button class="act" data-a="sub-pub-2"><b>公有子网 AZ-b</b><small>10.0.3.0/24</small></button>
+      <button class="act" data-a="sub-pri-2"><b>私有子网 AZ-b</b><small>10.0.4.0/24</small></button>
+      <button class="act" data-a="igw"><b>互联网网关 IGW</b><small>公网出口</small></button>
+      <button class="act" data-a="nat"><b>NAT 网关</b><small>私网上网</small></button>
+      <button class="act" data-a="ec2"><b>EC2 实例 + Tag</b><small>部署 Server</small></button>
+      <button class="act" data-a="alb"><b>ALB 负载均衡</b><small>+ Target Group</small></button>
+      <button class="act" data-a="asg"><b>ASG 自动伸缩</b><small>跨双 AZ</small></button>
+      <button class="act" data-a="rds"><b>RDS MySQL</b><small>初始化建表</small></button>
+      <button class="act" data-a="efs"><b>EFS 文件系统</b><small>集中日志</small></button>
+      <button class="act" data-a="iam"><b>IAM Role</b><small>最小权限</small></button>
+      <button class="act" data-a="cw"><b>CloudWatch</b><small>监控+告警</small></button>
+    </div>
+    <p style="margin-top:12px"><button class="reset" onclick="resetAll()">🔄 重置考场</button></p>
+  </div>
+
+  <div class="panel">
+    <h3>⚡ 排障模式（GameDay 必考）</h3>
+    <p style="color:var(--m);font-size:12.5px">注入一个随机故障，看症状 → 选修复方案 → 修对 +10 分，修错 -5 分。</p>
+    <div id="faultBox"></div>
+    <button class="alt" onclick="inject()">💥 注入故障</button>
+    <button class="alt" onclick="exportYaml()">📄 导出架构 YAML</button>
+  </div>
+
+  <div class="panel">
+    <h3>🗺️ 实时架构图</h3>
+    <div class="diagram" id="diagram">（空）先创建 VPC</div>
+    <pre class="export" id="export"></pre>
+  </div>
+
+  <div class="panel">
+    <h3>📦 已创建资源</h3>
+    <div id="reslist"></div>
+  </div>
+</div>
+
+<div>
+  <div class="panel">
+    <h3>📋 架构评分表</h3>
+    <div id="checklist"></div>
+  </div>
+  <div class="panel">
+    <h3>📖 本关提示</h3>
+    <p style="color:var(--m);font-size:13px">双 AZ 是硬分：VPC 和 ASG 都要跨至少两个可用区。所有 EC2 都要打 Tag（1 分最易拿）。Server 必须连 RDS 才有额外得分。</p>
+  </div>
+</div>
+</div>
+</div>
+
+<script>
+const KEY="aws_lab_build_v2";
+const LABEL={
+ vpc:"VPC 10.0.0.0/16","sub-pub-1":"公有子网 AZ-a","sub-pri-1":"私有子网 AZ-a",
+ "sub-pub-2":"公有子网 AZ-b","sub-pri-2":"私有子网 AZ-b",igw:"互联网网关 IGW",
+ nat:"NAT 网关",ec2:"EC2 + Tag",alb:"ALB + Target Group",asg:"ASG 跨双 AZ",
+ rds:"RDS MySQL",efs:"EFS",iam:"IAM Role",cw:"CloudWatch"
+};
+const NEED={
+ "sub-pub-1":["vpc"],"sub-pri-1":["vpc"],"sub-pub-2":["vpc"],"sub-pri-2":["vpc"],
+ igw:["vpc"],nat:["vpc","igw"],ec2:["sub-pri-1"],alb:["vpc","sub-pub-1","sub-pub-2"],
+ asg:["ec2","sub-pri-1","sub-pri-2"],rds:["vpc","sub-pri-1"],efs:["vpc"],iam:[],cw:[]
+};
+const RULES=[
+ {id:"vpc",n:"VPC 已创建",p:10,ok:()=>has("vpc")},
+ {id:"subnet",n:"至少双可用区子网（4 个）",p:15,ok:()=>["sub-pub-1","sub-pri-1","sub-pub-2","sub-pri-2"].every(has)},
+ {id:"net",n:"IGW + NAT 路由正确",p:10,ok:()=>has("igw")&&has("nat")},
+ {id:"ec2",n:"EC2 全部打 Tag",p:10,ok:()=>has("ec2")},
+ {id:"alb",n:"创建并使用 ALB",p:15,ok:()=>has("alb")},
+ {id:"asg",n:"ASG 跨双 AZ",p:15,ok:()=>has("asg")&&has("sub-pri-1")&&has("sub-pri-2")},
+ {id:"rds",n:"RDS(MySQL) 并连库",p:10,ok:()=>has("rds")},
+ {id:"efs",n:"EFS 集中日志",p:5,ok:()=>has("efs")},
+ {id:"iam",n:"IAM 最小权限 + CW 监控",p:10,ok:()=>has("iam")&&has("cw")}
+];
+const FAULTS=[
+ {sym:"访问 ALB 返回 502，后端日志显示连接被拒绝",opts:["把 Target Group 的健康检查路径改对并注册实例","把 VPC 的 CIDR 改成 /8","给 S3 桶开公有读"],ans:0},
+ {sym:"私有子网里的 EC2 无法访问外网下载软件包",opts:["给私有子网加一条指向 IGW 的 0.0.0.0/0 路由","检查 NAT 网关是否在公有子网且路由表指向它","重启 RDS 实例"],ans:1},
+ {sym:"ASG 里的实例不断被终止又重建",opts:["健康检查失败：查看 TG 端口/路径/安全组","把 ASG 最大容量改成 0","删除 ALB"],ans:0},
+ {sym:"Server 能访问但数据库读写报 timeout",opts:["检查 RDS 安全组是否允许 Server 所在子网的 3306","把 RDS 改成公有可访问","重启 CloudWatch"],ans:0},
+ {sym:"EFS 挂载失败：connection timed out",opts:["检查 NFS 2049 端口的安全组与挂载目标子网","把 EFS 改成 S3","重启 EC2"],ans:0},
+ {sym:"登录 EC2 时报 Permission denied (publickey)",opts:["用错误的密钥文件","确认用户名正确（ec2-user/ubuntu）且密钥权限 400，并与实例密钥对匹配","给安全组加 0.0.0.0/0 全部端口"],ans:1}
+];
+let R=[], fixed=0, fault=null;
+try{const v=localStorage.getItem(KEY);if(v){const o=JSON.parse(v);R=o.R||[];fixed=o.fixed||0}}catch(e){}
+let left=6*60;
+function save(){try{localStorage.setItem(KEY,JSON.stringify({R,fixed}))}catch(e){}}
+function has(id){return R.indexOf(id)>-1}
+function add(id){
+  if(has(id)){say("⚠️ 已存在："+LABEL[id]);return}
+  const need=NEED[id]||[];
+  const miss=need.filter(n=>!has(n));
+  if(miss.length){say("⛔ 还差前置资源："+miss.map(m=>LABEL[m]).join("、"));return}
+  R.push(id);save();say("✅ 已创建："+LABEL[id]);render();
+}
+function resetAll(){if(confirm("清空所有资源，重新开始？")){R=[];fixed=0;fault=null;save();render();say("🔄 已重置")}}
+function say(m){document.getElementById("msg").textContent=m}
+function render(){
+  document.getElementById("rescount").textContent=R.length;
+  document.getElementById("faults").textContent=fixed;
+  let score=0;
+  const cl=RULES.map(r=>{
+    const ok=r.ok();if(ok)score+=r.p;
+    return `<div class="chk"><span class="${ok?'ok':'no'}">${ok?'✅':'⬜'}</span><span>${r.n} <b>+${r.p}</b></span></div>`;
+  }).join("");
+  document.getElementById("checklist").innerHTML=cl;
+  document.getElementById("score").textContent=score;
+  document.getElementById("bar").style.width=score+"%";
+  document.getElementById("reslist").innerHTML=R.length?R.map(x=>`<div class="res"><span>${LABEL[x]||x}</span><span class="del" onclick="del('${x}')">✕</span></div>`).join(""):'<small style="color:var(--m)">暂无资源</small>';
+  let d="";
+  if(has("vpc")){
+    d+="VPC 10.0.0.0/16\n";
+    d+="├─ AZ-a\n";
+    d+="│  ├─ "+(has("sub-pub-1")?"Public 10.0.1.0/24":"(无公有子网)")+"\n";
+    d+="│  └─ "+(has("sub-pri-1")?"Private 10.0.2.0/24":"(无私有子网)")+"\n";
+    d+="└─ AZ-b\n";
+    d+="   ├─ "+(has("sub-pub-2")?"Public 10.0.3.0/24":"(无公有子网)")+"\n";
+    d+="   └─ "+(has("sub-pri-2")?"Private 10.0.4.0/24":"(无私有子网)")+"\n";
+    if(has("igw")||has("nat"))d+="\n路由: "+(has("igw")?"IGW ":"")+(has("nat")?"NAT ":"")+"\n";
+    const svc=["ec2","alb","asg","rds","efs","iam","cw"].filter(has).map(x=>LABEL[x]);
+    if(svc.length)d+="\n服务: "+svc.join(" / ");
+  }else d="（空）先创建 VPC";
+  document.getElementById("diagram").textContent=d;
+}
+function del(id){R=R.filter(x=>x!==id);save();render();say("🗑️ 已删除："+LABEL[id])}
+function inject(){
+  fault=FAULTS[Math.floor(Math.random()*FAULTS.length)];
+  renderFault();
+}
+function renderFault(){
+  if(!fault){document.getElementById("faultBox").innerHTML='';return}
+  document.getElementById("faultBox").innerHTML=`<div class="fault"><b>🚨 故障症状：</b>${fault.sym}</div>
+   <div>${fault.opts.map((o,i)=>`<button class="fix" onclick="fix(${i})">${String.fromCharCode(65+i)}. ${o}</button>`).join("")}</div>`;
+}
+function fix(i){
+  if(i===fault.ans){fixed++;save();say("✅ 修复成功！+10 分（累计修复 "+fixed+" 个）");fault=null;renderFault();render()}
+  else{say("❌ 修复失败，-5 分。再想想症状描述。")}
+}
+function exportYaml(){
+  const el=document.getElementById("export");
+  if(!R.length){say("先建点资源再导出");return}
+  let y="AWSTemplateFormatVersion: '2010-09-09'\nResources:\n";
+  const map={vpc:["AWS::EC2::VPC","CidrBlock: 10.0.0.0/16"],"sub-pub-1":["AWS::EC2::Subnet","AvailabilityZone: az-a"],"sub-pri-1":["AWS::EC2::Subnet","AvailabilityZone: az-a"],"sub-pub-2":["AWS::EC2::Subnet","AvailabilityZone: az-b"],"sub-pri-2":["AWS::EC2::Subnet","AvailabilityZone: az-b"],igw:["AWS::EC2::InternetGateway",""],nat:["AWS::EC2::NatGateway",""],ec2:["AWS::EC2::Instance","Tags: [{Key: Name, Value: Server}]"],alb:["AWS::ElasticLoadBalancingV2::LoadBalancer",""],asg:["AWS::AutoScaling::AutoScalingGroup","MinSize: 1\n    MaxSize: 4"],rds:["AWS::RDS::DBInstance","Engine: mysql"],efs:["AWS::EFS::FileSystem",""],iam:["AWS::IAM::Role",""],cw:["AWS::CloudWatch::Alarm",""]};
+  R.forEach((x,i)=>{const m=map[x]||["AWS::CloudFormation::WaitConditionHandle",""];y+=`  ${x.replace(/[^a-zA-Z0-9]/g,'')}:\n    Type: ${m[0]}\n    Properties:\n    ${m[1]}\n`});
+  el.textContent=y;el.style.display="block";
+}
+document.querySelectorAll("button.act").forEach(b=>b.onclick=()=>add(b.dataset.a));
+setInterval(()=>{if(left>0){left--;const m=String(Math.floor(left/60)).padStart(2,"0"),s=String(left%60).padStart(2,"0");document.getElementById("timer").textContent=m+":"+s}},1000);
+render();
+</script>
+</body>
+</html>

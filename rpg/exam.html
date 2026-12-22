@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>比赛专项学习 · 只学要考的</title>
+<style>
+:root{--bg:#0f1115;--s:#171a21;--s2:#1e222b;--b:#2a2f3a;--t:#e8e5de;--m:#8b93a1;--a:#e8a33d;--a2:#4fb0a5;--warn:#d9604f;--g:#62b47a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.9 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:34px 22px 90px}
+h1{font:800 32px/1.25 "Noto Serif SC",serif;margin:0 0 6px}
+.sub{color:var(--m);font-size:14px;margin:0 0 18px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px}
+.toc a{font-size:13px;color:var(--t);background:var(--s);border:1px solid var(--b);border-radius:999px;padding:5px 13px;text-decoration:none}
+.toc a:hover{border-color:var(--a);color:var(--a)}
+h2{font-size:21px;margin:48px 0 12px;color:var(--a);display:flex;align-items:center;gap:10px}
+h2 .no{font:700 13px/1 ui-monospace,Consolas,monospace;color:#16110a;background:var(--a);border-radius:6px;padding:4px 8px}
+h3{font-size:16px;margin:22px 0 8px}
+p{margin:8px 0}
+.critical{background:color-mix(in srgb,var(--warn) 12%,transparent);border-left:4px solid var(--warn);border-radius:8px;padding:10px 16px;margin:10px 0;font-size:14px}
+.critical b{color:var(--warn)}
+.goal{background:color-mix(in srgb,var(--a2) 10%,transparent);border-left:4px solid var(--a2);border-radius:8px;padding:10px 16px;margin:10px 0;font-size:14px}
+.goal b{color:var(--a2)}
+code{background:var(--s2);padding:2px 6px;border-radius:4px;color:var(--a2);font-family:Consolas,monospace;font-size:13px}
+pre{background:#0a0c10;border:1px solid var(--b);border-radius:10px;padding:14px 16px;overflow:auto;color:#cfe8d8;font:13px/1.7 Consolas,monospace}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+th,td{border:1px solid var(--b);padding:8px 11px;text-align:left;vertical-align:top}
+th{background:var(--s2)}
+label.chk{display:flex;align-items:flex-start;gap:9px;cursor:pointer;user-select:none;margin:6px 0;font-size:14px}
+label.chk input{accent-color:var(--g);width:17px;height:17px;cursor:pointer;flex:0 0 auto;margin-top:4px}
+.done{text-decoration:line-through;color:var(--m)}
+details{background:var(--s);border:1px solid var(--b);border-radius:9px;padding:10px 14px;margin:10px 0}
+details summary{cursor:pointer;color:var(--a2);font-weight:600;font-size:14px}
+details p{margin:8px 0 0;font-size:14px}
+a{color:var(--a2)}
+.res{display:inline-block;background:var(--s);border:1px solid var(--b);border-radius:8px;padding:6px 11px;color:var(--t);text-decoration:none;font-size:13px;margin:3px 5px 3px 0}
+.res:hover{border-color:var(--a)}
+.prog{height:9px;background:var(--s2);border-radius:99px;overflow:hidden;margin:8px 0 3px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--a),var(--g));width:0;transition:.3s}
+.mut{color:var(--m);font-size:13px}
+footer{margin-top:56px;border-top:1px solid var(--b);padding-top:16px;color:var(--m);font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>比赛专项学习</h1>
+<p class="sub">只学要考的：网络资源划分 · 服务功能搭建 · 集群自动伸缩 · 故障排除 ｜ 目标：架构分 40 + 面板分。</p>
+
+<div class="prog"><i id="bar"></i></div>
+<p class="mut">完成度：<b id="pct" style="color:var(--a)">0%</b>（自动保存）</p>
+
+<nav class="toc">
+<a href="#rules">赛制</a><a href="#m1">模块1 网络</a><a href="#m2">模块2 部署</a><a href="#m3">模块3 伸缩</a><a href="#m4">模块4 排障</a><a href="#arch">架构分自检</a><a href="#sop">6小时SOP</a><a href="#red">红线</a>
+</nav>
+
+<!-- ================= 赛制 ================= -->
+<h2 id="rules"><span class="no">0</span>赛制：只记这些数字</h2>
+<table>
+<tr><th>项目</th><th>内容</th></tr>
+<tr><td>总分</td><td>100 = <b>面板分 60</b>（GameDay 平台自动评分，按排名折算，中位=30）+ <b>架构分 40</b>（3 名裁判 0/1 权重制）</td></tr>
+<tr><td>时间</td><td>6 小时，8:30–14:30（午餐计入）</td></tr>
+<tr><td>四大部分</td><td>网络资源划分 → 服务功能搭建 → 集群自动伸缩 → 故障排除</td></tr>
+<tr><td>架构分样例</td><td>VPC 双 AZ(2) · EC2 Tag(1) · ALB(2) · ASG 双 AZ(2) · RDS(2)</td></tr>
+<tr><td>比赛区域</td><td><b>us-east-1（弗吉尼亚北部）</b>：所有资源都必须建在这里，右上角区域核对一遍再动手</td></tr>
+<tr><td>提交方式</td><td>SUNGGAME 平台「提交链接」：填 show 程序部署成功的访问网址（如 http://11.1.1.100），点提交才开始判分</td></tr>
+</table>
+<div class="goal"><b>策略：</b>架构分是清单式、可默写的，先保满；面板分只要压过中位（30 分）就不亏。总分 70 起。</div>
+<details><summary>自测：为什么「架构分先保满」是最优策略？</summary><p>因为架构分是 0/1 达标制、标准明确（双 AZ、Tag、ALB…），可以逐项默写检查；而面板分按排名折算，上限 60 但要和所有人比。先拿确定性的 40 分，再抢排名分。</p></details>
+
+<!-- ================= 模块1 ================= -->
+<h2 id="m1"><span class="no">1</span>模块 1：网络资源划分</h2>
+<div class="goal"><b>考点：</b>用 VPC 等组件设计高可用、可扩展的网络架构（官方样题第 1 部分）。</div>
+<h3>必须会（背下来）</h3>
+<table>
+<tr><th>概念</th><th>一句话</th></tr>
+<tr><td>VPC</td><td>你的私有网络，例：<code>10.0.0.0/16</code>（65536 个地址）</td></tr>
+<tr><td>子网</td><td>VPC 内切出的网段，例：<code>10.0.1.0/24</code>（256 个地址，254 可用）</td></tr>
+<tr><td>AZ</td><td>可用区（独立机房）。<b>VPC 和子网必须跨至少 2 个 AZ</b> → 架构分 2 分</td></tr>
+<tr><td>公有子网</td><td>路由表指向 IGW，能直连公网</td></tr>
+<tr><td>私有子网</td><td>没有公网路由，出网走 NAT</td></tr>
+<tr><td>IGW</td><td>互联网网关（双向进出公网）</td></tr>
+<tr><td>NAT</td><td>让私有子网单向出网</td></tr>
+<tr><td>安全组</td><td>实例防火墙（有状态），只放行需要的端口</td></tr>
+</table>
+<h3>手算子网（必练到条件反射）</h3>
+<pre>/16 → 65536 地址      /24 → 256 地址（254 可用）
+/16 拆 4 个 /18        /24 拆 4 个 /26
+题目：10.10.0.0/16 给双 AZ 各分公有/私有 /24？
+答案：10.10.1.0/24（AZ-a 公） 10.10.11.0/24（AZ-a 私）
+      10.10.2.0/24（AZ-b 公） 10.10.12.0/24（AZ-b 私）  ← 不重叠即可，命名可自定</pre>
+<h3>控制台路径（比赛用）</h3>
+<pre>VPC 控制台 → 创建 VPC → 名称/ CIDR → 子网（逐个建，选不同 AZ）
+→ 路由表（公有：0.0.0.0/0 → IGW）→ 互联网网关（附加）
+→ NAT 网关（放在公有子网）→ 安全组（入站只放必要端口）</pre>
+<label class="chk"><input type="checkbox"><span>我能手算 /16 拆 /24、/24 拆 /26</span></label>
+<label class="chk"><input type="checkbox"><span>我能不看资料写出双 AZ 四个子网方案</span></label>
+<label class="chk"><input type="checkbox"><span>我在 <a href="subnet.html">子网计算器</a> 闯关连续答对 10 题</span></label>
+<label class="chk"><input type="checkbox"><span>我在 <a href="sim.html">AWS 架构实验室</a> 里建好了 VPC + 4 子网 + IGW + NAT</span></label>
+<details><summary>自测：公有子网和私有子网的区别是什么？</summary><p>路由表：公有子网有指向 IGW 的 0.0.0.0/0 路由，可被公网直接访问；私有子网没有，出网只能经 NAT。</p></details>
+
+<!-- ================= 模块2 ================= -->
+<h2 id="m2"><span class="no">2</span>模块 2：服务功能搭建</h2>
+<div class="goal"><b>考点：</b>用 PuTTY/Xshell 连云服务器，部署 Server 二进制 + 配置文件，启动服务，符合五大支柱。</div>
+<h3>部署流程（比赛照做）</h3>
+<pre>1. 启动 EC2（Amazon Linux / Ubuntu），选密钥对，挂安全组
+2. 用 PuTTYGen 把 .pem 转成 .ppk（PuTTY）或 Xshell 直接用 .pem
+3. ssh -i key.pem ec2-user@&lt;公网IP&gt;
+4. WinSCP 上传 Server 二进制 + 配置文件
+5. chmod +x server            # 给执行权限
+6. 改配置文件中的数据库地址等
+7. ./server & 或 nohup ./server &   # 启动
+8. curl -I http://localhost   # 验证 200</pre>
+<h3>必会排障命令</h3>
+<pre>ss -lntp            # 程序在监听哪个端口
+ps aux | grep server # 进程在不在
+tail -f 日志         # 服务日志
+df -h / free -h     # 磁盘满？内存满？</pre>
+<h3>Server 的 5 并发机制（理解它才好答题）</h3>
+<ul>
+<li>最多同时处理 <b>5 个</b> HTTP 请求 → 正常返回 <b>200</b></li>
+<li>超过 5 个进入排队队列 → 队列积压超限 → 返回 <b>503</b></li>
+<li>→ 看到 503 说明要<b>扩容</b>（ASG）或减少请求压力</li>
+</ul>
+<label class="chk"><input type="checkbox"><span>我 SSH 登录过一台 Linux 服务器</span></label>
+<label class="chk"><input type="checkbox"><span>我用 scp/WinSCP 上传过文件并 chmod +x</span></label>
+<label class="chk"><input type="checkbox"><span>我能解释 200 / 503 分别代表什么</span></label>
+<label class="chk"><input type="checkbox"><span>我能不看资料背出「上传→配置→启动→验证」四步</span></label>
+<details><summary>自测：SSH 登录报 Permission denied (publickey) 怎么查？</summary><p>①密钥文件对不对 ②权限必须 600 ③用户名对不对（ec2-user/ubuntu）④实例的密钥对是否就是这把。</p></details>
+
+<!-- ================= 模块3 ================= -->
+<h2 id="m3"><span class="no">3</span>模块 3：集群自动伸缩</h2>
+<div class="goal"><b>考点：</b>部署 ELB 与 Auto Scaling，按指标自动扩展或收缩服务器集群。</div>
+<h3>必须搭出来的（按顺序）</h3>
+<pre>1. Target Group（目标组）：注册 EC2 实例，端口 = Server 端口
+2. 健康检查：路径 / 、期望 200 ← 配对了实例才不会"一直不健康"
+3. ALB：挂在 ≥2 个公有子网，监听 80 → 转发到目标组
+4. 启动模板（Launch Template）：AMI + 实例类型 + 密钥 + 安全组 + User Data
+5. ASG：选择 ≥2 个私有子网（双 AZ）← 架构分 2 分
+6. 扩展策略：目标追踪（如 ALB 请求数/CPU）→ 最小 1 / 最大 4
+7. 压测：ab -n 1000 -c 20 http://&lt;ALB DNS&gt;/  → 看实例自动增加</pre>
+<h3>为什么这么设计（架构分与裁判会看）</h3>
+<ul>
+<li><b>ALB 跨 AZ</b>：一个 AZ 挂了，另一个继续分流。</li>
+<li><b>ASG 跨 AZ</b>：实例均衡分布在两个 AZ。</li>
+<li><b>健康检查</b>：坏实例被摘除 + ASG 自动替换。</li>
+<li><b>扩展指标</b>：CPU 或请求数，跟着压力走。</li>
+</ul>
+<label class="chk"><input type="checkbox"><span>我建过 Target Group 并成功注册实例</span></label>
+<label class="chk"><input type="checkbox"><span>我的健康检查通过（unhealthy 变为 healthy）</span></label>
+<label class="chk"><input type="checkbox"><span>我建过 ASG 并让它跨 2 个 AZ</span></label>
+<label class="chk"><input type="checkbox"><span>我压测过并亲眼看到实例自动增加</span></label>
+<label class="chk"><input type="checkbox"><span>我配过扩展策略（目标追踪）</span></label>
+<details><summary>自测：ALB 返回 502 / 503 分别先查什么？</summary><p>502：后端没起或端口/路径不对、目标组注册错。503：目标组里没有健康实例，或后端队列积压（5 并发上限）。</p></details>
+
+<!-- ================= 模块4 ================= -->
+<h2 id="m4"><span class="no">4</span>模块 4：故障排除</h2>
+<div class="goal"><b>考点：</b>识别并修复预设异常（服务中断、性能下降、安全漏洞），符合五大支柱。</div>
+<h3>固定流程（背）</h3>
+<pre>1. 现象：返回什么？（502 / 503 / 超时 / 拒绝 / 慢）
+2. 分层：
+   网络层 → 安全组、路由、端口监听（ss -lntp）
+   系统层 → 磁盘（df -h）、内存（free -h）、进程（ps aux）
+   服务层 → systemctl status、日志（journalctl、/var/log）
+   应用层 → 配置、数据库连接
+3. 最小修复 → 验证（curl -I = 200）
+4. 记录原因</pre>
+<h3>症状对照表</h3>
+<table>
+<tr><th>症状</th><th>先查</th></tr>
+<tr><td>ALB 502</td><td>后端没起、目标组端口/路径错、健康检查失败</td></tr>
+<tr><td>ALB 503</td><td>无健康实例 / 队列积压</td></tr>
+<tr><td>SSH 进不去</td><td>安全组 22、密钥 600、用户名、密钥对</td></tr>
+<tr><td>连不上 RDS</td><td>RDS 安全组、子网路由、地址密码</td></tr>
+<tr><td>磁盘满</td><td>df -h → du -sh /* → 清日志</td></tr>
+<tr><td>访问慢</td><td>top 看 CPU、free 看内存、数据库是否为瓶颈</td></tr>
+</table>
+<label class="chk"><input type="checkbox"><span>我在 <a href="sim.html">模拟器排障模式</a> 修复过 ≥5 个故障</span></label>
+<label class="chk"><input type="checkbox"><span>我能背出「现象→分层→修复→验证」</span></label>
+
+<!-- ================= 架构分 ================= -->
+<h2 id="arch"><span class="no">5</span>架构分自检清单（最后 20 分钟逐条打勾）</h2>
+<table>
+<tr><th>#</th><th>考核点</th><th>分值</th><th>达标</th></tr>
+<tr><td>1</td><td>VPC 至少双可用区</td><td>2</td><td><label class="chk"><input type="checkbox"><span>✓</span></label></td></tr>
+<tr><td>2</td><td>EC2 实例全部创建标签</td><td>1</td><td><label class="chk"><input type="checkbox"><span>✓</span></label></td></tr>
+<tr><td>3</td><td>创建并使用负载均衡器</td><td>2</td><td><label class="chk"><input type="checkbox"><span>✓</span></label></td></tr>
+<tr><td>4</td><td>自动扩缩组使用至少双可用区</td><td>2</td><td><label class="chk"><input type="checkbox"><span>✓</span></label></td></tr>
+<tr><td>5</td><td>创建 RDS 数据库</td><td>2</td><td><label class="chk"><input type="checkbox"><span>✓</span></label></td></tr>
+<tr><td>6</td><td>RDS 初始化 SQL 执行成功，Server 连库</td><td>额外</td><td><label class="chk"><input type="checkbox"><span>✓</span></label></td></tr>
+<tr><td>7</td><td>EFS 集中日志</td><td>加分</td><td><label class="chk"><input type="checkbox"><span>✓</span></label></td></tr>
+<tr><td>8</td><td>IAM 最小权限 / 安全组隔离</td><td>20%</td><td><label class="chk"><input type="checkbox"><span>✓</span></label></td></tr>
+<tr><td>9</td><td>CloudWatch 指标 + 告警</td><td>10%</td><td><label class="chk"><input type="checkbox"><span>✓</span></label></td></tr>
+<tr><td>10</td><td>故障已修复，服务恢复 200</td><td>综合</td><td><label class="chk"><input type="checkbox"><span>✓</span></label></td></tr>
+</table>
+<pre>-- RDS 初始化（必背，一字不差）
+create database test;
+use test;
+create table RdsKillsTest(id varchar(255),value varchar(255));</pre>
+
+<!-- ================= SOP ================= -->
+<h2 id="sop"><span class="no">6</span>6 小时比赛日 SOP</h2>
+<table>
+<tr><th>时间</th><th>动作</th></tr>
+<tr><td>0:00–0:30</td><td>读题、画拓扑、列评分点；建 VPC + 子网 + Tag</td></tr>
+<tr><td>0:30–1:30</td><td>EC2 部署 Server，验证 200</td></tr>
+<tr><td>1:30–2:30</td><td>ALB + Target Group + 健康检查</td></tr>
+<tr><td>2:30–3:30</td><td>ASG 双 AZ + 扩展策略，压测验证</td></tr>
+<tr><td>3:30–4:20</td><td>RDS 初始化 + 连库；EFS 挂日志</td></tr>
+<tr><td>4:20–5:00</td><td>IAM/安全组收紧、CloudWatch 监控告警</td></tr>
+<tr><td>5:00–5:40</td><td>按架构分清单逐项自检补漏</td></tr>
+<tr><td>5:40–6:00</td><td>退出登录账号、不关机</td></tr>
+</table>
+
+<!-- ================= 红线 ================= -->
+<h2 id="red"><span class="no">7</span>红线（违规直接出局）</h2>
+<div class="critical">
+<b>禁止：</b>手机/U 盘/任何存储设备；聊天工具或论坛求助；<b>AI（ChatGPT 等生成式大模型）辅助</b>。<br>
+<b>注意：</b>迟到 30 分钟弃权；午餐 11:40–12:10 计入时间；结束时退出登录账号但不关闭电脑。
+</div>
+<label class="chk"><input type="checkbox"><span>我知道比赛禁止 AI 辅助，练习期是我最后的机会</span></label>
+
+<footer>
+只学要考的 ｜ <a href="learn.html">完整零基础主线（可选）</a> · <a href="sim.html">AWS 模拟器</a> · <a href="subnet.html">子网计算器</a> · <a href="cards.html">记忆卡片</a> · <a href="docs/07-赛程倒计时8天计划.md">8 天倒计时计划</a>
+</footer>
+
+</div>
+<script>
+(function(){
+  var KEY="exam_progress_v1";
+  var boxes=[].slice.call(document.querySelectorAll('input[type=checkbox]'));
+  var bar=document.getElementById('bar'), pct=document.getElementById('pct');
+  function save(){
+    var vals=boxes.map(function(b){return b.checked?1:0}).join('');
+    try{localStorage.setItem(KEY,vals)}catch(e){}
+    var n=vals.split('1').length-1, total=boxes.length;
+    var p=total?Math.round(n/total*100):0;
+    bar.style.width=p+'%'; pct.textContent=p+'%';
+  }
+  try{var v=localStorage.getItem(KEY); if(v){boxes.forEach(function(b,i){b.checked=v[i]==='1'})}}catch(e){}
+  boxes.forEach(function(b){
+    b.addEventListener('change',function(){
+      var span=b.parentNode.querySelector('span');
+      if(span){ span.classList.toggle('done', b.checked) }
+      save();
+    });
+    var span=b.parentNode.querySelector('span');
+    if(span && b.checked){ span.classList.add('done') }
+  });
+  save();
+})();
+</script>
+</body>
+</html>

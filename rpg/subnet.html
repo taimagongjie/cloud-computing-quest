@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>子网计算器 · 网络森林训练</title>
+<style>
+:root{--bg:#0b0e14;--s:#141a24;--s2:#1b2330;--b:#2a3444;--t:#e7ebf2;--m:#8b96a8;--a:#ff9900;--a2:#4da3ff;--g:#3fb950;--r:#f85149}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:14px/1.7 "PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:24px 18px 80px}
+h1{font:800 26px "Noto Serif SC",serif;margin:0;color:var(--a)}
+.sub{color:var(--m);font-size:13px;margin:4px 0 20px}
+.panel{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.panel h3{margin:0 0 12px;color:var(--a2);font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input{background:var(--bg);border:1px solid var(--b);border-radius:7px;color:var(--t);padding:8px 10px;font:14px Consolas,monospace;width:200px}
+button{background:var(--a);color:#16110a;border:0;border-radius:8px;padding:8px 16px;font-weight:700;cursor:pointer}
+button.alt{background:var(--s2);color:var(--t);border:1px solid var(--b)}
+table{border-collapse:collapse;width:100%;margin-top:12px;font-size:13.5px}
+td{border-bottom:1px dashed var(--b);padding:6px 8px}
+td:first-child{color:var(--m);width:180px}
+td:last-child{font-family:Consolas,monospace;color:var(--a)}
+.bin{font-family:Consolas,monospace;color:var(--a2);font-size:12.5px;word-break:break-all}
+.drill{background:var(--bg);border:1px solid var(--b);border-radius:9px;padding:14px;margin-top:12px}
+.drill .q{font-size:15px;margin-bottom:8px}
+.fb{margin-top:8px;font-weight:700;min-height:22px}
+.ok{color:var(--g)}.bad{color:var(--r)}
+.score{color:var(--a)}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tabs button{background:var(--s);color:var(--m);border:1px solid var(--b);border-radius:99px;padding:6px 16px;font-weight:400}
+.tabs button.on{background:var(--a);color:#16110a;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🌲 子网计算器 · 网络森林</h1>
+<p class="sub">赛项命门：不会子网运算，VPC 双 AZ 全错。左边算清楚，右边练到条件反射。</p>
+
+<div class="tabs">
+  <button class="on" onclick="switchTab(0,this)">🧮 计算器</button>
+  <button onclick="switchTab(1,this)">⚔️ 闯关训练</button>
+</div>
+
+<div id="tab0">
+  <div class="panel">
+    <h3>输入一个 CIDR，比如 10.0.0.0/16 或 192.168.1.0/24</h3>
+    <div class="row">
+      <input id="cidr" value="10.0.0.0/16" placeholder="a.b.c.d/prefix">
+      <button onclick="calc()">计算</button>
+      <button class="alt" onclick="split()">拆成 4 段</button>
+    </div>
+    <table id="out"></table>
+    <div id="splitOut"></div>
+  </div>
+</div>
+
+<div id="tab1" style="display:none">
+  <div class="panel">
+    <h3>闯关：连续答对 3 题算过关（分数：<span class="score" id="score">0</span>）</h3>
+    <div class="drill">
+      <div class="q" id="dq">点「出新题」开始</div>
+      <input id="da" placeholder="输入答案" style="width:240px">
+      <button onclick="check()">提交</button>
+      <button class="alt" onclick="newQ()">出新题</button>
+      <div class="fb" id="dfb"></div>
+    </div>
+    <p style="color:var(--m);font-size:12.5px;margin-top:12px">题型：给你一个 CIDR，问网络地址 / 广播地址 / 可用主机数 / 掩码。</p>
+  </div>
+</div>
+
+</div>
+<script>
+function ipToInt(ip){return ip.split('.').reduce((a,o)=>(a<<8)+parseInt(o,10),0)>>>0}
+function intToIp(n){return [24,16,8,0].map(s=>(n>>>s)&255).join('.')}
+function maskOf(p){return p===0?0:(0xffffffff<<(32-p))>>>0}
+function calc(){
+  const v=document.getElementById('cidr').value.trim();
+  const m=v.match(/^(\d+\.\d+\.\d+\.\d+)\/(\d+)$/);
+  if(!m){document.getElementById('out').innerHTML='<tr><td>错误</td><td>格式应为 a.b.c.d/prefix</td></tr>';return}
+  const ip=ipToInt(m[1]), p=parseInt(m[2],10);
+  if(p>32){document.getElementById('out').innerHTML='<tr><td>错误</td><td>前缀必须在 0-32</td></tr>';return}
+  const mask=maskOf(p), net=(ip&mask)>>>0, bcast=(net|(~mask>>>0))>>>0;
+  const hosts=Math.max(0,Math.pow(2,32-p)-2);
+  const rows=[
+    ['输入地址', m[1]],
+    ['前缀', '/'+p],
+    ['子网掩码', intToIp(mask)],
+    ['网络地址', intToIp(net)],
+    ['广播地址', intToIp(bcast)],
+    ['可用主机数', hosts],
+    ['可用范围', hosts>0?intToIp(net+1)+' - '+intToIp(bcast-1):'无'],
+    ['二进制掩码', mask.toString(2).padStart(32,'0').replace(/(.{8})(?=.)/g,'$1.')]
+  ];
+  document.getElementById('out').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+  document.getElementById('splitOut').innerHTML='';
+}
+function split(){
+  const v=document.getElementById('cidr').value.trim();
+  const m=v.match(/^(\d+\.\d+\.\d+\.\d+)\/(\d+)$/);
+  if(!m)return;
+  const ip=ipToInt(m[1]), p=parseInt(m[2],10);
+  if(p>30){document.getElementById('splitOut').innerHTML='<p class="bad">前缀太大，拆不了</p>';return}
+  const mask=maskOf(p), net=(ip&mask)>>>0, size=Math.pow(2,32-p)/4, np=p+2;
+  let html='<table>';
+  for(let i=0;i<4;i++){
+    const start=(net+size*i)>>>0;
+    html+=`<tr><td>第 ${i+1} 段</td><td>${intToIp(start)}/${np}</td></tr>`;
+  }
+  html+='</table>';
+  document.getElementById('splitOut').innerHTML=html;
+}
+/* 闯关 */
+let q=null, score=0;
+function rnd(n){return Math.floor(Math.random()*n)}
+function newQ(){
+  const p=[20,23,24,25,26,27,28][rnd(7)];
+  const base=[10,172,192][rnd(3)];
+  const ip=(base===172?'172.16':'')+(base===10?'10':base===192?'192.168':'')+'.';
+  let full= base===10? '10.'+rnd(256)+'.'+rnd(256)+'.0' : base===172? '172.16.'+rnd(256)+'.0' : '192.168.'+rnd(256)+'.0';
+  const ipn=ipToInt(full), mask=maskOf(p), net=(ipn&mask)>>>0, bcast=(net|(~mask>>>0))>>>0;
+  const kinds=['网络地址','广播地址','可用主机数','掩码'];
+  const k=kinds[rnd(4)];
+  let ans;
+  if(k==='网络地址')ans=intToIp(net);
+  else if(k==='广播地址')ans=intToIp(bcast);
+  else if(k==='可用主机数')ans=Math.max(0,Math.pow(2,32-p)-2).toString();
+  else ans=intToIp(mask);
+  q={k,ans,full,p};
+  document.getElementById('dq').innerHTML=`题目：<b>${full}/${p}</b> 的 <b style="color:var(--a2)">${k}</b> 是什么？`;
+  document.getElementById('dfb').textContent='';
+  document.getElementById('da').value='';
+  document.getElementById('da').focus();
+}
+function check(){
+  if(!q){newQ();return}
+  const v=document.getElementById('da').value.trim();
+  if(v===q.ans){score+=10;document.getElementById('score').textContent=score;document.getElementById('dfb').innerHTML='<span class="ok">✅ 正确！新题来了</span>';setTimeout(newQ,600)}
+  else{document.getElementById('dfb').innerHTML='<span class="bad">❌ 再想想（提示：先算网络地址，广播地址 = 网络地址 + 主机位全 1）</span>'}
+}
+function switchTab(i,btn){
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  document.getElementById('tab0').style.display=i===0?'':'none';
+  document.getElementById('tab1').style.display=i===1?'':'none';
+}
+calc();
+</script>
+</body>
+</html>

@@ -1,0 +1,368 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>云计算竞赛 · 离线仿真训练台</title>
+<style>
+:root{--bg:#0d1014;--s:#161a21;--s2:#1d222b;--b:#2b313c;--t:#e8e5de;--m:#8b93a1;--a:#e8a33d;--ok:#4fb0a5;--bad:#d9604f;--blue:#6aa6d8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.8 "PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 20px 80px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;color:var(--a);margin:26px 0 10px}
+.lead{color:var(--m);font-size:13px;margin:0 0 18px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--s);border:1px solid var(--b);border-radius:12px;padding:12px 16px;position:sticky;top:0;z-index:9}
+.score{font-family:Consolas,monospace;font-size:15px;color:var(--ok)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+.tab{padding:7px 14px;border:1px solid var(--b);border-radius:8px;background:var(--s);cursor:pointer;font-size:13.5px;color:var(--m);user-select:none}
+.tab.on{background:var(--a);color:#1a1206;border-color:var(--a);font-weight:700}
+.tab.done{border-color:var(--ok);color:var(--ok)}.tab.on.done{color:#0a1a18;background:var(--ok)}
+.card{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:18px 20px;margin:14px 0}
+.stepn{color:var(--m);font-size:12.5px;letter-spacing:.5px}
+.q{font-size:16px;margin:6px 0 4px;line-height:1.7}
+.path{font-family:Consolas,monospace;font-size:12.5px;color:var(--blue);background:var(--s2);border-radius:6px;padding:6px 10px;margin:8px 0 14px;display:inline-block}
+.f{margin:10px 0}
+.f label{display:block;font-size:13px;color:var(--m);margin-bottom:4px}
+.f input,.f select{width:100%;padding:9px 12px;background:var(--s2);border:1px solid var(--b);border-radius:8px;color:var(--t);font-size:14px;font-family:Consolas,"Microsoft YaHei",monospace}
+.f input:focus,.f select:focus{outline:none;border-color:var(--a)}
+.f input.wrong{border-color:var(--bad)}
+.f .fb{font-size:12.5px;color:var(--bad);margin-top:4px;display:none}
+button{background:var(--a);color:#1a1206;border:none;border-radius:8px;padding:10px 22px;font-size:14px;font-weight:700;cursor:pointer;margin-top:8px}
+button:disabled{opacity:.4;cursor:default}
+button.ghost{background:transparent;color:var(--m);border:1px solid var(--b);font-weight:400}
+.tip{background:#1a1f27;border-left:3px solid var(--blue);border-radius:6px;padding:10px 14px;margin:12px 0;font-size:13.5px;color:#c3cbd6}
+.tip b{color:var(--blue)}
+.okbox{background:#12211f;border-left:3px solid var(--ok);border-radius:6px;padding:12px 16px;margin:12px 0;font-size:14px;color:#a8ded7}
+.badbox{background:#231615;border-left:3px solid var(--bad);border-radius:6px;padding:12px 16px;margin:12px 0}
+.opt{display:block;width:100%;text-align:left;background:var(--s2);border:1px solid var(--b);border-radius:8px;padding:11px 14px;margin:8px 0;color:var(--t);font-size:14px;cursor:pointer;font-weight:400}
+.opt:hover{border-color:var(--blue)}
+.opt.right{border-color:var(--ok);background:#12211f}
+.opt.wrongpick{border-color:var(--bad);background:#231615}
+table{border-collapse:collapse;width:100%;font-size:12.5px;margin:8px 0}
+th,td{border:1px solid var(--b);padding:7px 9px;text-align:left}th{background:var(--s2);color:var(--m)}
+code{background:var(--s2);color:var(--ok);padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:12px}
+.bar{height:6px;background:var(--s2);border-radius:3px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+.mut{color:var(--m);font-size:12.5px}
+</style></head><body><div class="wrap">
+
+<div class="top">
+  <div><b>离线仿真训练台</b> <span class="mut">· 无需 AWS 账号</span></div>
+  <div class="score">总分 <span id="total">0</span> / 100 · 用时 <span id="clock">0:00</span></div>
+</div>
+
+<h1>云计算竞赛 · 四模块全流程仿真</h1>
+<p class="lead">按比赛四部分顺序：网络资源划分 → 服务功能搭建 → 集群自动伸缩 → 故障排除。每个字段都按真实控制台标准判分，填错会告诉你错在哪。</p>
+
+<div class="tabs" id="tabs"></div>
+<div class="bar"><i id="prog"></i></div>
+<div id="app"></div>
+
+<div id="cheat" style="display:none">
+<h2>命令速查（做完再背，别一开始就背）</h2>
+<table>
+<tr><th>动作</th><th>CLI</th></tr>
+<tr><td>建 VPC</td><td><code>aws ec2 create-vpc --cidr-block 10.0.0.0/16</code></td></tr>
+<tr><td>建子网</td><td><code>aws ec2 create-subnet --vpc-id $VPC --cidr-block 10.0.1.0/24 --availability-zone ${AZ}a</code></td></tr>
+<tr><td>建并挂 IGW</td><td><code>aws ec2 create-internet-gateway</code> → <code>aws ec2 attach-internet-gateway --vpc-id $VPC --internet-gateway-id $IGW</code></td></tr>
+<tr><td>建 NAT</td><td><code>aws ec2 allocate-address --domain vpc</code> → <code>aws ec2 create-nat-gateway --subnet-id $PUB --allocation-id $EIP</code></td></tr>
+<tr><td>建路由</td><td><code>aws ec2 create-route --route-table-id $RT --destination-cidr-block 0.0.0.0/0 --gateway-id $IGW</code>（私有子网用 <code>--nat-gateway-id</code>）</td></tr>
+<tr><td>关联路由表</td><td><code>aws ec2 associate-route-table --route-table-id $RT --subnet-id $SUB</code></td></tr>
+<tr><td>安全组</td><td><code>aws ec2 create-security-group --group-name web-sg --vpc-id $VPC --description web</code></td></tr>
+<tr><td>放通端口</td><td><code>aws ec2 authorize-security-group-ingress --group-id $SG --protocol tcp --port 80 --cidr 0.0.0.0/0</code></td></tr>
+<tr><td>密钥对</td><td><code>aws ec2 create-key-pair --key-name lab-key --query KeyMaterial --output text &gt; lab-key.pem</code> 然后 <code>chmod 400</code></td></tr>
+<tr><td>目标组</td><td><code>aws elbv2 create-target-group --name tg-web --protocol HTTP --port 80 --vpc-id $VPC --health-check-path /index.html</code></td></tr>
+<tr><td>负载均衡器</td><td><code>aws elbv2 create-load-balancer --name app-alb --type application --subnets $PUBA $PUBB --security-groups $SG</code></td></tr>
+<tr><td>监听器</td><td><code>aws elbv2 create-listener --load-balancer-arn $ALB --protocol HTTP --port 80 --default-actions Type=forward,TargetGroupArn=$TG</code></td></tr>
+<tr><td>伸缩组</td><td><code>aws autoscaling create-auto-scaling-group --auto-scaling-group-name asg-web --launch-template LaunchTemplateName=lt-web --min-size 1 --max-size 4 --desired-capacity 2 --target-group-arns $TG --vpc-zone-identifier "$PRIA,$PRIB"</code></td></tr>
+<tr><td>伸缩策略</td><td><code>aws autoscaling put-scaling-policy --auto-scaling-group-name asg-web --policy-name cpu60 --policy-type TargetTrackingScaling</code>（目标值 60，指标 ASGAverageCPUUtilization）</td></tr>
+<tr><td>查目标健康</td><td><code>aws elbv2 describe-target-health --target-group-arn $TG</code></td></tr>
+<tr><td>查实例</td><td><code>aws ec2 describe-instances --filters "Name=instance-state-name,Values=running"</code></td></tr>
+<tr><td>查指标</td><td><code>aws cloudwatch get-metric-statistics --namespace AWS/EC2 --metric-name CPUUtilization --period 300 --statistics Average</code></td></tr>
+<tr><td>看日志</td><td><code>aws logs tail /aws/ec2/httpd --follow</code></td></tr>
+</table>
+</div>
+
+</div>
+<script>
+// ---------- 数据 ----------
+const NET_STEPS = [
+ {q:"创建一个 VPC 作为整个环境的地基。",path:"VPC 控制台 → Your VPCs → Create VPC → VPC only",
+  fields:[{k:"n",label:"Name tag",ph:"lab-vpc",a:["lab-vpc"]},
+          {k:"c",label:"IPv4 CIDR block",ph:"10.0.0.0/16",a:["10.0.0.0/16"]}],
+  tip:"<b>为什么要 /16：</b>后面四个子网各 /24，加起来还剩大量地址给未来扩容。CIDR 一旦建错只能重建 VPC，这是赛场上最贵的错误。"},
+ {q:"在第一个可用区建两台子网中的第一台——公有子网 A。",path:"VPC → Subnets → Create subnet",
+  fields:[{k:"n",label:"Subnet name",ph:"public-a",a:["public-a"]},
+          {k:"c",label:"IPv4 CIDR block",ph:"10.0.1.0/24",a:["10.0.1.0/24"]},
+          {k:"z",label:"Availability Zone",type:"sel",opts:["第 1 个可用区（如 ap-northeast-1a）","第 2 个可用区（如 ap-northeast-1c）","不用选，默认即可"],a:["第 1 个可用区（如 ap-northeast-1a）"]}],
+  tip:"<b>公有子网的定义不是名字，是路由：</b>它的路由表里有 0.0.0.0/0 → IGW。名字只是给人看的。"},
+ {q:"公有子网 B，必须和 A 在<b>不同可用区</b>。",path:"VPC → Subnets → Create subnet",
+  fields:[{k:"n",label:"Subnet name",ph:"public-b",a:["public-b"]},
+          {k:"c",label:"IPv4 CIDR block",ph:"10.0.2.0/24",a:["10.0.2.0/24"]},
+          {k:"z",label:"Availability Zone",type:"sel",opts:["第 1 个可用区","第 2 个可用区","随便，和 A 一样也行"],a:["第 2 个可用区"]}],
+  tip:"<b>架构分「VPC 至少双可用区」(2分) 就靠这两个子网。</b>裁判会点开子网列表看 AZ 那一列，两个都是 a 就是没做。"},
+ {q:"私有子网 A（放应用和数据库，不允许公网直接进来）。",path:"VPC → Subnets → Create subnet",
+  fields:[{k:"n",label:"Subnet name",ph:"private-a",a:["private-a"]},
+          {k:"c",label:"IPv4 CIDR block",ph:"10.0.11.0/24",a:["10.0.11.0/24"]}],
+  tip:"私有网段用 10.0.11.x 而不是 10.0.3.x，是为了让「公有段 / 私有段」在地址上就能一眼分开——这是可读性，也是管理分。"},
+ {q:"私有子网 B，同样要跨可用区。",path:"VPC → Subnets → Create subnet",
+  fields:[{k:"n",label:"Subnet name",ph:"private-b",a:["private-b"]},
+          {k:"c",label:"IPv4 CIDR block",ph:"10.0.12.0/24",a:["10.0.12.0/24"]},
+          {k:"z",label:"Availability Zone",type:"sel",opts:["第 1 个（和 private-a 同区）","第 2 个（和 private-a 不同区）"],a:["第 2 个（和 private-a 不同区）"]}],
+  tip:"到这你已经有了 2 个 AZ × 2 类子网 = 4 个子网。这是标准答案的形状，不要多也不要少。"},
+ {q:"创建互联网网关并挂到 VPC 上。",path:"VPC → Internet gateways → Create internet gateway → Actions → Attach to VPC",
+  fields:[{k:"n",label:"Name tag",ph:"lab-igw",a:["lab-igw"]},
+          {k:"a",label:"挂载到",type:"sel",opts:["lab-vpc","default VPC","不挂，建完就算"],a:["lab-vpc"]}],
+  tip:"<b>常见坑：</b>只创建不 attach。没挂上去的 IGW 等于没有，公有子网照样出不了网。"},
+ {q:"每个可用区各建一个 NAT 网关，让私有子网能出网。",path:"VPC → NAT gateways → Create NAT gateway",
+  fields:[{k:"cnt",label:"需要建几个 NAT 网关",type:"sel",opts:["1 个，够用","2 个，每个可用区一个","按子网数，4 个"],a:["2 个，每个可用区一个"]},
+          {k:"eip",label:"每个 NAT 需要几个弹性 IP",type:"sel",opts:["1 个","不需要","2 个"],a:["1 个"]}],
+  tip:"<b>为什么必须两个：</b>如果私有子网 B 的流量走 AZ-A 的 NAT，AZ-A 一挂，B 就断网——你自己给自己造了个跨区单点。这是故障排除题的高频考点。"},
+ {q:"建公有路由表并关联两个公有子网。",path:"VPC → Route tables → Create route table → Routes → Edit → Associations",
+  fields:[{k:"n",label:"Name",ph:"public-rt",a:["public-rt"]},
+          {k:"r",label:"目标路由 0.0.0.0/0 指向",type:"sel",opts:["lab-igw","NAT 网关","不需要路由"],a:["lab-igw"]},
+          {k:"s",label:"关联子网",type:"sel",opts:["public-a 和 public-b","private-a 和 private-b","全部四个"],a:["public-a 和 public-b"]}],
+  tip:"路由表的作用是「决定出网走哪条路」，关联决定「哪些子网走这张表」。两件事都要做，少一步就不生效。"},
+ {q:"建私有子网 A 的路由表。",path:"VPC → Route tables → Create route table",
+  fields:[{k:"n",label:"Name",ph:"private-rt-a",a:["private-rt-a"]},
+          {k:"r",label:"0.0.0.0/0 指向",type:"sel",opts:["lab-igw","AZ-A 的 NAT 网关","AZ-B 的 NAT 网关"],a:["AZ-A 的 NAT 网关"]},
+          {k:"s",label:"关联",type:"sel",opts:["private-a","private-b","public-a"],a:["private-a"]}],
+  tip:"<b>就近原则：</b>private-a 的流量走同可用区的 NAT-A，走 NAT-B 会跨区、多一跳、还多花钱。"},
+ {q:"建私有子网 B 的路由表。",path:"VPC → Route tables → Create route table",
+  fields:[{k:"n",label:"Name",ph:"private-rt-b",a:["private-rt-b"]},
+          {k:"r",label:"0.0.0.0/0 指向",type:"sel",opts:["AZ-A 的 NAT 网关","AZ-B 的 NAT 网关","lab-igw"],a:["AZ-B 的 NAT 网关"]},
+          {k:"s",label:"关联",type:"sel",opts:["private-b","private-a","public-b"],a:["private-b"]}],
+  tip:"到这一步，「三张路由表」就成形了：public-rt、private-rt-a、private-rt-b。你可以背这句话——<b>公有表指 IGW，私有表各指本区 NAT</b>。"},
+ {q:"建两个安全组，把访问权限收到最小。",path:"EC2 → Security groups → Create security group",
+  fields:[{k:"w1",label:"web-sg 允许 80/443 的来源",type:"sel",opts:["0.0.0.0/0","只允许自己 IP","只允许 db-sg"],a:["0.0.0.0/0"]},
+          {k:"w2",label:"web-sg 允许 22 的来源",type:"sel",opts:["0.0.0.0/0","自己的固定 IP（如 203.0.113.25/32）","不需要 22"],a:["自己的固定 IP（如 203.0.113.25/32）"]},
+          {k:"d1",label:"db-sg 允许 3306 的来源",type:"sel",opts:["0.0.0.0/0","web-sg（安全组引用）","不需要限制"],a:["web-sg（安全组引用）"]}],
+  tip:"<b>这是安全域 20% 的核心动作：</b>对外服务必须开放（80/443 给所有人），管理端口只给自己的 IP，数据库只允许应用层访问。用「安全组引用安全组」而不是 IP 段，是专业做法的标志。"}
+];
+
+const BUILD_STEPS = [
+ {q:"创建密钥对，用于登录 EC2。",path:"EC2 → Key pairs → Create key pair",
+  fields:[{k:"n",label:"Key pair name",ph:"lab-key",a:["lab-key"]},
+          {k:"t",label:"类型 / 格式",type:"sel",opts:["RSA / .pem（Linux）","RSA / .ppk（PuTTY）","ED25519 / .pem"],a:["RSA / .pem（Linux）"]}],
+  tip:"私钥下载后只有一次机会。SSH 报 <code>UNPROTECTED PRIVATE KEY</code> 就是权限太宽，<code>chmod 400 lab-key.pem</code> 解决。"},
+ {q:"创建启动模板，让以后所有实例长得一模一样。",path:"EC2 → Launch templates → Create launch template",
+  fields:[{k:"n",label:"Template name",ph:"lt-web",a:["lt-web"]},
+          {k:"ami",label:"AMI",type:"sel",opts:["Amazon Linux 2023","Ubuntu 22.04","Windows Server 2022"],a:["Amazon Linux 2023"]},
+          {k:"it",label:"Instance type",type:"sel",opts:["t3.micro","m5.large","t3.nano"],a:["t3.micro"]},
+          {k:"sg",label:"Security group",type:"sel",opts:["web-sg","db-sg","default"],a:["web-sg"]},
+          {k:"ud",label:"User data 里写什么",type:"sel",opts:["装 httpd + 写一个 index.html 并启动服务","什么都不写，登录后手工装","只写 echo hello"],a:["装 httpd + 写一个 index.html 并启动服务"]}],
+  tip:"<b>启动模板是整个可扩展性的钥匙：</b>自动伸缩扩容出来的新机器，全靠模板里的 user data 自己把自己配置成能用的状态。模板里没装 httpd，扩出来的机器就是健康的 shell——目标组全部 unhealthy。"},
+ {q:"创建目标组，定义「什么样的实例才算健康」。",path:"EC2 → Target groups → Create target group",
+  fields:[{k:"n",label:"Target group name",ph:"tg-web",a:["tg-web"]},
+          {k:"p",label:"协议 : 端口",type:"sel",opts:["HTTP : 80","HTTPS : 443","TCP : 80"],a:["HTTP : 80"]},
+          {k:"h",label:"Health check path",ph:"/index.html",a:["/index.html","index.html","/"]},
+          {k:"v",label:"VPC",type:"sel",opts:["lab-vpc","default VPC"],a:["lab-vpc"]}],
+  tip:"健康检查路径必须是后端<b>真实存在且返回 200</b> 的路径。健康检查配 <code>/health</code> 但后端没这个文件 → 全部 unhealthy → ALB 返回 503。这是故障排除第一高频原因。"},
+ {q:"创建面向公网的负载均衡器。",path:"EC2 → Load balancers → Create load balancer → Application Load Balancer",
+  fields:[{k:"n",label:"Name",ph:"app-alb",a:["app-alb"]},
+          {k:"s",label:"Scheme",type:"sel",opts:["Internet-facing","Internal","无所谓"],a:["Internet-facing"]},
+          {k:"sub",label:"子网",type:"sel",opts:["public-a + public-b","private-a + private-b","只挂 public-a"],a:["public-a + public-b"]},
+          {k:"l",label:"监听器",type:"sel",opts:["HTTP:80 转发到 tg-web","HTTP:80 不配置转发","不需要监听器"],a:["HTTP:80 转发到 tg-web"]}],
+  tip:"<b>ALB 必须放在公有子网</b>（它要接公网流量），后端实例放私有子网。搞反了就是「负载均衡器自己都上不了网」。"},
+ {q:"创建关系型数据库，放在私有子网。",path:"RDS → Databases → Create database",
+  fields:[{k:"n",label:"DB identifier",ph:"lab-db",a:["lab-db"]},
+          {k:"e",label:"引擎",type:"sel",opts:["MySQL","DynamoDB","ElastiCache Redis"],a:["MySQL"]},
+          {k:"c",label:"实例类",type:"sel",opts:["db.t3.micro","db.m5.large","db.r5.24xlarge"],a:["db.t3.micro"]},
+          {k:"s",label:"子网组",type:"sel",opts:["private-a + private-b","public-a + public-b","default"],a:["private-a + private-b"]},
+          {k:"p",label:"Public access",type:"sel",opts:["No（不可公开访问）","Yes","随便"],a:["No（不可公开访问）"]},
+          {k:"b",label:"自动备份保留期",type:"sel",opts:["7 天","0 天（关闭）","35 天"],a:["7 天"]}],
+  tip:"<b>架构分「创建 RDS」(2分) 就在这里拿。</b>三个细节同时要满足：私有子网组跨两 AZ、Public access = No、有自动备份。少一个，可靠性域就掉档。"},
+ {q:"创建对象存储桶，存静态资源和备份。",path:"S3 → Create bucket",
+  fields:[{k:"n",label:"桶名（全局唯一）",ph:"lab-static-20261216",a:["lab-static-20261216"]},
+          {k:"p",label:"Block all public access",type:"sel",opts:["开启（阻止所有公共访问）","关闭","部分开启"],a:["开启（阻止所有公共访问）"]},
+          {k:"v",label:"Bucket Versioning",type:"sel",opts:["Enable（开启版本控制）","Disable","Suspended"],a:["Enable（开启版本控制）"]}],
+  tip:"桶名全球唯一，建议带日期或学号。版本控制是「误删可恢复」的最便宜方案——成本几乎为零，可靠性分直接拿。"},
+ {q:"最后一步：验证整套服务真的能访问。",path:"浏览器访问 ALB 的 DNS name / 或 curl -I",
+  fields:[{k:"a",label:"想让 ALB 返回 200，必须先做什么",type:"sel",opts:["把 EC2 实例注册到 tg-web 目标组","重启 ALB","给实例绑弹性 IP"],a:["把 EC2 实例注册到 tg-web 目标组"]},
+          {k:"b",label:"目标组显示 unhealthy 时，最先查什么",type:"sel",opts:["健康检查路径在后端是否存在、端口是否对","账单","IAM 用户"],a:["健康检查路径在后端是否存在、端口是否对"]}],
+  tip:"<b>赛场上不要跳过验证。</b>点开目标组看 Healthy 数量，用 ALB 的 DNS 访问一次——这两个动作花 30 秒，能救回 20 分。"}
+];
+
+const SCALE_STEPS = [
+ {q:"创建自动扩缩组，让机器能自己变多。",path:"EC2 → Auto Scaling groups → Create Auto Scaling group",
+  fields:[{k:"n",label:"Auto Scaling group name",ph:"asg-web",a:["asg-web"]},
+          {k:"t",label:"启动模板",type:"sel",opts:["lt-web","无，手工加机器","lt-db"],a:["lt-web"]}],
+  tip:"扩缩组本身不生产配置，它只是「按模板批量复制机器并维持数量」。"},
+ {q:"选择扩缩组的子网——这里是拿「双可用区 2 分」的地方。",path:"创建向导第 2 步 Network",
+  fields:[{k:"s",label:"挂哪些子网",type:"sel",opts:["private-a + private-b","只挂 private-a","public-a + public-b"],a:["private-a + private-b"]},
+          {k:"z",label:"效果",type:"sel",opts:["实例会分到两个可用区，单区故障仍有一半在跑","实例全在一个区，简单","没影响"],a:["实例会分到两个可用区，单区故障仍有一半在跑"]}],
+  tip:"<b>架构分「自动扩缩组至少双可用区」(2分)</b>判定就在这里：扩缩组的子网列表里必须有两个不同 AZ 的子网。挂一个 = 0 分，挂公有子网 = 架构不合理。"},
+ {q:"把扩缩组接到负载均衡器上。",path:"创建向导第 3 步 → Load balancing",
+  fields:[{k:"a",label:"选项",type:"sel",opts:["Attach to an existing load balancer → 选 tg-web","No load balancer","新建一个 NLB"],a:["Attach to an existing load balancer → 选 tg-web"]},
+          {k:"h",label:"Health check type",type:"sel",opts:["ELB（用目标组健康检查）","EC2（只看实例状态）","两者都不开"],a:["ELB（用目标组健康检查）"]}],
+  tip:"健康检查类型选 <b>ELB</b> 才是专业做法：实例可能是 running 但应用已经死了，EC2 检查发现不了，ELB 检查能。"},
+ {q:"设置容量——这就是「弹性」的具体数字。",path:"创建向导第 4 步 → Group size",
+  fields:[{k:"min",label:"Minimum capacity",ph:"1",a:["1"]},
+          {k:"des",label:"Desired capacity",ph:"2",a:["2"]},
+          {k:"max",label:"Maximum capacity",ph:"4",a:["4"]}],
+  tip:"<b>期望值 2 是有原因的：</b>两台分在两个 AZ，挂一台还有一台。如果期望设 1，虽然跨了两 AZ，实际上还是单点。"},
+ {q:"配置伸缩策略，让它自己决定什么时候扩。",path:"Auto Scaling groups → asg-web → Automatic scaling → Create dynamic scaling policy",
+  fields:[{k:"ty",label:"策略类型",type:"sel",opts:["Target tracking scaling","Simple scaling","Step scaling"],a:["Target tracking scaling"]},
+          {k:"m",label:"指标",type:"sel",opts:["Average CPU utilization","网络流入","磁盘读写"],a:["Average CPU utilization"]},
+          {k:"v",label:"目标值",ph:"60",a:["60","60%"]}],
+  tip:"<b>目标跟踪是最稳的：</b>你只说「我要平均 CPU 保持在 60」，系统自己算要加几台。目标值设 80 太迟（用户已经在排队），设 30 太贵。"}
+];
+
+const TROUBLE = [
+ {s:"用户访问 ALB 的域名，浏览器返回 <b>503 Service Temporarily Unavailable</b>。EC2 实例状态是 running，你 SSH 上去发现 httpd 进程正常，本地 curl localhost 返回 200。",
+  o:["目标组的健康检查路径 /index.html 在后端不存在，实例被判为 unhealthy","ALB 的安全组没有放通 80 端口","数据库连不上导致应用崩溃","RDS 实例被删除"],a:0,
+  why:"实例自身 200，但目标组判定 unhealthy，说明<b>健康检查用的那个路径</b>在实例上不存在（返回 404）。修法：把健康检查路径改成后端真实存在的路径，或把 index.html 补上。"},
+ {s:"网站能打开但极慢，ALB 的 <b>TargetResponseTime</b> 飙到 8 秒，EC2 的 CPU 只有 20%，RDS 的 CPU 95%、数据库连接数接近上限。",
+  o:["EC2 规格太小，需要升级实例","数据库是瓶颈：缺索引的慢查询 + 连接数打满","ALB 需要加更多子网","需要给 EC2 加更多磁盘"],a:1,
+  why:"应用 CPU 不高但响应慢，数据库 CPU 和连接数双高——典型的<b>慢查询 + 连接池不足</b>。修法：加索引、上连接池、热点数据放 ElastiCache、读多用只读副本。加 EC2 规格没用。"},
+ {s:"新建的实例 SSH 连不上，报 <b>Connection timed out</b>。实例在公有子网、有公网 IP、running 状态、密钥正确。安全组入站规则只有一条：HTTP 80 from 0.0.0.0/0。",
+  o:["密钥对不匹配","安全组没有放通 22 端口","实例没有 IAM 角色","子网路由表有问题"],a:1,
+  why:"症状是<b>超时</b>而不是 <b>Permission denied</b>——超时基本等于「被网络层挡掉了」，也就是安全组/NACL 没放通。密钥错的话会提示认证失败。"},
+ {s:"私有子网里的实例执行 <code>sudo yum install -y httpd</code> 卡住不动，最后报 <b>Timeout on ...</b>。该子网的路由表里只有一条 local 路由。",
+  o:["实例没有公网 IP，所以装不了软件","私有子网缺少到 NAT 网关的默认路由（或 NAT 没建/不在同 AZ）","需要给实例绑弹性 IP","安全组阻止了出站流量"],a:1,
+  why:"私有子网出网必须走 NAT，靠的是路由表里 <code>0.0.0.0/0 → nat-xxxx</code>。只挂 NAT 不配路由是最常见的半成品。可以用 <code>curl -I https://www.amazon.com</code> 快速验证出网。"},
+ {s:"你在 AZ-A 建了一个 NAT 网关，两个私有子网的路由表都指向它。某天 AZ-A 整体故障，public-b 里的应用服务器还能跑，但 private-b 的机器全部断网，无法拉取更新。",
+  o:["NAT 网关不支持跨可用区，本来就该断","私有子网 B 的流量依赖 AZ-A 的 NAT，这是自造的单点；应每 AZ 一个 NAT","需要给 private-b 加公网 IP","需要重建 VPC"],a:1,
+  why:"<b>这是可靠性域最经典的考点：</b>NAT 网关是可用区级的资源。跨区引用 = 把 B 的出口绑在 A 的命上。标准答案：每个 AZ 一个 NAT + 每个私有子网路由指向本区 NAT。"},
+ {s:"业务流量涨了 5 倍，EC2 的 CPU 稳定在 92%，但机器数量一直是 2 台没变。扩缩组配置：min 1 / desired 2 / max 4，启动模板正常，目标组健康。",
+  o:["max 设小了，改成 40","没有配置任何伸缩策略，所以它不知道什么时候该扩","需要手工在控制台点扩容","负载均衡器没有转发流量"],a:1,
+  why:"扩缩组有容量区间，但<b>没有策略就等于没有触发条件</b>。必须挂 Target tracking / Step / Simple 策略之一，或者用 scheduled action。"},
+ {s:"配置了 CPU 目标跟踪策略（60%），CPU 冲到 85% 后确实扩出了新实例，但新实例在目标组里一直 <b>unhealthy</b>，网站 intermittently 502。",
+  o:["扩容速度太快，需要降低 max","启动模板的 user data 没有安装/启动 Web 服务，新实例是空壳","目标组健康检查阈值设太高","RDS 连接数不足"],a:1,
+  why:"老实例能用、新实例不健康 → 差别就在<b>启动模板</b>。user data 必须完成「装软件 + 写首页 + 启动服务 + 开机自启」四件事。这是可扩展性真正落地的地方。"},
+ {s:"网站突然返回 <b>500</b>，SSH 登录后 <code>df -h</code> 显示根分区 100% 使用，<code>/var/log/httpd/</code> 下有一个 12GB 的日志文件。",
+  o:["需要换更大的实例规格","日志未轮转把磁盘写满，清理并配置 logrotate","EBS 卷类型不对","需要重启实例"],a:1,
+  why:"磁盘满 → 应用无法写临时文件和日志 → 500。修法：清日志、配 logrotate、给日志设 CloudWatch 保留期、磁盘加 CloudWatch 告警。<b>只加容量不解决轮转，明天还会满。</b>"},
+ {s:"某个 Java 应用每隔几小时就被杀一次，<code>dmesg</code> 里能看到 <b>Out of memory: Killed process</b>，实例是 t3.micro（1GB 内存）。",
+  o:["磁盘 IO 太慢","内存不足触发 OOM Killer；需换规格或加 swap / 修内存泄漏","网络带宽被打满","安全组配置错误"],a:1,
+  why:"<code>dmesg</code> 里的 OOM Killer 是铁证。注意 CloudWatch <b>默认没有内存指标</b>，要装 CloudWatch Agent 才能看到内存使用率——这也是运维域的一个考点。"},
+ {s:"通过 CloudFront 访问 S3 里的图片，全部返回 <b>403 Access Denied</b>，桶里对象确实存在。",
+  o:["S3 桶被删除","桶策略/源访问控制（OAC）没有授权 CloudFront 读取对象","对象存储类别不对","CloudFront 需要重启"],a:1,
+  why:"403 是权限问题不是存在性问题。标准做法：开 OAC，桶策略允许 <code>cloudfront.amazonaws.com</code> 在 <code>SourceArn</code> 匹配时执行 <code>s3:GetObject</code>。<b>不要图省事把桶设成公开</b>。"},
+ {s:"CloudTrail 显示凌晨 3 点有来自境外 IP 的 <b>AuthorizeSecurityGroupIngress</b> 调用，之后该安全组对 0.0.0.0/0 开放了 22 端口，实例里出现陌生进程。",
+  o:["先观察一天，看会不会自己恢复","立即处置：停用/轮换该凭证 → 收回安全组 → 查 CloudTrail 影响面 → 保留证据 → 加固（MFA、最小权限）","直接删除整个 VPC 重建","改一下密码就行"],a:1,
+  why:"这是<b>安全事件响应</b>标准流程。顺序很重要：先断血（停凭证、收端口），再查影响面，再加固，全过程留证据（CloudTrail 就是证据）。直接重建会破坏取证。"},
+ {s:"应用连 RDS 报 <b>Connection timed out</b>。RDS 状态 available，在私有子网组（两个 AZ），Public access = No，db-sg 入站只允许「web-sg」访问 3306。而应用服务器当前用的是 <b>default</b> 安全组。",
+  o:["RDS 需要重启","安全组引用不匹配：应用实例不在 web-sg 里，所以它的流量不被 db-sg 允许","需要给 RDS 开公网访问","子网组必须三个 AZ"],a:1,
+  why:"安全组「引用安全组」只对<b>属于那个组的 ENI</b> 生效。实例在 default 组，就不享受 web-sg 的授权。修法：把实例的入站/出站安全组改成 web-sg，或把 default 加入 db-sg 允许列表。"},
+ {s:"整套环境只部署在一个可用区（单子网、单实例、单 AZ 的 RDS）。某次该可用区故障，网站完全不可用，恢复花了 4 小时。赛题要求「可接受中断不超过 5 分钟」。",
+  o:["备份恢复够用，4 小时可以接受","架构不满足 RTO：需要多 AZ 部署（实例跨 AZ + RDS 多可用区 + ALB 跨 AZ），必要时上热备","只要加钱买更大规格就好","把 RDS 改成公开访问"],a:1,
+  why:"<b>RTO 是硬指标，不能靠感觉。</b>要求 5 分钟 → 至少热备级（Warm Standby）：两 AZ 常态运行、数据库多可用区自动切换。备份恢复是小时级，差一个数量级。"},
+ {s:"给 ALB 配了 HTTPS 监听，浏览器访问域名提示 <b>证书与域名不匹配</b>。证书在 ACM 里状态是 Issued。",
+  o:["证书过期了","ACM 证书的域名（或 SAN）不包含你实际访问的域名","ALB 不支持 HTTPS","需要在 EC2 上装证书"],a:1,
+  why:"Issued 只代表签发成功，<b>CN/SAN 必须覆盖实际访问的域名</b>。修法：申请包含该域名（或通配符 *.example.com）的证书，再在监听器里重新绑定。"}
+];
+
+// ---------- 状态 ----------
+const KEY='ccsim_v1';
+let S={net:0,build:0,scale:0,trouble:{},t0:Date.now()};
+try{const raw=localStorage.getItem(KEY); if(raw){const o=JSON.parse(raw); S={...S,...o};}}catch(e){}
+let tab='net';
+function save(){S.t0=S.t0||Date.now();localStorage.setItem(KEY,JSON.stringify(S));}
+
+const DATA={net:{name:'① 网络资源划分',steps:NET_STEPS},build:{name:'② 服务功能搭建',steps:BUILD_STEPS},scale:{name:'③ 集群自动伸缩',steps:SCALE_STEPS}};
+const $=id=>document.getElementById(id);
+const norm=s=>(s||'').toString().trim().toLowerCase().replace(/\s+/g,' ');
+
+function tabs(){
+  let h='';
+  const done=id=>DATA[id]? S[id]>=DATA[id].steps.length : Object.keys(S.trouble).length>=TROUBLE.length;
+  for(const id of ['net','build','scale','trouble']){
+    const nm=id==='trouble'?'④ 故障排除':DATA[id].name;
+    h+=`<div class="tab ${tab===id?'on':''} ${done(id)?'done':''}" onclick="go('${id}')">${nm}${done(id)?' ✓':''}</div>`;
+  }
+  $('tabs').innerHTML=h;
+}
+function go(t){tab=t;tabs();render();}
+
+function score(){
+  let s=0;
+  for(const id of ['net','build','scale']){ s += (S[id]/DATA[id].steps.length)*25; }
+  s += (Object.keys(S.trouble).length/TROUBLE.length)*25;
+  return Math.round(s);
+}
+function updTop(){
+  $('total').textContent=score();
+  const tot=NET_STEPS.length+BUILD_STEPS.length+SCALE_STEPS.length+TROUBLE.length;
+  const d=S.net+S.build+S.scale+Object.keys(S.trouble).length;
+  $('prog').style.width=(d/tot*100)+'%';
+  const m=Math.floor((Date.now()-S.t0)/60000);
+  $('clock').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
+}
+setInterval(()=>{try{updTop()}catch(e){}},1000);
+
+function render(){
+  const app=$('app');
+  if(tab==='trouble'){ renderTrouble(); updTop(); return; }
+  const D=DATA[tab], i=S[tab];
+  if(i>=D.steps.length){
+    app.innerHTML=`<div class="card"><div class="okbox"><b>${D.name} —— 全部通过。</b><br>你已经把这个模块的每个字段都做对了。${tab==='scale'?'四个模块做完的话，去点「④ 故障排除」收尾。':'继续下一个模块，别回头。'}</div>
+    <button class="ghost" onclick="reset('${tab}')">重做本模块</button></div>`;
+    updTop();return;
+  }
+  const st=D.steps[i];
+  let fh='';
+  st.fields.forEach((f,idx)=>{
+    fh+=`<div class="f"><label>${f.label}</label>`;
+    if(f.type==='sel'){
+      fh+=`<select id="f${idx}"><option value="">— 选择 —</option>`+f.opts.map(o=>`<option>${o}</option>`).join('')+`</select>`;
+    }else{
+      fh+=`<input id="f${idx}" placeholder="${f.ph||''}" autocomplete="off">`;
+    }
+    fh+=`<div class="fb" id="e${idx}"></div></div>`;
+  });
+  app.innerHTML=`<div class="card">
+    <div class="stepn">${D.name} · 第 ${i+1} / ${D.steps.length} 步</div>
+    <div class="q">${st.q}</div>
+    <div class="path">控制台路径：${st.path}</div>
+    ${fh}
+    <button onclick="sub()">提交这一步</button>
+    ${st.tip?`<div class="tip">${st.tip}</div>`:''}
+  </div>`;
+  updTop();
+}
+
+function sub(){
+  const D=DATA[tab],i=S[tab],st=D.steps[i];
+  let allOk=true;
+  st.fields.forEach((f,idx)=>{
+    const el=$('f'+idx), e=$('e'+idx);
+    const v=norm(el.value);
+    const ok=f.a.some(a=>norm(a)===v);
+    if(!ok){allOk=false;el.classList.add('wrong');e.style.display='block';
+      e.textContent = v===''?'这一项不能空着。':'不对——正确值不是这个。'+(f.type==='sel'?'想一想这一项在架构里承担什么角色。':'注意大小写、空格和完整写法。');
+    }else{el.classList.remove('wrong');e.style.display='none';}
+  });
+  if(allOk){
+    S[tab]=i+1; save(); render();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+}
+
+function reset(m){ if(confirm('确定要把这个模块的进度清零？')){S[m]=0;save();render();} }
+
+function renderTrouble(){
+  const app=$('app');
+  let h=`<div class="card"><div class="stepn">模块四 · 故障排除</div><div class="q">每题都是真实赛场上会遇到的状态。选一个根因——选错会告诉你为什么错。</div>
+  <div class="mut" style="margin-top:6px">已完成 ${Object.keys(S.trouble).length} / ${TROUBLE.length}</div></div>`;
+  TROUBLE.forEach((t,ti)=>{
+    const picked=S.trouble[ti];
+    const answered=picked!==undefined;
+    h+=`<div class="card"><div class="stepn">场景 ${ti+1} / ${TROUBLE.length}</div><div class="q">${t.s}</div>`;
+    t.o.forEach((o,oi)=>{
+      let cls='opt';
+      if(answered){
+        if(oi===t.a) cls+=' right';
+        else if(oi===picked) cls+=' wrongpick';
+      }
+      h+=`<button class="${cls}" ${answered?'disabled':''} onclick="pick(${ti},${oi})">${String.fromCharCode(65+oi)}. ${o}</button>`;
+    });
+    if(answered){
+      const right=picked===t.a;
+      h+=`<div class="${right?'okbox':'badbox'}"><b>${right?'对。':'错。正确是 '+String.fromCharCode(65+t.a)+'。'}</b> ${t.why}</div>`;
+    }
+    h+='</div>';
+  });
+  app.innerHTML=h;
+}
+function pick(ti,oi){ if(S.trouble[ti]!==undefined)return; S.trouble[ti]=oi; save(); renderTrouble(); updTop(); }
+
+tabs();render();updTop();
+$('cheat').style.display='block';
+</script>
+</body></html>

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>云计算通杀 · 升级打怪</title>
+<style>
+:root{--bg:#0b0e13;--s:#141922;--s2:#1c2330;--b:#2b3545;--t:#e8e5de;--m:#8893a5;--a:#e8a33d;--a2:#4fb0a5;--warn:#d9604f;--ok:#62b47a;--purple:#a98bd6;--gold:#f5c451}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.8 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;background-image:radial-gradient(circle at 20% 0%,#1a2230 0%,transparent 45%),radial-gradient(circle at 90% 10%,#1a1828 0%,transparent 40%)}
+.wrap{max-width:1020px;margin:0 auto;padding:24px 18px 100px}
+h1{font:800 30px/1.2 "Noto Serif SC",serif;margin:0}
+.sub{color:var(--m);font-size:13px;margin:4px 0 18px}
+.bar{height:12px;background:var(--s2);border:1px solid var(--b);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--a),var(--gold));width:0;transition:width .4s}
+.hero{background:linear-gradient(135deg,var(--s),var(--s2));border:1px solid var(--b);border-radius:16px;padding:18px 20px;margin-bottom:18px}
+.hero .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.avatar{width:64px;height:64px;border-radius:14px;background:linear-gradient(135deg,var(--a),var(--warn));display:grid;place-items:center;font-size:28px;flex:0 0 auto}
+.hero .name{font:700 20px;color:var(--a)}
+.hero .title{font-size:13px;color:var(--a2)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 6px}
+.stat{flex:1 1 110px;background:var(--bg);border:1px solid var(--b);border-radius:10px;padding:9px 12px}
+.stat b{display:block;font-size:21px;color:var(--gold);line-height:1.2}
+.stat small{color:var(--m);font-size:12px}
+.section{font-size:18px;color:var(--a);margin:30px 0 10px;display:flex;align-items:center;gap:8px}
+.section span{font:700 12px/1 ui-monospace,monospace;background:var(--a);color:#16110a;border-radius:5px;padding:4px 7px}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.node{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:12px 14px;cursor:pointer;transition:.15s;position:relative}
+.node:hover{border-color:var(--a)}
+.node.locked{opacity:.4;cursor:not-allowed}
+.node.current{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 22px rgba(245,196,81,.15)}
+.node.done{border-color:var(--ok)}
+.node .ic{font-size:20px;margin-right:6px}
+.node .nm{font-weight:700;font-size:15px}
+.node .st{font-size:12px;color:var(--m);margin-top:3px}
+.node .badge{position:absolute;top:10px;right:12px;font-size:11px;color:var(--gold)}
+.quest{background:linear-gradient(135deg,var(--s),var(--s2));border:2px solid var(--gold);border-radius:16px;padding:20px;margin:14px 0}
+.quest .eyebrow{font-size:12px;letter-spacing:.1em;color:var(--gold)}
+.quest h3{font:800 22px/1.3 "Noto Serif SC",serif;margin:6px 0 4px}
+.quest .flavor{color:var(--a2);font-size:14px;margin:0 0 14px}
+.monster{display:inline-flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--b);border-radius:999px;padding:5px 12px;font-size:12px;color:var(--m);margin:0 6px 8px 0}
+.monster b{color:var(--warn)}
+.steps{background:var(--bg);border:1px solid var(--b);border-radius:12px;padding:12px 16px;margin:10px 0}
+.steps li{margin:7px 0}
+label.chk{display:flex;align-items:flex-start;gap:9px;cursor:pointer;user-select:none;margin:7px 0;font-size:14px}
+label.chk input{accent-color:var(--ok);width:17px;height:17px;cursor:pointer;flex:0 0 auto;margin-top:3px}
+.done{text-decoration:line-through;color:var(--m)}
+a{color:var(--a2)}
+a.res{display:inline-block;background:var(--s);border:1px solid var(--b);border-radius:9px;padding:8px 12px;color:var(--t);text-decoration:none;font-size:13px;margin:4px 6px 4px 0}
+a.res:hover{border-color:var(--a)}
+.btn{display:inline-block;background:linear-gradient(135deg,var(--a),var(--gold));color:#16110a;border:none;border-radius:10px;padding:12px 22px;font:700 15px;cursor:pointer;margin-top:10px}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.alt{background:var(--s2);color:var(--t);border:1px solid var(--b)}
+.reward{color:var(--gold);font-weight:700}
+.log{background:var(--bg);border:1px solid var(--b);border-radius:12px;padding:10px 14px;font:12.5px/1.9 Consolas,monospace;color:var(--m);max-height:180px;overflow:auto}
+.log b{color:var(--ok)}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.badge{background:var(--s);border:1px solid var(--b);border-radius:10px;padding:8px 12px;font-size:13px;opacity:.35}
+.badge.on{opacity:1;border-color:var(--gold);color:var(--gold)}
+.daily{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.dcard{background:var(--s);border:1px solid var(--b);border-radius:10px;padding:10px 12px}
+.dcard small{color:var(--m);font-size:11.5px;display:block}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin:8px 0}
+th,td{border:1px solid var(--b);padding:7px 10px;text-align:left}
+th{background:var(--s2)}
+.foot{margin-top:40px;border-top:1px solid var(--b);padding-top:14px;color:var(--m);font-size:12px}
+@media print{body{background:#fff;color:#111}.node,.quest,.dcard{border-color:#ccc}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>⚔️ 云计算通杀 · 升级打怪</h1>
+<p class="sub">纯零基础 → 通杀所有云计算比赛 ｜ 一步一步，打完当前怪才解锁下一关 ｜ 进度自动存档</p>
+
+<div class="hero">
+  <div class="top">
+    <div class="avatar">🧙</div>
+    <div>
+      <div class="name" id="heroName">云海学徒 · Lv.1</div>
+      <div class="title" id="heroTitles">新手村 · 尚未出村</div>
+    </div>
+  </div>
+  <div class="bar"><i id="xpbar"></i></div>
+  <p class="mut" style="color:var(--m);font-size:12.5px;margin:4px 0">距离下一级还需 <b id="xpneed" style="color:var(--gold)">--</b> EXP</p>
+  <div class="stats">
+    <div class="stat"><b id="lv">1</b><small>等级 LV</small></div>
+    <div class="stat"><b id="xp">0</b><small>经验 EXP</small></div>
+    <div class="stat"><b id="gold">0</b><small>金币 G</small></div>
+    <div class="stat"><b id="kills">0</b><small>击败怪物</small></div>
+    <div class="stat"><b id="bosses">0/8</b><small>Boss 通关</small></div>
+  </div>
+  <button class="btn alt" style="font-size:12px;padding:6px 12px;margin-top:6px" onclick="resetProgress()">🔄 重置进度，从 Lv.1 重来</button>
+</div>
+
+<div class="section"><span>01</span>世界地图（点当前关卡进入）</div>
+<div class="map" id="map"></div>
+
+<div class="section"><span>02</span>当前任务 · 一步一步打</div>
+<div id="quest"></div>
+
+<div class="section"><span>03</span>每日副本（每天重置，做完拿 EXP）</div>
+<div class="daily" id="daily"></div>
+
+<div class="section"><span>04</span>成就徽章</div>
+<div class="badges" id="badges"></div>
+
+<div class="section"><span>05</span>战斗日志</div>
+<div class="log" id="log"></div>
+
+<div class="foot">
+同伴入口：<a href="resources.html">🎁 免费资源总汇</a> · <a href="sim.html">🧪 AWS 架构实验室</a> · <a href="subnet.html">🌲 子网计算器</a> · <a href="cards.html">🧠 记忆卡片</a><br>
+存档说明：所有进度保存在你当前浏览器本机（localStorage），刷新不丢；换浏览器或清缓存会重置。<br>
+内容合并自：官方技术工作文件 · 云计算全栈学习库 · Linux Journey · The Art of Command Line · OverTheWire Bandit · AWS 官方认证 · 世赛/省赛 GitHub 仓库 · 全球学习方法研究。
+</div>
+
+</div>
+<script>
+/* ---------- 游戏数据 ---------- */
+const REGIONS = [
+  {id:0,ic:"🏠",nm:"新手村",name:"新手村 · 命令行",desc:"没学过 Linux 的出生点",boss:"Bandit 前10关",title:"命令行学徒"},
+  {id:1,ic:"🕳️",nm:"系统洞穴",name:"系统洞穴 · 进程与服务",desc:"搞懂系统怎么跑",boss:"服务排障三板斧",title:"系统游侠"},
+  {id:2,ic:"🌲",nm:"网络森林",name:"网络迷雾森林 · TCP/IP",desc:"云计算比赛的命门",boss:"手算子网 + 路由解释",title:"网络游侠"},
+  {id:3,ic:"🏰",nm:"AWS 主城",name:"AWS 主城 · 高可用架构",desc:"拿下核心得分项",boss:"双AZ全套搭通",title:"云架构师"},
+  {id:4,ic:"⚒️",nm:"锻造厂",name:"IaC 锻造厂 · Terraform",desc:"从点按钮到写代码",boss:"一键部署成功",title:"基建工程师"},
+  {id:5,ic:"☁️",nm:"天空城",name:"K8s 天空城 · 容器编排",desc:"覆盖世赛/国赛",boss:"容器服务暴露",title:"编排大师"},
+  {id:6,ic:"🏟️",nm:"竞技场",name:"赛制竞技场 · 6小时",desc:"按评分表取分",boss:"6h 独立通关",title:"赛场合规者"},
+  {id:7,ic:"🌐",nm:"试炼台",name:"跨平台试炼 · 通杀",desc:"换平台也能打",boss:"陌生赛项样题通关",title:"通杀大侠"}
+];
+
+const QUESTS = {
+0:[
+ {id:"q0a",t:"装备你的武器",xp:20,g:10,flavor:"不装终端怎么打怪？",steps:["Windows 装 WSL2，或直接用浏览器在线终端","打开 Linux Journey Playground（Ubuntu/RHEL/Kali/Docker 四种在线终端）","能执行 pwd / ls -l / whoami 并看懂输出"],links:[["Linux Journey 在线终端","https://labex.io/playgrounds/linux"]]},
+ {id:"q0b",t:"小怪：文件三连击",xp:25,g:15,flavor:"mkdir / cd / cat，文件系统初体验",steps:["用 mkdir 建目录、cd 进入、touch 建文件、cat 看内容","用 ls -l 读懂每一列的含义（权限/属主/大小/时间）","用 less / head / tail -f 查看文件"],links:[["Linux Journey Command Line","https://labex.io/linuxjourney/courses/command-line"]]},
+ {id:"q0c",t:"小怪：权限守卫",xp:25,g:15,flavor:"chmod 755 三个数字分别代表谁？",steps:["理解 rwx 与 u/g/o 三组权限","用 chmod / chown 改权限并验证","用 man chmod 查文档（按 q 退出）"],links:[["Linux Journey Permissions","https://labex.io/linuxjourney/courses/permissions"]]},
+ {id:"q0d",t:"小怪：管道法师",xp:30,g:20,flavor:"| > >> grep，命令组合的威力",steps:["用 | 把前一个命令输出传给后一个","用 > 覆盖、>> 追加重定向","用 grep 过滤包含某关键字的行"],links:[["The Art of Command Line（中文版）","https://github.com/jlevy/the-art-of-command-line"]]},
+ {id:"q0e",t:"小怪：SSH 传送门",xp:30,g:20,flavor:"连上远程服务器才有云可言",steps:["理解 ssh 用户名@IP 与密钥登录","用 ssh-agent / ssh-add 管理密钥","（可选）用 puTTYGen 生成 .ppk 给 PuTTY 用"],links:[["Bandit 入门说明","https://overthewire.org/wargames/bandit/"]]},
+ {id:"q0boss",t:"BOSS：Bandit 前10关",xp:100,g:80,boss:true,flavor:"绝对初学者的命令行闯关，打过前10关证明你能独立查资料解题",steps:["从 Level 0 开始，通过 SSH 逐关解锁","卡住时用 man <命令> 查手册，用 help 查内建命令","通关前 10 关（Level 0 → Level 10）"],links:[["OverTheWire Bandit","https://overthewire.org/wargames/bandit/"]]}
+],
+1:[
+ {id:"q1a",t:"小怪：进程观察者",xp:25,g:15,flavor:"ps / top / pstree 看清谁在跑",steps:["用 ps aux 与 top 查看进程","理解 PID / 父进程 / 负载平均值","用 pgrep / pkill 按名字找和杀进程"],links:[["Linux Journey Processes","https://labex.io/linuxjourney/courses/processes"]]},
+ {id:"q1b",t:"小怪：服务管理员",xp:30,g:20,flavor:"systemctl 管服务的生死",steps:["用 systemctl start/stop/status/restart 管理服务","理解 systemd 与开机自启 enable","观察服务失败时的状态输出"],links:[["Linux Journey Init","https://labex.io/linuxjourney/courses/init"]]},
+ {id:"q1c",t:"小怪：日志追踪者",xp:30,g:20,flavor:"日志在 /var/log，别瞎猜",steps:["找到系统日志与服务日志位置","用 tail -f 实时跟踪日志","用 journalctl 查看 systemd 日志"],links:[["Linux Journey Logging","https://labex.io/linuxjourney/courses/logging"]]},
+ {id:"q1d",t:"小怪：资源监察官",xp:30,g:20,flavor:"top/free/vmstat/iostat 看懂性能",steps:["用 free 看内存（理解 cached 也算可用）","用 vmstat / iostat 看 CPU 与磁盘","用 df / du 看磁盘空间"],links:[["Linux Journey Process Utilization","https://labex.io/linuxjourney/courses/process-utilization"]]},
+ {id:"q1boss",t:"BOSS：服务排障三板斧",xp:100,g:80,boss:true,flavor:"服务起不来？独立定位 3 个常见原因",steps:["故意制造故障：端口占用 / 权限错误 / 配置路径错","每故障自己定位并修复，记录排查过程","能说出'服务起不来'的 3 个最常见原因"],links:[["The Art of Command Line 系统调试","https://github.com/jlevy/the-art-of-command-line"]]}
+],
+2:[
+ {id:"q2a",t:"小怪：IP 与 TCP/IP",xp:30,g:20,flavor:"网络世界的地图",steps:["理解 IP 地址、掩码、网关、DNS 的作用","理解 TCP/IP 四层模型","用 ip addr 看本机地址"],links:[["Linux Journey Network Basics","https://labex.io/linuxjourney/courses/network-basics"]]},
+ {id:"q2b",t:"精英怪：子网运算",xp:45,g:35,flavor:"这是云计算比赛的命门，不会必丢分",steps:["学会 /24 拆成 4 个 /26，写出网络地址/广播地址/可用IP","理解 CIDR 与 VLSM 基本概念","做 10 道手算子网题"],links:[["Linux Journey Subnetting","https://labex.io/linuxjourney/courses/subnetting"]]},
+ {id:"q2c",t:"小怪：路由与 NAT",xp:30,g:20,flavor:"包怎么走到公网，又怎么回来",steps:["理解路由表、默认路由 0.0.0.0/0","理解 NAT 与 IGW 的区别","能解释公有子网 vs 私有子网的路由差异"],links:[["Linux Journey Routing","https://labex.io/linuxjourney/courses/routing"]]},
+ {id:"q2d",t:"小怪：DNS 与排障",xp:30,g:20,flavor:"dig / ss / curl -I / traceroute",steps:["用 dig 查域名解析，用 nslookup 对照","用 ss -lntp 看监听端口","用 curl -I 与 traceroute 排查连通性"],links:[["Linux Journey Troubleshooting","https://labex.io/linuxjourney/courses/troubleshooting"]]},
+ {id:"q2boss",t:"BOSS：网络大考",xp:120,g:100,boss:true,flavor:"手算子网 + 解释公私子网路由，错了后面全崩",steps:["限时 20 分钟手算 3 道子网划分题","用自己的话画出并解释双 AZ 网络拓扑","用排障工具定位一个故意配置的连通性故障"],links:[["Linux Journey DNS","https://labex.io/linuxjourney/courses/dns"]]}
+],
+3:[
+ {id:"q3a",t:"精英怪：双 AZ VPC",xp:45,g:35,flavor:"架构分第一项：VPC 至少双可用区",steps:["在 AWS 建 VPC，跨 2 个 AZ 划公有/私有子网","配路由表、IGW、NAT，CIDR 不重叠","给 VPC 和子网按规范命名"],links:[["AWS Skill Builder","https://skillbuilder.aws/"]]},
+ {id:"q3b",t:"小怪：EC2 与 Tag",xp:35,g:25,flavor:"架构分第二项：所有 EC2 打标签",steps:["启动 EC2，用 SSH 登录","给所有 EC2 打规范 Tag（1 分最易拿）","上传 Server 二进制 + 配置文件并启动，验证返回 200"],links:[["AWS Cloud Quest","https://skillbuilder.aws/"]]},
+ {id:"q3c",t:"精英怪：ALB + 健康检查",xp:45,g:35,flavor:"架构分第三项：创建并使用负载均衡器",steps:["建 ALB + Target Group + 健康检查","把多台 EC2 挂到 Target Group","访问 ALB DNS 验证正常"],links:[["AWS Builder Labs","https://skillbuilder.aws/"]]},
+ {id:"q3d",t:"精英怪：ASG 自动伸缩",xp:50,g:40,flavor:"架构分第四项：ASG 跨双 AZ + 扩展策略",steps:["建 ASG 跨至少 2 个 AZ，设最小/最大/期望","按 CPU 或请求数配扩展策略","压测观察 5 并发上限 → 200 / 超 5 排队 → 503，验证自动扩容"],links:[["AWS Jam","https://skillbuilder.aws/"]]},
+ {id:"q3e",t:"隐藏怪：RDS + EFS + 安全监控",xp:60,g:50,flavor:"额外得分 + 20% 能力域",steps:["建 RDS(MySQL)，执行初始化 SQL，Server 连库去重","建 EFS 挂载到所有 EC2 集中日志","配 IAM Role、安全组、CloudWatch 指标与告警"],links:[]},
+ {id:"q3boss",t:"BOSS：双 AZ 高可用全套",xp:150,g:120,boss:true,flavor:"架构 5 项样例全达标",steps:["从零搭通：VPC + EC2 + ALB + ASG + RDS + EFS","按评分表逐项打勾（双AZ/Tag/ALB/ASG/RDS）","故意注入故障并修复，验证服务恢复 200"],links:[["山东省赛官方技术文件","第三届山东省职业技能大赛技术工作文件-云计算项目.pdf"]]}
+],
+4:[
+ {id:"q4a",t:"小怪：Terraform 基础",xp:35,g:25,flavor:"点按钮 → 写代码",steps:["理解 provider / resource / variable / output / state","写第一个 main.tf 并 init / plan / apply","理解 state 文件的作用与重要性"],links:[["世赛 Terraform 模板","https://github.com/mariepeachycheeks/Terraform"]]},
+ {id:"q4b",t:"精英怪：写出最小架构",xp:50,g:40,flavor:"VPC + 子网 + EC2 + ALB",steps:["用 Terraform 写一个 VPC + 2 子网","加 EC2 与 ALB 资源","terraform apply 成功且能访问"],links:[["2025 韩国世赛 Day1","https://github.com/ninejuan/2025_day1_gyeongbuk"]]},
+ {id:"q4boss",t:"BOSS：一键部署",xp:120,g:100,boss:true,flavor:"销毁后一条命令重建整套环境",steps:["terraform destroy 后 terraform apply 一键恢复","对照世赛检查清单逐项自检","解释每条 resource 对应的架构分"],links:[]}
+],
+5:[
+ {id:"q5a",t:"小怪：Docker 入门",xp:35,g:25,flavor:"镜像与容器的区别",steps:["理解 image / container / Dockerfile","跑一个容器化 Web 服务并映射端口","用 docker logs 看日志"],links:[["Linux Journey Docker","https://labex.io/linuxjourney/courses/docker"]]},
+ {id:"q5b",t:"精英怪：K8s 概念",xp:45,g:35,flavor:"Pod / Deployment / Service / Ingress",steps:["说清四者关系与各自作用","理解 Label 与 Service 选择器的关系","了解 Helm Chart 与 ArgoCD 的作用"],links:[["2025 韩国世赛检查清单","https://github.com/ninejuan/2025_day1_gyeongbuk"]]},
+ {id:"q5boss",t:"BOSS：容器服务暴露",xp:120,g:100,boss:true,flavor:"本地起服务并对外暴露",steps:["用 Docker Compose 起一个服务 + 依赖组件","配 Ingress/ALB 对外暴露并访问成功","对照世赛清单：VPC Endpoint 数量、私有模式、Container Insights"],links:[["Linux Journey Docker Compose","https://labex.io/linuxjourney/courses/docker-compose"]]}
+],
+6:[
+ {id:"q6a",t:"小怪：读评分表倒推架构",xp:35,g:25,flavor:"先知道考什么再动手",steps:["把目标赛项评分表抄成清单","画拓扑图，逐项对应服务","列出'必拿分'与'加分项'"],links:[["零基础7天冲刺官方赛制版","【零基础7天冲刺】官方赛制版.html"]]},
+ {id:"q6b",t:"精英怪：6 小时时间盒",xp:60,g:50,flavor:"严格按比赛日程模拟一次",steps:["8:30–14:30 限时完成整套题（午餐计入时间）","按 SOP 时间盒推进，不卡在一处","结束后按评分表自评"],links:[["TenkaCloud 模拟赛场","https://github.com/susumutomita/TenkaCloud"]]},
+ {id:"q6boss",t:"BOSS：架构分全绿",xp:150,g:120,boss:true,flavor:"9 项自检清单逐条打勾",steps:["双AZ/Tag/ALB/ASG/RDS/EFS/IAM/CloudWatch/故障修复全达标","不看资料复述每项为什么这么做","限时 6h 独立完成"],links:[["云计算备赛合一版","云计算备赛-零基础通关全流程（合一版）.html"]]}
+],
+7:[
+ {id:"q7a",t:"精英怪：同架构搬到 Azure",xp:60,g:50,flavor:"通杀第一步：换个平台名字变能力不变",steps:["把 VPC→VNet、ASG→VMSS、ALB→Azure LB 对照搭建","记录服务名映射表","对比两平台差异点"],links:[]},
+ {id:"q7b",t:"精英怪：同架构搬到 GCP",xp:60,g:50,flavor:"通杀第二步：再换一次",steps:["把 VPC/MIG/CLB/Cloud SQL 对照搭建","验证同样的高可用逻辑","总结平台无关的不变量"],links:[]},
+ {id:"q7boss",t:"终极大 BOSS：通杀认证",xp:300,g:300,boss:true,flavor:"拿一个完全陌生的赛项样题限时演练",steps:["找一份没看过的赛项样题（世赛/其他省赛）","2 小时内完成侦察笔记 + 架构设计 + 关键步骤","写复盘：哪些不变量帮了你、哪个映射卡住了"],links:[["世赛韩国 2025 样例","https://github.com/ninejuan/2025_day1_gyeongbuk"]]}
+]};
+
+const DAILY=[
+ {id:"d1",t:"① 番茄计划",desc:"25分钟锁一个小任务 + 写下今天要回答的问题"},
+ {id:"d2",t:"② 预览 Survey",desc:"3–5分钟看标题/结构/摘要，先建框架"},
+ {id:"d3",t:"③ 带着问题学",desc:"读/看/做，不追求一次读懂"},
+ {id:"d4",t:"④ 闭卷提取",desc:"合上资料，用自己的话写要点/做题——不能省"},
+ {id:"d5",t:"⑤ 反馈纠错",desc:"对照答案，错题立刻记录，回去重学"},
+ {id:"d6",t:"⑥ 间隔+交错",desc:"卡片按1/2/4/7/15天复习；题型混着练"}
+];
+const BADGES=[
+ {id:"b1",ic:"🗡️",nm:"初出茅庐",cond:"击败第一个小怪"},
+ {id:"b2",ic:"🛡️",nm:"网络游侠",cond:"通关网络森林"},
+ {id:"b3",ic:"🏗️",nm:"架构师",cond:"通关 AWS 主城"},
+ {id:"b4",ic:"⚒️",nm:"代码工匠",cond:"通关锻造厂"},
+ {id:"b5",ic:"☁️",nm:"编排大师",cond:"通关天空城"},
+ {id:"b6",ic:"🏆",nm:"通杀大侠",cond:"击败终极大 Boss"}
+];
+
+/* ---------- 存档 ---------- */
+const KEY="cloud_rpg_save_v1";
+let S={done:{},gold:0,kills:0,log:[],daily:{},dailyDate:""};
+try{const v=localStorage.getItem(KEY);if(v)S=Object.assign(S,JSON.parse(v))}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function today(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+if(S.dailyDate!==today()){S.daily={};S.dailyDate=today();save()}
+
+/* ---------- 计算 ---------- */
+function allQuests(){let a=[];for(const k in QUESTS)a=a.concat(QUESTS[k]);return a}
+function quest(id){return allQuests().find(q=>q.id===id)}
+function regionSolved(rid){return QUESTS[rid].every(q=>S.done[q.id])}
+function unlockedRegion(rid){if(rid===0)return true;return regionSolved(rid-1)}
+function currentRegion(){for(let i=0;i<8;i++)if(unlockedRegion(i)&&!regionSolved(i))return i;return 7}
+function totalXP(){return allQuests().reduce((s,q)=>s+(S.done[q.id]?q.xp:0),0)+Object.values(S.daily).filter(Boolean).length*5+S.log.filter(l=>l.indexOf("每日")>-1).length*0}
+function levelOf(xp){let lv=1,need=100;while(xp>=need){xp-=need;lv++;need=Math.round(need*1.4)}return {lv,xp,need}}
+function bossesDone(){let n=0;for(let r=0;r<8;r++)if(S.done[QUESTS[r][QUESTS[r].length-1].id])n++;return n}
+function addLog(t){S.log.unshift(t);if(S.log.length>30)S.log.pop()}
+
+/* ---------- 渲染 ---------- */
+function renderHero(){
+  const t=totalXP(),L=levelOf(t);
+  const rg=REGIONS[currentRegion()];
+  document.getElementById("lv").textContent=L.lv;
+  document.getElementById("xp").textContent=t;
+  document.getElementById("gold").textContent=S.gold;
+  document.getElementById("kills").textContent=Object.keys(S.done).filter(k=>!k.includes("boss")&&!k.includes("_s")).length;
+  document.getElementById("bosses").textContent=bossesDone()+"/8";
+  document.getElementById("xpbar").style.width=Math.min(100,L.xp/L.need*100)+"%";
+  document.getElementById("xpneed").textContent=(L.need-L.xp)+" EXP";
+  document.getElementById("heroName").textContent="云海学徒 · Lv."+L.lv;
+  document.getElementById("heroTitles").textContent=rg.nm+" · "+rg.title;
+}
+function renderMap(){
+  const cr=currentRegion();
+  document.getElementById("map").innerHTML=REGIONS.map(r=>{
+    const un=unlockedRegion(r.id),done=regionSolved(r.id);
+    const cls=!un?"locked":done?"done":(r.id===cr?"current":"");
+    const st=!un?"🔒 未解锁":done?"✅ 已通关":(r.id===cr?"⚔️ 当前关卡":"可挑战");
+    return `<div class="node ${cls}" data-r="${r.id}" title="${r.desc}"><span class="ic">${r.ic}</span><span class="nm">${r.nm}</span><div class="st">${st}</div><span class="badge">${done?"🏆":un?"": ""}</span></div>`;
+  }).join("");
+  document.querySelectorAll('.node').forEach(n=>n.onclick=()=>{
+    const r=+n.dataset.r;
+    if(!unlockedRegion(r))return alert("先通关前面的关卡才能解锁这里 ⚔️");
+    window._viewRegion=r;renderQuest();
+  });
+}
+function renderQuest(){
+  const r=(typeof window._viewRegion!=="undefined"?window._viewRegion:currentRegion());
+  const qs=QUESTS[r];
+  const next=qs.find(q=>!S.done[q.id]);
+  const box=document.getElementById("quest");
+  if(!next){
+    box.innerHTML=`<div class="quest"><div class="eyebrow">REGION ${r} CLEAR</div><h3>🏆 ${REGIONS[r].nm} 已通关！</h3><p class="flavor">这一关的怪全打完了，新的地图已解锁。继续下一关。</p><button class="btn" onclick="window._viewRegion=${r+1}<8?${r+1}:7;renderQuest()">前往下一关 →</button></div>`;return;
+  }
+  const steps=next.steps.map((s,i)=>`<label class="chk"><input type="checkbox" data-q="${next.id}" data-i="${i}" ${S.done[next.id+"_s"+i]?"checked":""}><span class="${S.done[next.id+"_s"+i]?"done":""}">${s}</span></label>`).join("");
+  const links=(next.links||[]).map(l=>`<a class="res" href="${l[1]}" target="_blank">🔗 ${l[0]}</a>`).join("");
+  box.innerHTML=`<div class="quest">
+    <div class="eyebrow">REGION ${r} · ${next.boss?"BOSS 战":"小怪"}</div>
+    <h3>${next.boss?"👹":"👾"} ${next.t}</h3>
+    <p class="flavor">${next.flavor}</p>
+    <div><span class="monster">经验 <b>+${next.xp}</b></span><span class="monster">金币 <b>+${next.g}</b></span>${next.boss?'<span class="monster">BOSS</span>':''}</div>
+    <div class="steps">${steps}</div>
+    <div>${links}</div>
+    <button class="btn" id="atk" ${allStepsDone(next)?"":"disabled"}>⚔️ 击败它，领取奖励</button>
+    <p class="mut" style="color:var(--m);font-size:12px">把上面每一步都勾完才能攻击。${allStepsDone(next)?"":"还差 "+undoneCount(next)+" 步"}</p>
+  </div>`;
+  document.querySelectorAll('input[data-q]').forEach(c=>c.onchange=()=>{
+    const id=c.dataset.q+"_s"+c.dataset.i;
+    if(c.checked)S.done[id]=true;else delete S.done[id];
+    save();renderQuest();
+  });
+  document.getElementById("atk").onclick=()=>{
+    S.done[next.id]=true;S.gold+=next.g;S.kills++;
+    addLog("["+today()+"] 击败「"+next.t+"」 +"+next.xp+" EXP +"+next.g+"G"+(next.boss?" 👹BOSS":""));
+    save();renderAll();
+  };
+}
+function allStepsDone(q){return q.steps.every((_,i)=>S.done[q.id+"_s"+i])}
+function undoneCount(q){return q.steps.filter((_,i)=>!S.done[q.id+"_s"+i]).length}
+function renderDaily(){
+  document.getElementById("daily").innerHTML=DAILY.map(d=>`<div class="dcard"><label class="chk"><input type="checkbox" data-d="${d.id}" ${S.daily[d.id]?"checked":""}><span class="${S.daily[d.id]?"done":""}">${d.t}</span></label><small>${d.desc}</small></div>`).join("");
+  document.querySelectorAll('input[data-d]').forEach(c=>c.onchange=()=>{
+    if(c.checked){S.daily[c.dataset.d]=true;S.gold+=5;addLog("["+today()+"] 每日副本「"+DAILY.find(d=>d.id===c.dataset.d).t+"」 +5 EXP")}
+    else delete S.daily[c.dataset.d];
+    save();renderAll();
+  });
+}
+function renderBadges(){
+  const t=totalXP(),b=bossesDone();
+  const cond=[Object.keys(S.done).length>0,regionSolved(2),regionSolved(3),regionSolved(4),regionSolved(5),b>=8];
+  document.getElementById("badges").innerHTML=BADGES.map((x,i)=>`<div class="badge ${cond[i]?'on':''}">${x.ic} ${x.nm}<small style="display:block;color:var(--m)">${x.cond}</small></div>`).join("");
+}
+function renderLog(){document.getElementById("log").innerHTML=S.log.length?S.log.map(l=>l.replace(/EXP/g,'<b>EXP</b>')).join("<br>"):"战斗日志空空如也，去打第一只怪吧 ⚔️"}
+function renderAll(){renderHero();renderMap();renderQuest();renderDaily();renderBadges();renderLog()}
+function resetProgress(){if(!confirm("清空全部进度，从 Lv.1 重来？"))return;try{localStorage.removeItem(KEY)}catch(e){};location.reload()}
+renderAll();
+</script>
+</body>
+</html>

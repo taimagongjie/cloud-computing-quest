@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>零基础学习主线 · 从不会到能比赛</title>
+<style>
+:root{--bg:#0f1115;--s:#171a21;--s2:#1e222b;--b:#2a2f3a;--t:#e8e5de;--m:#8b93a1;--a:#e8a33d;--a2:#4fb0a5;--g:#62b47a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.9 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:34px 22px 90px}
+h1{font:800 32px/1.25 "Noto Serif SC",serif;margin:0 0 6px}
+.sub{color:var(--m);font-size:14px;margin:0 0 18px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px}
+.toc a{font-size:13px;color:var(--t);background:var(--s);border:1px solid var(--b);border-radius:999px;padding:5px 13px;text-decoration:none}
+.toc a:hover{border-color:var(--a);color:var(--a)}
+h2{font-size:21px;margin:48px 0 12px;color:var(--a);display:flex;align-items:center;gap:10px}
+h2 .no{font:700 13px/1 ui-monospace,Consolas,monospace;color:#16110a;background:var(--a);border-radius:6px;padding:4px 8px}
+h3{font-size:16px;margin:22px 0 8px;color:var(--t)}
+p{margin:8px 0}
+.goal{background:color-mix(in srgb,var(--a2) 10%,transparent);border-left:4px solid var(--a2);border-radius:8px;padding:10px 16px;margin:10px 0;font-size:14px}
+.goal b{color:var(--a2)}
+.note{background:color-mix(in srgb,var(--a) 8%,transparent);border-left:4px solid var(--a);border-radius:8px;padding:10px 16px;margin:10px 0;font-size:14px}
+.note b{color:var(--a)}
+code{background:var(--s2);padding:2px 6px;border-radius:4px;color:var(--a2);font-family:Consolas,monospace;font-size:13px}
+pre{background:#0a0c10;border:1px solid var(--b);border-radius:10px;padding:14px 16px;overflow:auto;color:#cfe8d8;font:13px/1.7 Consolas,monospace}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+th,td{border:1px solid var(--b);padding:8px 11px;text-align:left;vertical-align:top}
+th{background:var(--s2)}
+label.chk{display:flex;align-items:flex-start;gap:9px;cursor:pointer;user-select:none;margin:6px 0;font-size:14px}
+label.chk input{accent-color:var(--g);width:17px;height:17px;cursor:pointer;flex:0 0 auto;margin-top:4px}
+.done{text-decoration:line-through;color:var(--m)}
+details{background:var(--s);border:1px solid var(--b);border-radius:9px;padding:10px 14px;margin:10px 0}
+details summary{cursor:pointer;color:var(--a2);font-weight:600;font-size:14px}
+details p{margin:8px 0 0;font-size:14px}
+a{color:var(--a2)}
+.res{display:inline-block;background:var(--s);border:1px solid var(--b);border-radius:8px;padding:6px 11px;color:var(--t);text-decoration:none;font-size:13px;margin:3px 5px 3px 0}
+.res:hover{border-color:var(--a)}
+.prog{height:9px;background:var(--s2);border-radius:99px;overflow:hidden;margin:8px 0 3px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--a),var(--g));width:0;transition:.3s}
+.mut{color:var(--m);font-size:13px}
+footer{margin-top:56px;border-top:1px solid var(--b);padding-top:16px;color:var(--m);font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>零基础学习主线</h1>
+<p class="sub">从「没碰过 Linux」到「能参加云计算比赛」的一条直线路径。每一步先学知识，再动手，最后自测。进度自动保存。</p>
+
+<div class="prog"><i id="bar"></i></div>
+<p class="mut">学习进度：<b id="pct" style="color:var(--a)">0%</b>（勾选后自动保存到本机浏览器）</p>
+
+<nav class="toc">
+<a href="#s0">0 准备</a><a href="#s1">1 命令行</a><a href="#s2">2 权限用户</a><a href="#s3">3 进程服务日志</a>
+<a href="#s4">4 网络</a><a href="#s5">5 SSH</a><a href="#s6">6 AWS 入门</a><a href="#s7">7 AWS 核心服务</a>
+<a href="#s8">8 高可用实战</a><a href="#s9">9 故障排除</a><a href="#s10">10 比赛模拟</a>
+</nav>
+
+<!-- ================= 0 ================= -->
+<h2 id="s0"><span class="no">0</span>准备：认识你将要用的东西</h2>
+<div class="goal"><b>目标：</b>知道 Linux 是什么、终端是什么，并且能打开一个可用的终端。</div>
+<h3>核心知识</h3>
+<ul>
+<li><b>Linux</b>：一套操作系统（内核名叫 Linux）。比赛里你远程登录的服务器几乎都是 Linux。</li>
+<li><b>终端（terminal）</b>：一个窗口，你输入命令，系统执行并返回文字结果。</li>
+<li><b>Shell</b>：终端里负责解释命令的程序，最常见的是 bash。</li>
+<li><b>提示符</b>：类似 <code>[user@host ~]$</code>，表示「等你输入」。</li>
+</ul>
+<h3>动手：打开一个终端</h3>
+<pre>方法一（Windows 自带）：安装 WSL2  →  开始菜单搜 "Ubuntu" 打开
+方法二（零安装）：浏览器打开 https://labex.io/playgrounds/linux 在线终端</pre>
+<label class="chk"><input type="checkbox"><span>我打开了终端，看到了提示符</span></label>
+<label class="chk"><input type="checkbox"><span>我执行了 <code>whoami</code> 和 <code>pwd</code>，知道它们的含义（当前用户 / 当前目录）</span></label>
+<details><summary>自测：终端和 Shell 的区别？</summary><p>终端是「窗口」，Shell 是窗口里解释命令的「程序」。窗口负责显示，Shell 负责执行。</p></details>
+<div><a class="res" href="https://labex.io/linuxjourney/courses/getting-started">Linux Journey · Getting Started</a></div>
+
+<!-- ================= 1 ================= -->
+<h2 id="s1"><span class="no">1</span>命令行与文件</h2>
+<div class="goal"><b>目标：</b>不查资料就能完成常见文件操作，并能读懂 <code>ls -l</code> 的每一列。</div>
+<h3>核心命令（背下来）</h3>
+<table>
+<tr><th>命令</th><th>作用</th><th>例子</th></tr>
+<tr><td><code>pwd</code></td><td>显示当前目录</td><td><code>pwd</code></td></tr>
+<tr><td><code>ls</code></td><td>列文件</td><td><code>ls -la</code></td></tr>
+<tr><td><code>cd</code></td><td>切换目录</td><td><code>cd /var/log</code>、<code>cd ..</code>、<code>cd -</code></td></tr>
+<tr><td><code>mkdir</code> / <code>rmdir</code></td><td>建/删目录</td><td><code>mkdir -p a/b/c</code></td></tr>
+<tr><td><code>touch</code></td><td>建空文件</td><td><code>touch test.txt</code></td></tr>
+<tr><td><code>cp</code> / <code>mv</code> / <code>rm</code></td><td>复制 / 移动改名 / 删除</td><td><code>cp a.txt b.txt</code>、<code>rm -r 目录</code></td></tr>
+<tr><td><code>cat</code> / <code>less</code></td><td>看文件全部 / 分页看</td><td><code>less /etc/hosts</code>（q 退出）</td></tr>
+<tr><td><code>head</code> / <code>tail</code></td><td>看头 / 看尾</td><td><code>tail -f app.log</code>（实时跟踪）</td></tr>
+<tr><td><code>grep</code></td><td>按关键字过滤</td><td><code>grep error app.log</code></td></tr>
+<tr><td><code>find</code></td><td>按名字找文件</td><td><code>find / -name "*.conf"</code></td></tr>
+<tr><td><code>|</code> 管道</td><td>把上一条的输出给下一条</td><td><code>cat app.log | grep error</code></td></tr>
+<tr><td><code>&gt;</code> / <code>&gt;&gt;</code></td><td>覆盖 / 追加输出到文件</td><td><code>ls &gt; list.txt</code></td></tr>
+<tr><td><code>man</code></td><td>看命令手册</td><td><code>man ls</code>（q 退出）</td></tr>
+</table>
+<h3>动手练习</h3>
+<pre>cd ~
+mkdir -p practice/logs && cd practice
+echo "hello" > a.txt
+cp a.txt b.txt
+cat b.txt
+echo "error: disk full" >> logs/app.log
+grep error logs/app.log
+ls -l</pre>
+<label class="chk"><input type="checkbox"><span>我完成了上面的练习</span></label>
+<label class="chk"><input type="checkbox"><span>我能解释 <code>ls -l</code> 输出里每一列（权限、链接数、属主、属组、大小、时间、名字）</span></label>
+<label class="chk"><input type="checkbox"><span>我知道 <code>&gt;</code> 和 <code>&gt;&gt;</code> 的区别</span></label>
+<details><summary>自测：为什么 <code>cat app.log | grep error</code> 等价于 <code>grep error app.log</code>？</summary><p>管道把前一个命令的输出当作后一个命令的输入；grep 既能读文件也能读输入，两者效果相同。管道更适合接多个命令。</p></details>
+<div><a class="res" href="https://labex.io/linuxjourney/courses/command-line">Linux Journey · Command Line</a><a class="res" href="https://github.com/jlevy/the-art-of-command-line">The Art of Command Line</a></div>
+
+<!-- ================= 2 ================= -->
+<h2 id="s2"><span class="no">2</span>权限与用户</h2>
+<div class="goal"><b>目标：</b>看懂 <code>-rwxr-xr--</code>，会用 chmod/chown，知道 sudo 是什么。</div>
+<h3>核心知识</h3>
+<ul>
+<li>三类人：<b>u</b> 属主、<b>g</b> 属组、<b>o</b> 其他人；三种权：<b>r</b> 读 4、<b>w</b> 写 2、<b>x</b> 执行 1。</li>
+<li><code>755</code> = rwxr-xr-x；<code>644</code> = rw-r--r--；<code>600</code> 只有自己能读写（密钥文件常用）。</li>
+<li><b>sudo</b>：以管理员（root）身份执行一条命令。</li>
+<li><b>为什么重要</b>：比赛里「服务起不来」十有八九是权限或属主问题。</li>
+</ul>
+<h3>动手练习</h3>
+<pre>cd ~/practice
+chmod 600 a.txt && ls -l a.txt
+chmod 755 a.txt && ls -l a.txt
+sudo whoami        # 输出应为 root
+id                 # 看自己的用户/组</pre>
+<label class="chk"><input type="checkbox"><span>我能不查资料把 <code>644</code> 写成 <code>rw-r--r--</code></span></label>
+<label class="chk"><input type="checkbox"><span>我知道 SSH 密钥为什么必须是 <code>600</code></span></label>
+<details><summary>自测：为什么 SSH 拒绝使用权限 777 的私钥？</summary><p>私钥是可被任何用户读取的，SSH 认为不安全而拒绝。chmod 600 后即可。</p></details>
+<div><a class="res" href="https://labex.io/linuxjourney/courses/permissions">Linux Journey · Permissions</a></div>
+
+<!-- ================= 3 ================= -->
+<h2 id="s3"><span class="no">3</span>进程、服务与日志</h2>
+<div class="goal"><b>目标：</b>能看出「谁在占资源」，能启动/停止服务，能从日志里找原因。</div>
+<h3>核心知识</h3>
+<table>
+<tr><th>命令</th><th>作用</th></tr>
+<tr><td><code>ps aux</code></td><td>列出所有进程</td></tr>
+<tr><td><code>top</code> / <code>htop</code></td><td>实时看 CPU/内存占用</td></tr>
+<tr><td><code>kill PID</code> / <code>pkill 名字</code></td><td>结束进程</td></tr>
+<tr><td><code>systemctl status 服务</code></td><td>看服务状态、最近日志</td></tr>
+<tr><td><code>systemctl start/stop/restart/enable 服务</code></td><td>管理服务</td></tr>
+<tr><td><code>ss -lntp</code></td><td>看哪些端口在监听、被谁监听</td></tr>
+<tr><td><code>tail -f /var/log/syslog</code> / <code>journalctl -u 服务</code></td><td>看日志</td></tr>
+<tr><td><code>df -h</code> / <code>du -sh *</code> / <code>free -h</code></td><td>磁盘 / 目录大小 / 内存</td></tr>
+</table>
+<h3>动手练习（故障三板斧）</h3>
+<pre># 1) 端口被占：启动一个监听 8080 的程序，再启动第二个 → 报错
+python3 -m http.server 8080 &
+python3 -m http.server 8080          # 会失败：Address already in use
+ss -lntp | grep 8080                 # 找到占用的 PID
+kill <PID>
+# 2) 权限问题：把配置文件改成 000 再起服务 → 失败
+# 3) 配置路径错：故意写错路径启动 → 看日志报错</pre>
+<label class="chk"><input type="checkbox"><span>我成功定位并解决了「端口被占用」</span></label>
+<label class="chk"><input type="checkbox"><span>我至少看过一次 journalctl 或 /var/log 里的真实错误日志</span></label>
+<details><summary>自测：服务起不来的三个最常见原因？</summary><p>端口被占用、文件权限/属主不对、配置文件路径或内容错误。都从日志和 status 里确认。</p></details>
+<div><a class="res" href="https://labex.io/linuxjourney/courses/processes">Linux Journey · Processes</a><a class="res" href="https://labex.io/linuxjourney/courses/logging">Logging</a></div>
+
+<!-- ================= 4 ================= -->
+<h2 id="s4"><span class="no">4</span>网络基础（比赛命门）</h2>
+<div class="goal"><b>目标：</b>能手算子网，能解释「公有子网 vs 私有子网」，能用工具排查连通性。</div>
+<h3>核心知识</h3>
+<ul>
+<li><b>IP 地址</b>：网络里的门牌号，如 <code>192.168.1.10</code>。</li>
+<li><b>子网掩码 / CIDR</b>：<code>/24</code> = 掩码 <code>255.255.255.0</code>，表示前 24 位是网络号。</li>
+<li><b>地址数</b>：<code>/24</code> 有 256 个地址（254 个可用，去掉网络地址和广播地址）；<code>/16</code> 有 65536 个。</li>
+<li><b>网关</b>：出子网必须经过的那个地址（常是子网第一个可用地址）。</li>
+<li><b>DNS</b>：域名 → IP 的翻译服务。</li>
+<li><b>端口</b>：一台机器上的不同服务（80 HTTP、443 HTTPS、22 SSH、3306 MySQL、8080 常用 Web）。</li>
+</ul>
+<h3>手算子网（必须练）</h3>
+<pre>10.0.0.0/16 拆成 4 个 /18？   → 2^(18-16)=4 个，每个 2^(32-18)=16384 地址
+192.168.1.0/24 里第 2 个 /26？ → 网络地址 192.168.1.64，范围 .65-.126，广播 .127
+题目：10.10.0.0/16 里，要放 2 个可用区的公有/私有子网，各给 /24，写出前 4 个子网。</pre>
+<label class="chk"><input type="checkbox"><span>我能手算任意 /24 以内的子网划分</span></label>
+<label class="chk"><input type="checkbox"><span>我能在 <a href="subnet.html">子网计算器</a> 的闯关里连续答对 3 题</span></label>
+<details><summary>参考答案（做完再看）</summary><p>10.10.1.0/24（AZ-a 公有）、10.10.11.0/24（AZ-a 私有）、10.10.2.0/24（AZ-b 公有）、10.10.12.0/24（AZ-b 私有）。命名习惯不同没关系，关键是不重叠、跨 AZ。</p></details>
+<h3>排障工具</h3>
+<pre>ip addr          # 本机地址
+ping 8.8.8.8     # 通不通（有的机器禁 ping）
+ss -lntp         # 监听端口
+curl -I http://目标   # 能否访问 Web
+dig 域名          # DNS 解析
+traceroute 目标    # 路径</pre>
+<label class="chk"><input type="checkbox"><span>我用过 ip / ss / curl / dig 各至少一次</span></label>
+<div><a class="res" href="https://labex.io/linuxjourney/courses/network-basics">Network Basics</a><a class="res" href="https://labex.io/linuxjourney/courses/subnetting">Subnetting</a><a class="res" href="subnet.html">本仓库子网计算器</a></div>
+
+<!-- ================= 5 ================= -->
+<h2 id="s5"><span class="no">5</span>SSH 远程连接</h2>
+<div class="goal"><b>目标：</b>能用密钥登录远程服务器，能传文件。</div>
+<pre>ssh -i key.pem ec2-user@1.2.3.4      # 登录
+scp -i key.pem 本地文件 ec2-user@1.2.3.4:/home/ec2-user/   # 传文件
+exit                                 # 退出</pre>
+<ul>
+<li>Windows 用 PuTTY 时需先用 puTTYGen 把 .pem 转成 .ppk；Xshell 可直接用 .pem。</li>
+<li>私钥权限必须是 600，否则 SSH 拒绝。</li>
+</ul>
+<label class="chk"><input type="checkbox"><span>我登录过一台远程 Linux（真机或本地虚拟机都算）</span></label>
+<label class="chk"><input type="checkbox"><span>我用 scp 或 WinSCP 传过一次文件</span></label>
+<div><a class="res" href="https://overthewire.org/wargames/bandit/">Bandit（每关都是 SSH 登录练习）</a></div>
+
+<!-- ================= 6 ================= -->
+<h2 id="s6"><span class="no">6</span>AWS 入门</h2>
+<div class="goal"><b>目标：</b>知道什么是云、什么是区域/可用区、会用控制台、理解 IAM 与 VPC 是什么。</div>
+<h3>核心知识</h3>
+<ul>
+<li><b>云</b>：别人建好机房和计算机，你按需租用。</li>
+<li><b>区域 Region</b>：一个地理区域（如 us-east-1）；<b>可用区 AZ</b>：区域内的独立机房，互相隔离。高可用 = 跨 AZ。</li>
+<li><b>IAM</b>：身份与权限系统。用户 / 角色（Role）/ 策略（Policy）。原则：最小权限；给 EC2 用 Role 而不是硬编码密钥。</li>
+<li><b>VPC</b>：你在云上的私有网络（自定义 IP 段），里面划子网。</li>
+</ul>
+<h3>动手</h3>
+<pre>本地模拟（不需要真账号，在 awslab 目录运行）：
+aws ec2 describe-vpcs
+aws ec2 create-vpc --cidr-block 10.0.0.0/16
+aws ec2 create-subnet --vpc-id &lt;id&gt; --cidr-block 10.0.1.0/24
+aws ec2 describe-subnets</pre>
+<label class="chk"><input type="checkbox"><span>我能解释 Region 和 AZ 的区别</span></label>
+<label class="chk"><input type="checkbox"><span>我理解为什么 EC2 应该用 IAM Role 而不是写死密钥</span></label>
+<label class="chk"><input type="checkbox"><span>我在本地模拟器里敲过 aws ec2 命令</span></label>
+<div><a class="res" href="https://skillbuilder.aws/">AWS Skill Builder</a><a class="res" href="https://docs.aws.amazon.com/vpc/">VPC 官方文档</a></div>
+
+<!-- ================= 7 ================= -->
+<h2 id="s7"><span class="no">7</span>AWS 核心服务</h2>
+<div class="goal"><b>目标：</b>能说出每个服务干什么，并在模拟器里把它们搭起来。</div>
+<table>
+<tr><th>服务</th><th>一句话</th><th>比赛里的用法</th></tr>
+<tr><td>EC2</td><td>虚拟机</td><td>部署 Server 程序</td></tr>
+<tr><td>Security Group</td><td>实例防火墙（有状态）</td><td>只放行需要的端口</td></tr>
+<tr><td>ALB + Target Group</td><td>负载均衡 + 健康检查</td><td>分发流量、剔除坏实例</td></tr>
+<tr><td>Auto Scaling Group</td><td>自动伸缩组</td><td>跨 AZ、按指标扩缩、替换坏实例</td></tr>
+<tr><td>RDS (MySQL)</td><td>托管数据库</td><td>Server 去重请求 → 额外得分</td></tr>
+<tr><td>EFS</td><td>共享文件系统</td><td>多台机器共享日志</td></tr>
+<tr><td>S3</td><td>对象存储</td><td>存文件/备份</td></tr>
+<tr><td>CloudWatch</td><td>监控与告警</td><td>看指标、报警、触发伸缩</td></tr>
+</table>
+<label class="chk"><input type="checkbox"><span>我能不看表格说出上面 8 个服务各干什么</span></label>
+<label class="chk"><input type="checkbox"><span>我在 <a href="sim.html">AWS 架构实验室</a> 里拿到 100 分</span></label>
+<label class="chk"><input type="checkbox"><span>我在 <a href="cards.html">记忆卡片</a> 里复习过这些概念</span></label>
+
+<!-- ================= 8 ================= -->
+<h2 id="s8"><span class="no">8</span>高可用架构实战</h2>
+<div class="goal"><b>目标：</b>搭出一套跨双 AZ 的完整架构，并能解释每一处为什么这么设计。</div>
+<h3>标准架构（背下来）</h3>
+<pre>用户 → ALB（公网，跨双 AZ）
+        ├─ 私有子网 AZ-a: EC2 × N（ASG）
+        └─ 私有子网 AZ-b: EC2 × N（ASG）
+              └─ RDS MySQL（多 AZ） + EFS（共享日志）
+监控：CloudWatch 指标 + 告警 → ASG 扩缩容</pre>
+<h3>动手（按顺序）</h3>
+<ol>
+<li>建 VPC + 4 个子网（公有/私有 × 双 AZ）+ IGW + NAT + 路由表。</li>
+<li>建安全组：ALB 放行 80/443；EC2 只放行来自 ALB 的端口。</li>
+<li>启动 EC2，部署一个 Web 程序（或 <code>python3 -m http.server 80</code>），全部打 Tag。</li>
+<li>建 ALB + Target Group + 健康检查，验证能访问。</li>
+<li>建 ASG（双 AZ），压测看自动扩容。</li>
+<li>建 RDS，执行初始化 SQL；建 EFS 挂日志。</li>
+<li>配 CloudWatch 告警。</li>
+</ol>
+<pre>-- RDS 初始化（必背）
+create database test;
+use test;
+create table RdsKillsTest(id varchar(255),value varchar(255));</pre>
+<label class="chk"><input type="checkbox"><span>我能画出上面的架构图</span></label>
+<label class="chk"><input type="checkbox"><span>我搭通过一次完整架构（模拟器或真 AWS）</span></label>
+<label class="chk"><input type="checkbox"><span>我能解释：为什么 ASG 必须跨 AZ？为什么健康检查重要？为什么 Server 要连 RDS？</span></label>
+
+<!-- ================= 9 ================= -->
+<h2 id="s9"><span class="no">9</span>故障排除</h2>
+<div class="goal"><b>目标：</b>面对「服务挂了」能用固定流程找到原因并修复。</div>
+<h3>固定流程（背下来）</h3>
+<pre>1. 现象：访问返回什么？（502 / 503 / 超时 / 拒绝）
+2. 分层排查：
+   网络层  → 安全组、子网路由、端口是否监听（ss -lntp）
+   系统层  → 磁盘满？（df -h）内存？（free -h）进程在吗？（ps aux）
+   服务层  → 服务状态（systemctl status）、日志（journalctl / /var/log）
+   应用层  → 配置文件、数据库连接、依赖
+3. 最小修复 → 验证（curl -I 返回 200）
+4. 记录原因，防止再犯</pre>
+<h3>常见症状对照表</h3>
+<table>
+<tr><th>症状</th><th>先查什么</th></tr>
+<tr><td>ALB 502</td><td>后端没起、Target Group 端口/路径错、健康检查失败</td></tr>
+<tr><td>ALB 503</td><td>没有健康实例；或后端队列积压（Server 并发上限）</td></tr>
+<tr><td>无法 SSH</td><td>安全组 22 端口、密钥权限 600、用户名、密钥对是否匹配</td></tr>
+<tr><td>连不上数据库</td><td>RDS 安全组是否放行、子网路由、数据库地址/密码</td></tr>
+<tr><td>磁盘满</td><td><code>df -h</code> → <code>du -sh /*</code> 找大文件 → 清理日志</td></tr>
+</table>
+<label class="chk"><input type="checkbox"><span>我在 <a href="sim.html">AWS 架构实验室</a> 的排障模式里修复过至少 3 个故障</span></label>
+<label class="chk"><input type="checkbox"><span>我能背出「现象 → 分层 → 修复 → 验证」四步</span></label>
+
+<!-- ================= 10 ================= -->
+<h2 id="s10"><span class="no">10</span>比赛模拟</h2>
+<div class="goal"><b>目标：</b>在 6 小时限时内独立完成一整套题，按评分表自检。</div>
+<ol>
+<li>用 <a href="https://github.com/susumutomita/TenkaCloud">TenkaCloud</a> 或自己设计一套题，严格 8:30–14:30 计时。</li>
+<li>做完后按评分表逐项打勾：VPC 双 AZ / EC2 Tag / ALB / ASG 双 AZ / RDS / EFS / IAM / CloudWatch / 故障修复。</li>
+<li>把这次没做到的点，补进下一次的检查清单。</li>
+</ol>
+<label class="chk"><input type="checkbox"><span>我完成过至少一次 6 小时全真模拟</span></label>
+<label class="chk"><input type="checkbox"><span>我的架构自检清单全绿</span></label>
+
+<footer>
+学习路径参考：Linux Journey · OverTheWire Bandit · The Art of Command Line · AWS Skill Builder · 官方《云计算项目技术工作文件》。<br>
+同伴页面：<a href="index.html">打怪版（可选）</a> · <a href="sim.html">AWS 模拟器</a> · <a href="subnet.html">子网计算器</a> · <a href="cards.html">记忆卡片</a> · <a href="resources.html">免费资源总汇</a>
+</footer>
+
+</div>
+<script>
+(function(){
+  var KEY="learn_progress_v1";
+  var boxes=[].slice.call(document.querySelectorAll('input[type=checkbox]'));
+  var bar=document.getElementById('bar'), pct=document.getElementById('pct');
+  function save(){
+    var vals=boxes.map(function(b){return b.checked?1:0}).join('');
+    try{localStorage.setItem(KEY,vals)}catch(e){}
+    var n=vals.split('1').length-1, total=boxes.length;
+    var p=total?Math.round(n/total*100):0;
+    bar.style.width=p+'%'; pct.textContent=p+'%';
+  }
+  try{var v=localStorage.getItem(KEY); if(v){boxes.forEach(function(b,i){b.checked=v[i]==='1'})}}catch(e){}
+  boxes.forEach(function(b){
+    b.addEventListener('change',function(){
+      var span=b.parentNode.querySelector('span');
+      if(span){ span.classList.toggle('done', b.checked) }
+      save();
+    });
+    var span=b.parentNode.querySelector('span');
+    if(span && b.checked){ span.classList.add('done') }
+  });
+  save();
+})();
+</script>
+</body>
+</html>

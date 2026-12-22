@@ -1,0 +1,143 @@
+﻿warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+======================================================================
+FILE: SCNC25_CloudComputing_TestProject.pdf PAGES: 3
+======================================================================
+ 
+ 
+ 
+ 
+TEST PROJECT 
+Cloud Computing 
+POST-SECONDARY 
+
+ 
+PROJECT 
+D1 �C Cloud Computing 
+Post-Secondary 
+Page 1 of 2 
+1 
+INTRODUCTION 
+In recent years, Cloud Computing has become a necessity for businesses across all 
+sectors and verticals. To keep a competitive edge, businesses leverage the cloud to 
+develop solutions that can handle the demands of their customers and give them a 
+positive customer experience given any load or fault scenario. There are key aspects to 
+successfully building a cloud-based solution. These include system design, deployment, 
+network design, high availability, scalability, automation, security, cost, and monitoring.  
+ 
+This test project will comprise of two separate challenges. An ��AWS GameDay�� 
+challenge that is designed to assess Competitors based on their ability to effectively and 
+securely deploy, maintain, troubleshoot and scale a web application. The second 
+challenge will be an ��AWS Jam�� challenge. This challenge is designed to assess 
+competitors troubleshooting abilities across a wide variety of AWS services. 
+2 
+DESCRIPTION OF PROJECT AND TASKS 
+Using the Jam Platform 
+ 
+You will be using the jam platform for both days of the competition.  Once the jam event 
+opens, you��ll be able to complete the challenges in any order that you wish. Once we 
+are ready to start the jam event, you will all be given an event password. This will unlock 
+your tasks for that day. The default view of the jam platform is a map. This is just a fun 
+layout but is not important for this event. You can complete any challenge in any order.  
+ 
+Once you select a challenge you will see a screen like this: 
+ 
+ 
+ 
+
+ 
+PROJECT 
+D1 �C Cloud Computing 
+Post-Secondary 
+Page 2 of 2 
+This will give you the instructions for the task, access to your account, and the ability to 
+restart the challenge if you believe you��ve broken something and cannot repair it 
+yourself. Any time to restart a Jam is time used; you will not receive this time back.  
+ 
+The jam modules can be very difficult, but all can and have been solved using only the 
+instructions given to you. However, you do have the option of revealing clues. Clues are 
+designed to help you make progress toward the final solution, but it is important to 
+remember that you will not receive full points for the module if you use a clue. 
+Determine you own strategy and be mindful of the consequences of using a clue. You 
+will be penalized for the use of clues. 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+======================================================================
+FILE: WorldSkillsAsia2025_PublicArch.pdf PAGES: 5
+======================================================================
+Cloud Computing                                                 v1.0 �C 251120 
+ 
+ 
+ 
+WorldSkills 
+Asia Taipei 2025 
+Cloud Computing 
+ 
+ 
+ 
+ 
+Public Architecture 
+2025 November 20th 
+ 
+ 
+
+Cloud Computing                                                 v1.0 �C 251120 
+Background 
+This document does not include all parts of the Test Project. Only some information 
+is disclosed to allow competitors to prepare for the competition, and it may be 
+changed on the day of the competition. More detailed explanations and diagrams will 
+be provided on the competition day. This material is for reference only and does not 
+have any official status. 
+ 
+ 
+
+Cloud Computing                                                 v1.0 �C 251120 
+Day1 
+GreenTree provides REST APIs for planting trees in cyberspace. In this challenge, you 
+will work in AWS cloud environment. As a cloud engineer, your task is to design and 
+implement the infrastructure so that the service can operate reliably and efficiently. 
+ 
+ 
+ 
+ 
+? 
+? 
+
+Cloud Computing                                                 v1.0 �C 251120 
+Day2 
+Your main task is to complete the GameDay tasks and achieve a high ranking on the 
+scoreboard. Your score, ranking and score events can be viewed in the left panel of 
+the GameDay web console. You can earn points by configuring the infrastructure, 
+handling requests, and managing Unicorn sales. Also, you must apply best practices 
+to the architecture by referring to the AWS Well-Architected Framework. 
+ 
+ 
+ 
+ 
+ 
+
+Cloud Computing                                                 v1.0 �C 251120 
+Day3 
+It consists of JAM challenges. Your main task is to complete the JAM questions. The 
+scoring factor is how many questions you solved without using any hints. 
+- 
+A data challenge �C healthcare compliance 
+- 
+A serverless challenge �C frontend web access 
+- 
+A security challenge �C Identity and Access Management 
+- 
+An automation challenge �C Server management 
+- 
+A security challenge �C Resource policy 
+- 
+A networking challenge �C Virtual Private Cloud 
+

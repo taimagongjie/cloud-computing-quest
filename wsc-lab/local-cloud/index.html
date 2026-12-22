@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>本地云实验台 · 控制台</title>
+<style>
+  :root{--navy:#232f3e;--blue:#0972d3;--bg:#f2f3f3;--line:#e3e8ea;--text:#16191f;--muted:#5f6b7a;--ok:#037f0c;--warn:#ff9900;--bad:#d91515}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--text);background:var(--bg)}
+  header{background:var(--navy);color:#fff;padding:18px 28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+  header h1{font-size:19px;font-weight:600;letter-spacing:.3px}
+  header .meta{font-size:12px;color:#b9c2cc}
+  .wrap{max-width:1180px;margin:0 auto;padding:24px 20px 80px}
+  h2{font-size:15px;margin:26px 0 12px;color:var(--muted);letter-spacing:.8px;text-transform:uppercase}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;transition:.15s;text-decoration:none;color:inherit;display:block}
+  .card:hover{border-color:var(--blue);box-shadow:0 4px 18px rgba(9,114,211,.1);transform:translateY(-1px)}
+  .card .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .card .name{font-weight:600;font-size:15px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#c9d1d9;display:inline-block}
+  .dot.ok{background:var(--ok);box-shadow:0 0 0 3px rgba(3,127,12,.15)}
+  .dot.bad{background:var(--bad)}
+  .card .addr{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--blue);margin:4px 0}
+  .card .desc{font-size:12.5px;color:var(--muted)}
+  .task{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 18px}
+  .row{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #f0f3f4}
+  .row:last-child{border-bottom:none}
+  .row input{margin-top:5px;width:16px;height:16px;accent-color:var(--blue);flex:0 0 auto}
+  .row .t{font-weight:600;font-size:13.5px}
+  .row .d{font-size:12.5px;color:var(--muted)}
+  .row.done .t{text-decoration:line-through;color:#9aa4ae}
+  .prog{height:6px;background:#eef1f2;border-radius:3px;overflow:hidden;margin:10px 0 4px}
+  .prog i{display:block;height:100%;background:var(--blue);width:0;transition:.3s}
+  pre{background:#16191f;color:#e6edf3;padding:14px 16px;border-radius:10px;overflow:auto;font:12.5px/1.7 ui-monospace,Consolas,monospace}
+  pre .c{color:#7d8590}
+  .note{background:#fffbe6;border-left:4px solid var(--warn);padding:12px 16px;border-radius:8px;font-size:13px;color:#4b3d00;margin-top:12px}
+  a.inline{color:var(--blue);text-decoration:none}
+  a.inline:hover{text-decoration:underline}
+  .badge{font-size:11px;padding:2px 8px;border-radius:10px;background:#eef1f2;color:var(--muted)}
+  .badge.ok{background:#e6f6e7;color:var(--ok)}
+</style>
+</head>
+<body>
+<header>
+  <h1>本地云实验台 · 控制台</h1>
+  <div class="meta">不用 AWS 账号 · 不花一分钱 · 全部跑在本机</div>
+</header>
+
+<div class="wrap">
+
+  <h2>环境入口</h2>
+  <div class="grid">
+    <a class="card" href="console-trainer/index.html" target="_blank">
+      <div class="top"><span class="name">控制台训练器</span><span class="dot ok" data-ping="8088"></span></div>
+      <div class="addr">点这里开始练</div>
+      <div class="desc">练 AWS 控制台操作路径，四条流程，点错扣分</div>
+    </a>
+    <a class="card" href="http://127.0.0.1:18080/" target="_blank">
+      <div class="top"><span class="name">负载均衡演示</span><span class="dot ok" data-ping="18080"></span></div>
+      <div class="addr">127.0.0.1:18080</div>
+      <div class="desc">Nginx 轮询两台后端，刷新看到 A/B 切换</div>
+    </a>
+    <a class="card" href="http://127.0.0.1:3001/" target="_blank">
+      <div class="top"><span class="name">Grafana</span><span class="dot ok" data-ping="3001"></span></div>
+      <div class="addr">127.0.0.1:3001 · admin / admin</div>
+      <div class="desc">看板与告警，对应云上的 CloudWatch</div>
+    </a>
+    <a class="card" href="http://127.0.0.1:9090/" target="_blank">
+      <div class="top"><span class="name">Prometheus</span><span class="dot ok" data-ping="9090"></span></div>
+      <div class="addr">127.0.0.1:9090</div>
+      <div class="desc">指标库，直接写 PromQL 查数据</div>
+    </a>
+    <div class="card">
+      <div class="top"><span class="name">LocalStack</span><span class="dot ok" data-ping="4566"></span></div>
+      <div class="addr">127.0.0.1:4566</div>
+      <div class="desc">AWS API 模拟：S3 / SQS / DynamoDB / Lambda / IAM</div>
+    </div>
+    <div class="card">
+      <div class="top"><span class="name">MySQL 8</span><span class="dot ok" data-ping="3306"></span></div>
+      <div class="addr">127.0.0.1:3306 · root / root123</div>
+      <div class="desc">数据库，库名 test，练主从复制用</div>
+    </div>
+    <div class="card">
+      <div class="top"><span class="name">Redis 7</span><span class="dot ok" data-ping="6379"></span></div>
+      <div class="addr">127.0.0.1:6379</div>
+      <div class="desc">缓存，练持久化与缓存策略</div>
+    </div>
+    <div class="card">
+      <div class="top"><span class="name">后端 A / B</span><span class="dot ok" data-ping="8081"></span></div>
+      <div class="addr">127.0.0.1:8081　127.0.0.1:8083</div>
+      <div class="desc">两台 httpd，直连可对比内容，用于验证负载均衡</div>
+    </div>
+  </div>
+
+  <h2>今日训练</h2>
+  <div class="prog"><i id="bar"></i></div>
+  <div style="font-size:12px;color:#5f6b7a;margin-bottom:10px" id="pct">0 / 8 已完成</div>
+  <div class="task" id="tasks"></div>
+
+  <h2>常用命令</h2>
+  <pre><span class="c"># 进目录</span>
+cd D:\Desktop\我的文件\01_云计算\wsc-cloud-lab\local-cloud
+
+<span class="c"># 看状态 / 全起 / 全停</span>
+docker compose ps
+docker compose up -d
+docker compose stop
+
+<span class="c"># 环境体检（各项是否正常）</span>
+powershell -ExecutionPolicy Bypass -File .\scripts\verify.ps1
+
+<span class="c"># 接 LocalStack 的 aws cli</span>
+$env:AWS_ACCESS_KEY_ID='test'; $env:AWS_SECRET_ACCESS_KEY='test'
+$env:AWS_DEFAULT_REGION='us-east-1'; $ep='http://127.0.0.1:4566'
+aws --endpoint-url $ep s3 ls</pre>
+
+  <div class="note">
+    <b>一个必须知道的坑</b>：Nginx 的 upstream 如果不加 <code>zone</code>，每个 worker 的轮询计数是独立的，多核机器上会一直打到第一台。加 <code>zone backend 64k;</code> 才能共享计数、真正轮询。这个坑已经在配置里修好了，改配置时别把它删掉。
+  </div>
+
+  <h2>文档</h2>
+  <div class="grid">
+    <a class="card" href="README.md" target="_blank">
+      <div class="top"><span class="name">实验台使用说明</span><span class="badge">MD</span></div>
+      <div class="desc">服务清单、命令、五个练习、本地练不到什么</div>
+    </a>
+    <a class="card" href="../../%E4%BA%91%E8%AE%A1%E7%AE%97_%E5%A4%87%E8%B5%9B%E8%B5%84%E6%96%99%E5%A4%A7%E5%85%A8/%E5%85%AC%E5%BC%80%E8%B5%9B%E9%A2%98%E5%BD%92%E6%A1%A3/%E4%BA%91%E8%AE%A1%E7%AE%97%E5%85%A8%E6%A0%88%E8%83%BD%E5%8A%9B%E5%9C%B0%E5%9B%BE.md">
+      <div class="top"><span class="name">全栈能力地图</span><span class="badge">MD</span></div>
+      <div class="desc">六大板块，每块标了必须会什么、怎么练、怎么算过关</div>
+    </a>
+    <a class="card" href="../../%E4%BA%91%E8%AE%A1%E7%AE%97_%E5%A4%87%E8%B5%9B%E8%B5%84%E6%96%99%E5%A4%A7%E5%85%A8/%E5%85%AC%E5%BC%80%E8%B5%9B%E9%A2%98%E5%BD%92%E6%A1%A3/19%E5%A4%A9%E9%80%9F%E9%80%9A%E4%BA%91%E8%AE%A1%E7%AE%97.md">
+      <div class="top"><span class="name">19 天速通计划</span><span class="badge">MD</span></div>
+      <div class="desc">覆盖 Day1–19，含每日验收标准</div>
+    </a>
+    <a class="card" href="../../%E4%BA%91%E8%AE%A1%E7%AE%97_%E5%A4%87%E8%B5%9B%E8%B5%84%E6%96%99%E5%A4%A7%E5%85%A8/%E5%85%AC%E5%BC%80%E8%B5%9B%E9%A2%98%E5%BD%92%E6%A1%A3/%E9%9B%B6%E5%9F%BA%E7%A1%80%E7%AC%AC%E4%B8%80%E5%91%A8%E6%89%8B%E6%8A%8A%E6%89%8B.md">
+      <div class="top"><span class="name">零基础第一周</span><span class="badge">MD</span></div>
+      <div class="desc">Day1–7 手把手，含 SSH 与连不上的三个原因</div>
+    </a>
+  </div>
+</div>
+
+<script>
+const TASKS = [
+  ['把「创建 VPC」流程做到 90 分', '训练器里做三遍，重点是三个为什么：为什么双 AZ、为什么数据库放私有子网、NAT 为什么烧钱'],
+  ['用 aws cli 建一个桶并传文件', 'Lab 1：先跑 scripts\\lab1-s3.ps1，然后自己不看脚本重做一遍'],
+  ['看到 Nginx 在 A/B 之间轮询', '浏览器打开 18080 连续刷新，必须交替出现'],
+  ['手动停掉一台后端看故障转移', 'docker stop lc-web1，再刷新，应该只走 B'],
+  ['用 SQS 发一条消息再取回来', 'Lab 2：理解队列的收发与可见性超时'],
+  ['在 Grafana 里建一张 CPU 或内存图', '数据源选 Prometheus，跑一条 rate() 或 node 指标'],
+  ['做一次故障注入并写出四行日记', '跑 scripts\\inject-fault.ps1，修好后按「现象/第一反应/真因/下次怎么看」写下来'],
+  ['给 MySQL 建一张表并插入数据', '对应赛题里的 create database test / create table Test']
+];
+
+const KEY='lc-tasks';
+const saved = JSON.parse(localStorage.getItem(KEY)||'[]');
+const box = document.getElementById('tasks');
+TASKS.forEach(([t,d],i)=>{
+  const el=document.createElement('label');
+  el.className='row'+(saved.includes(i)?' done':'');
+  el.innerHTML=`<input type="checkbox" ${saved.includes(i)?'checked':''}><span><span class="t">${t}</span><br><span class="d">${d}</span></span>`;
+  el.querySelector('input').addEventListener('change',e=>{
+    let s=JSON.parse(localStorage.getItem(KEY)||'[]');
+    if(e.target.checked) s.push(i); else s=s.filter(x=>x!==i);
+    localStorage.setItem(KEY,JSON.stringify(s));
+    el.classList.toggle('done',e.target.checked);
+    update();
+  });
+  box.appendChild(el);
+});
+function update(){
+  const s=JSON.parse(localStorage.getItem(KEY)||'[]');
+  document.getElementById('bar').style.width=(s.length/TASKS.length*100)+'%';
+  document.getElementById('pct').textContent=`${s.length} / ${TASKS.length} 已完成`;
+}
+update();
+</script>
+</body>
+</html>

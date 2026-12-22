@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>命令速背台 · Linux / Docker / AWS / Python</title>
+<style>
+:root{--bg:#0f1115;--s:#171a21;--s2:#1e222b;--b:#2a2f3a;--t:#e8e5de;--m:#8b93a1;--a:#e8a33d;--a2:#4fb0a5;--g:#62b47a;--r:#e0574f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.75 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:26px 18px 90px}
+h1{font-size:27px;margin:0 0 4px;letter-spacing:.5px}
+.sub{color:var(--m);font-size:13.5px;margin:0 0 16px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:9}
+.tabs button{font:inherit;font-size:14px;background:var(--s);color:var(--t);border:1px solid var(--b);border-radius:999px;padding:7px 16px;cursor:pointer}
+.tabs button.on{background:var(--a);color:#16110a;border-color:var(--a);font-weight:700}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 14px}
+.chips button{font:inherit;font-size:13px;background:transparent;color:var(--m);border:1px solid var(--b);border-radius:8px;padding:5px 12px;cursor:pointer}
+.chips button.on{background:var(--a);color:#16110a;border-color:var(--a);font-weight:700}
+.view{display:none}.view.on{display:block}
+input[type=text],input[type=search]{width:100%;background:var(--s2);border:1px solid var(--b);border-radius:9px;color:var(--t);font:inherit;padding:10px 13px;outline:none}
+input:focus{border-color:var(--a)}
+.grp{margin:22px 0 8px;font-size:14px;color:var(--a);font-weight:700;border-left:3px solid var(--a);padding-left:9px}
+.row{display:grid;grid-template-columns:minmax(150px,0.85fr) 1.5fr;gap:4px 14px;background:var(--s);border:1px solid var(--b);border-radius:9px;padding:9px 13px;margin:7px 0}
+.row .c{font-family:Consolas,"Cascadia Mono",monospace;font-size:13.5px;color:var(--a2);word-break:break-all}
+.row .d{font-size:13.5px;color:var(--t)}
+.row .e{grid-column:1/-1;font-family:Consolas,monospace;font-size:12.5px;color:var(--m);word-break:break-all}
+.row .e::before{content:"例 ";color:#5b6472}
+.star{font-size:11px;color:var(--a);letter-spacing:1px}
+.card{background:linear-gradient(160deg,var(--s2),var(--s));border:1px solid var(--b);border-radius:16px;padding:26px 22px;min-height:210px;display:flex;flex-direction:column;justify-content:center;gap:12px;cursor:pointer}
+.card .q{font-size:19px;line-height:1.6}
+.card .a{font-family:Consolas,monospace;font-size:17px;color:var(--a2);word-break:break-all;display:none}
+.card .ae{font-family:Consolas,monospace;font-size:12.5px;color:var(--m);display:none;word-break:break-all}
+.card.flip .a,.card.flip .ae{display:block}
+.card .hint{font-size:12.5px;color:var(--m)}
+.btnbar{display:flex;gap:10px;margin:14px 0 0;flex-wrap:wrap}
+.btn{font:inherit;font-size:14px;border-radius:10px;padding:10px 20px;cursor:pointer;border:1px solid var(--b);background:var(--s2);color:var(--t)}
+.btn.ok{border-color:var(--g);color:var(--g)}
+.btn.no{border-color:var(--r);color:var(--r)}
+.btn.pri{background:var(--a);border-color:var(--a);color:#16110a;font-weight:700}
+.meta{display:flex;justify-content:space-between;font-size:12.5px;color:var(--m);margin:10px 0 6px;gap:10px;flex-wrap:wrap}
+.bar{height:8px;background:var(--s2);border-radius:99px;overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--g));transition:.25s}
+.fb{border-radius:10px;padding:11px 14px;margin:12px 0 0;font-size:14px;display:none}
+.fb.on{display:block}
+.fb.good{background:rgba(98,180,122,.12);border:1px solid var(--g)}
+.fb.near{background:rgba(232,163,61,.12);border:1px solid var(--a)}
+.fb.bad{background:rgba(224,87,79,.12);border:1px solid var(--r)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin:10px 0}
+th,td{border:1px solid var(--b);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:var(--s2);font-size:13px}
+code{background:var(--s2);padding:1px 5px;border-radius:4px;color:var(--a2);font-family:Consolas,monospace;font-size:12.5px}
+.note{border-left:3px solid var(--a);background:rgba(232,163,61,.07);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:13.5px}
+.note b{color:var(--a)}
+.legend{font-size:12.5px;color:var(--m);margin:0 0 12px}
+.legend span{margin-right:14px}
+footer{margin-top:46px;border-top:1px solid var(--b);padding-top:14px;color:var(--m);font-size:12px}
+@media(max-width:640px){.row{grid-template-columns:1fr}.card .q{font-size:16px}.wrap{padding:18px 13px 80px}h1{font-size:22px}}
+@media print{body{background:#fff;color:#000}.tabs,.chips,.btnbar,.hint{display:none}.row,.note{border-color:#bbb}.row .c{color:#0a5}.card{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>命令速背台</h1>
+<p class="sub">Linux · Docker · AWS CLI · Python 四科命令全表 + 闪卡 + 默写自测，进度存在本机浏览器，随时接着练。</p>
+
+<div class="tabs">
+  <button data-v="ref" class="on">速查全表</button>
+  <button data-v="card">闪卡模式</button>
+  <button data-v="write">默写自测</button>
+  <button data-v="plan">一天计划</button>
+</div>
+
+<!-- ================= 速查 ================= -->
+<div class="view on" id="v-ref">
+  <p class="legend"><span>★★★ 必须能默写</span><span>★★ 看到认得、会用</span><span>★ 知道有这么个东西</span></p>
+  <div class="chips" id="refChips"></div>
+  <input type="search" id="q" placeholder="搜索命令或作用，例如 inspect / 端口 / 快照">
+  <p class="meta"><span id="refCount"></span><span>点任意一行可复制命令</span></p>
+  <div id="refBody"></div>
+</div>
+
+<!-- ================= 闪卡 ================= -->
+<div class="view" id="v-card">
+  <p class="legend">先看中文作用，心里想出命令，再点卡片翻面对答案。</p>
+  <div class="chips" id="cardChips"></div>
+  <p class="meta"><span id="cardPos"></span><span id="cardScore"></span></p>
+  <div class="bar"><i id="cardBar"></i></div>
+  <div class="card" id="cardBox">
+    <div class="q" id="cardQ">点下面「开始」</div>
+    <div class="a" id="cardA"></div>
+    <div class="ae" id="cardE"></div>
+    <div class="hint" id="cardHint">点卡片翻面</div>
+  </div>
+  <div class="btnbar">
+    <button class="btn pri" id="cardStart">开始 / 重开</button>
+    <button class="btn no" id="cardForget">忘了，再出现</button>
+    <button class="btn ok" id="cardKnow">记住了</button>
+  </div>
+</div>
+
+<!-- ================= 默写 ================= -->
+<div class="view" id="v-write">
+  <p class="legend">看中文作用，手打命令。Enter 提交，答对自动记进进度；卡住就点「不会，看答案」，看完接着下一题。</p>
+  <div class="chips" id="writeChips"></div>
+  <p class="meta"><span id="wPos"></span><span id="wScore"></span></p>
+  <div class="bar"><i id="wBar"></i></div>
+  <div class="card" id="wBox" style="cursor:default">
+    <div class="q" id="wQ">点下面「开始」</div>
+    <input type="text" id="wIn" placeholder="在这里输入命令，Enter 提交" style="display:none;font-family:Consolas,monospace" autocomplete="off" autocapitalize="off" spellcheck="false">
+  </div>
+  <div class="fb" id="wFb"></div>
+  <div class="btnbar">
+    <button class="btn pri" id="wStart">开始 / 重开</button>
+    <button class="btn" id="wSkip">不会，看答案</button>
+    <button class="btn" id="wNext" style="display:none">下一题 →</button>
+  </div>
+</div>
+
+<!-- ================= 计划 ================= -->
+<div class="view" id="v-plan">
+  <div class="note"><b>一天怎么背：</b>全表共 <b id="statAll">—</b> 条，其中 ★★★ <b id="statLv3">—</b> 条——只有这 <b id="statLv3b">—</b> 条要求你「不看提示默写出来」，按科目拆成四批，每批 45–55 条。★★ 和 ★ 只要看到能认、知道去哪查就行。先把 ★★★ 全过一遍，再用默写模式刷三轮，最后用速查表全表扫一遍兜底。</div>
+  <table>
+    <tr><th style="width:120px">时间</th><th>做什么</th><th style="width:150px">怎么算过关</th></tr>
+    <tr><td>07:30–08:00</td><td>打开 WSL 或云服务器，把速查表 Linux 第一组照着敲一遍（不求记住，只求手感）</td><td>能自己连上终端</td></tr>
+    <tr><td>08:00–10:00</td><td><b>Linux 上</b>：文件目录 + 文本处理（grep/sed/awk/tar/重定向），约 40 条 ★★★</td><td>闪卡 ★★★ 正确率 ≥ 80%</td></tr>
+    <tr><td>10:00–11:20</td><td><b>Linux 下</b>：权限用户 + 进程服务日志 + 网络排查，剩下约 24 条</td><td>能把「服务起不来」四步排查背出来</td></tr>
+    <tr><td>11:20–12:00</td><td>默写模式：Linux 全科刷一遍，错的记在纸上</td><td>错题 ≤ 10 条</td></tr>
+    <tr><td>13:30–15:00</td><td><b>Docker</b>：run 的常用参数 → ps/logs/exec → Dockerfile → compose，40 条 ★★★</td><td>能凭空写一个 nginx 的 run 命令</td></tr>
+    <tr><td>15:00–16:30</td><td><b>AWS CLI</b>：configure → EC2 → 安全组 → ELB/ASG → S3 → RDS，46 条 ★★★</td><td>能写出一条带 --query 的 describe</td></tr>
+    <tr><td>16:30–18:00</td><td><b>Python</b>：语法骨架 + 文件/json + boto3 三连，55 条 ★★★</td><td>能写 for + dict + with open</td></tr>
+    <tr><td>19:30–21:00</td><td>四科闪卡全部过一遍，只留「忘了」的重刷</td><td>四科进度条都 ≥ 85%</td></tr>
+    <tr><td>21:00–22:00</td><td>限时默写 100 题挑战（只选 ★★★），错题抄 3 遍</td><td>正确率 ≥ 90%</td></tr>
+    <tr><td>睡前 15 分钟</td><td>速查表从 Linux 划到 Python，只扫 ★★★</td><td>第二天早上还能想起 7 成</td></tr>
+  </table>
+  <div class="note"><b>背命令的唯一有效方法：</b>遮住右边 → 嘴念一遍 → 手敲一遍 → 立刻回车看结果。只看不敲，一天下来一个也记不住。</div>
+  <div class="btnbar"><button class="btn" onclick="window.print()">打印 / 存 PDF</button><button class="btn no" id="resetAll">清空我的背诵进度</button></div>
+</div>
+
+<footer>进度保存在本机 localStorage。换浏览器或清缓存会丢，重要错题请顺手记纸上。</footer>
+</div>
+
+<script>
+/* ================= 数据 ================= */
+const DB=[];
+DB.push({key:"linux",name:"Linux",color:"#4fb0a5",groups:[
+{g:"文件与目录",items:[
+{c:"pwd",d:"显示当前所在目录",e:"pwd",lv:3},
+{c:"ls -l",d:"详细列表：权限、属主、大小、时间",e:"ls -l /etc",lv:3},
+{c:"ls -lh",d:"详细列表，大小用人看得懂的单位",e:"ls -lh /var/log",lv:3},
+{c:"ls -la",d:"连隐藏文件（. 开头）一起列出",e:"ls -la ~",lv:3},
+{c:"ls -lt",d:"按修改时间倒序，最新的在最上面",e:"ls -lt",lv:2},
+{c:"ls -lR",d:"递归列出所有子目录内容",e:"ls -lR /etc/nginx",lv:1},
+{c:"cd /etc/nginx",d:"切换到指定目录（绝对路径）",e:"cd /etc/nginx",lv:3},
+{c:"cd ~",d:"回到自己的家目录",e:"cd ~",lv:3},
+{c:"cd -",d:"回到上一次所在的目录",e:"cd -",lv:2},
+{c:"cd ..",d:"回到上一级目录",e:"cd ../..",lv:3},
+{c:"tree -L 2",d:"树形展示两层目录结构",e:"tree -L 2 /etc",lv:2},
+{c:"stat 文件",d:"看文件详细属性：inode、三个时间戳",e:"stat /etc/passwd",lv:2},
+{c:"file 文件",d:"判断文件真实类型（不看后缀）",e:"file /bin/ls",lv:2},
+{c:"du -sh 目录",d:"目录总占用大小",e:"du -sh /var/log",lv:3},
+{c:"du -h --max-depth=1",d:"看每个子目录各占多少",e:"du -h --max-depth=1 /var",lv:2},
+{c:"df -h",d:"各分区使用率（磁盘满没满）",e:"df -h",lv:3},
+{c:"df -i",d:"inode 使用率（小文件太多也会满）",e:"df -i",lv:2},
+{c:"find / -name \"*.log\"",d:"按名字全盘查找文件",e:"find /var -name \"*.log\"",lv:3},
+{c:"find /var -type f -size +100M",d:"找出大于 100M 的大文件",e:"find / -type f -size +100M",lv:2},
+{c:"find . -name \"*.tmp\" -delete",d:"找到后直接删除",e:"find /tmp -name \"*.tmp\" -delete",lv:2},
+{c:"locate 文件名",d:"从索引库快速查找（需 updatedb）",e:"locate nginx.conf",lv:1},
+{c:"lsblk",d:"块设备树，看机器挂了几块盘",e:"lsblk",lv:2},
+{c:"mount",d:"查看已挂载的文件系统",e:"mount | grep xfs",lv:1},
+{c:"free -h",d:"内存和 swap 使用情况",e:"free -h",lv:3},
+{c:"uname -a",d:"内核版本与系统架构",e:"uname -a",lv:3},
+{c:"cat /etc/os-release",d:"看发行版名称和版本号",e:"cat /etc/os-release",lv:3},
+{c:"uptime",d:"运行时长 + 1/5/15 分钟平均负载",e:"uptime",lv:2},
+{c:"lscpu",d:"CPU 型号、核数、架构",e:"lscpu",lv:2},
+{c:"hostnamectl",d:"主机名与系统概要",e:"hostnamectl",lv:1}
+]},
+{g:"文件操作与文本处理",items:[
+{c:"touch 文件",d:"新建空文件或更新时间戳",e:"touch /tmp/a.txt",lv:3},
+{c:"mkdir -p a/b/c",d:"递归创建多级目录",e:"mkdir -p /data/app/logs",lv:3},
+{c:"cp -r 源 目标",d:"递归复制目录",e:"cp -r /etc/nginx /tmp/",lv:3},
+{c:"cp -a 源 目标",d:"复制并保留权限、属主、时间",e:"cp -a /etc/nginx /tmp/",lv:2},
+{c:"mv 源 目标",d:"移动文件，或就地改名",e:"mv a.conf b.conf",lv:3},
+{c:"rm -f 文件",d:"强制删除文件，不提示",e:"rm -f /tmp/a.txt",lv:3},
+{c:"rm -rf 目录",d:"递归强删目录，删了就没了",e:"rm -rf /tmp/old",lv:3},
+{c:"ln -s 目标 链接名",d:"建软链接（相当于快捷方式）",e:"ln -s /opt/app/bin/app /usr/local/bin/app",lv:2},
+{c:"cat 文件",d:"把整个文件打到屏幕上",e:"cat /etc/hosts",lv:3},
+{c:"head -n 20 文件",d:"看前 20 行",e:"head -n 20 app.log",lv:3},
+{c:"tail -n 50 文件",d:"看后 50 行",e:"tail -n 50 app.log",lv:3},
+{c:"tail -f 日志",d:"实时跟踪追加内容（看日志必备）",e:"tail -f /var/log/messages",lv:3},
+{c:"tail -F 日志",d:"跟踪日志，文件被轮转后仍继续跟",e:"tail -F /var/log/nginx/access.log",lv:2},
+{c:"less 文件",d:"分页浏览，/ 搜索，q 退出",e:"less /var/log/messages",lv:3},
+{c:"wc -l 文件",d:"统计行数",e:"wc -l access.log",lv:3},
+{c:"grep -n \"关键词\" 文件",d:"搜索并显示行号",e:"grep -n error app.log",lv:3},
+{c:"grep -rn \"关键词\" 目录",d:"递归搜目录下所有文件，带行号",e:"grep -rn \"listen\" /etc/nginx",lv:3},
+{c:"grep -i",d:"搜索时忽略大小写",e:"grep -i error app.log",lv:2},
+{c:"grep -v",d:"反向匹配，排除匹配到的行",e:"grep -v \"^#\" nginx.conf",lv:2},
+{c:"grep -c",d:"只输出匹配的行数",e:"grep -c error app.log",lv:2},
+{c:"grep -E \"a|b\"",d:"用扩展正则，竖线表示或",e:"grep -E \"ERROR|WARN\" app.log",lv:2},
+{c:"sed -n '1,10p' 文件",d:"打印第 1 到 10 行",e:"sed -n '10,20p' app.log",lv:3},
+{c:"sed -i 's/旧/新/g' 文件",d:"原地批量替换（-i 直接改文件）",e:"sed -i 's/8080/80/g' nginx.conf",lv:3},
+{c:"awk '{print $1}'",d:"按空白切列，取第一列",e:"awk '{print $1}' access.log",lv:3},
+{c:"awk -F: '{print $1}' /etc/passwd",d:"用冒号当分隔符，取第一列（用户名）",e:"awk -F: '{print $1}' /etc/passwd",lv:3},
+{c:"awk '$3>100 {print $1}'",d:"按条件过滤后再打印指定列",e:"awk '$9>500 {print $7}' access.log",lv:2},
+{c:"cut -d: -f1",d:"按分隔符切出指定字段",e:"cut -d: -f1 /etc/passwd",lv:2},
+{c:"sort -n",d:"按数值排序（-rn 倒序）",e:"sort -rn nums.txt",lv:3},
+{c:"sort -k2 -t:",d:"按第二列、以冒号分隔排序",e:"sort -t: -k3 -n /etc/passwd",lv:1},
+{c:"uniq -c",d:"相邻去重并计数（要先 sort）",e:"awk '{print $1}' access.log | sort | uniq -c | sort -rn",lv:3},
+{c:"tr 'a-z' 'A-Z'",d:"字符级替换，常用来转大小写",e:"echo hello | tr 'a-z' 'A-Z'",lv:2},
+{c:"xargs -I{}",d:"把上一段输出拼进命令参数里",e:"find /tmp -name \"*.log\" | xargs -I{} rm -f {}",lv:2},
+{c:"tee -a 文件",d:"同时输出到屏幕和文件（追加）",e:"echo hi | tee -a note.txt",lv:2},
+{c:"diff 文件1 文件2",d:"比较两个文件差异",e:"diff a.conf b.conf",lv:2},
+{c:"echo 内容 > 文件",d:"覆盖写入",e:"echo \"listen 80;\" > a.conf",lv:3},
+{c:"echo 内容 >> 文件",d:"追加写入（不覆盖原内容）",e:"echo \"nameserver 8.8.8.8\" >> /etc/resolv.conf",lv:3},
+{c:"命令 > out.log 2>&1",d:"标准输出和错误都写进同一个文件",e:"./app > /tmp/app.log 2>&1 &",lv:3},
+{c:"命令 > /dev/null 2>&1",d:"丢弃全部输出，只看退出码",e:"systemctl restart nginx > /dev/null 2>&1",lv:3},
+{c:"wget URL",d:"直接下载文件到当前目录",e:"wget https://example.com/a.tar.gz",lv:3},
+{c:"curl -O URL",d:"下载并保留远端的文件名",e:"curl -O https://example.com/a.tar.gz",lv:2},
+{c:"curl -I URL",d:"只看 HTTP 响应头（验证服务通不通）",e:"curl -I http://127.0.0.1",lv:2},
+{c:"curl -s -o /dev/null -w \"%{http_code}\" URL",d:"只打印 HTTP 状态码",e:"curl -s -o /dev/null -w \"%{http_code}\" http://127.0.0.1",lv:2},
+{c:"curl -X POST -H -d",d:"发 POST 请求，带 JSON 头和请求体",e:"curl -X POST -H \"Content-Type: application/json\" -d '{\"a\":1}' http://127.0.0.1/api",lv:2},
+{c:"tar -czf 包名.tar.gz 目录",d:"打包并 gzip 压缩",e:"tar -czf site.tar.gz /var/www/html",lv:3},
+{c:"tar -xzf 包名.tar.gz",d:"解压 tar.gz",e:"tar -xzf site.tar.gz -C /opt",lv:3},
+{c:"tar -tzf 包名.tar.gz",d:"只看包里有什么，不解压",e:"tar -tzf site.tar.gz",lv:2},
+{c:"zip -r 包名.zip 目录",d:"打成 zip",e:"zip -r site.zip /var/www/html",lv:2},
+{c:"unzip 包名.zip -d 目标",d:"解压 zip 到指定目录",e:"unzip site.zip -d /opt",lv:2},
+{c:"md5sum 文件",d:"算 MD5 校验和，验证文件有没有坏",e:"md5sum a.tar.gz",lv:1},
+{c:"sha256sum 文件",d:"算 SHA256 校验和",e:"sha256sum a.tar.gz",lv:1}
+]},
+{g:"权限与用户",items:[
+{c:"chmod 755 文件",d:"数字法设权限：属主 rwx、其他 r-x",e:"chmod 755 start.sh",lv:3},
+{c:"chmod +x 脚本",d:"给脚本加可执行权限",e:"chmod +x /opt/app/start.sh",lv:3},
+{c:"chmod -R 644 目录",d:"递归改权限（644 是普通文件标配）",e:"chmod -R 644 /var/www/html",lv:2},
+{c:"chown 用户:组 文件",d:"改属主和属组",e:"chown nginx:nginx /var/www/html",lv:3},
+{c:"chown -R 用户:组 目录",d:"递归改属主属组（放网页最常见）",e:"chown -R ec2-user:ec2-user /var/www",lv:3},
+{c:"umask 022",d:"默认权限掩码，决定新建文件权限",e:"umask",lv:1},
+{c:"id",d:"看自己的 uid、gid 和所属附加组",e:"id",lv:2},
+{c:"whoami",d:"当前登录用户名",e:"whoami",lv:3},
+{c:"w",d:"当前有谁在线、在干什么",e:"w",lv:1},
+{c:"useradd -m -s /bin/bash 用户",d:"建用户并给家目录和 shell",e:"useradd -m -s /bin/bash tom",lv:2},
+{c:"passwd 用户",d:"改密码",e:"passwd tom",lv:2},
+{c:"usermod -aG 组 用户",d:"把用户追加进组（-a 不能漏）",e:"usermod -aG wheel tom",lv:3},
+{c:"groups 用户",d:"看用户属于哪些组",e:"groups tom",lv:1},
+{c:"userdel -r 用户",d:"删用户并删家目录",e:"userdel -r tom",lv:1},
+{c:"groupadd 组名",d:"新建用户组",e:"groupadd dev",lv:1},
+{c:"su - root",d:"切换成 root，连环境变量一起切",e:"su - root",lv:2},
+{c:"sudo -i",d:"提权到 root 交互 shell",e:"sudo -i",lv:3},
+{c:"visudo",d:"改 sudoers，自带语法检查",e:"visudo",lv:1},
+{c:"setfacl -m u:用户:rw 文件",d:"给单个用户单独授权（ACL）",e:"setfacl -m u:tom:rw /data/a.txt",lv:1},
+{c:"chattr +i 文件",d:"加不可变位，root 也改不动",e:"chattr +i /etc/passwd",lv:1}
+]},
+{g:"进程、服务与日志",items:[
+{c:"ps aux",d:"列出所有进程及 CPU/内存占用",e:"ps aux | grep nginx",lv:3},
+{c:"ps -ef | grep 进程名",d:"按名字找进程 PID",e:"ps -ef | grep java",lv:3},
+{c:"top",d:"实时看 CPU、内存、负载（按 M 按内存排）",e:"top",lv:3},
+{c:"kill -9 PID",d:"强杀进程，杀不掉就用它",e:"kill -9 12345",lv:3},
+{c:"kill -15 PID",d:"发 TERM 让进程自己优雅退出",e:"kill -15 12345",lv:2},
+{c:"pkill -f 名字",d:"按命令行特征批量杀进程",e:"pkill -f java",lv:2},
+{c:"killall 名字",d:"按进程名杀掉全部同名进程",e:"killall nginx",lv:1},
+{c:"nohup ./app &",d:"后台运行且退出终端不被杀",e:"./app > app.log 2>&1 &",lv:3},
+{c:"jobs",d:"看当前 shell 的后台任务",e:"jobs -l",lv:1},
+{c:"systemctl start 服务",d:"启动服务（stop 停 / restart 重启）",e:"systemctl restart nginx",lv:3},
+{c:"systemctl enable --now 服务",d:"设开机自启并立刻启动",e:"systemctl enable --now nginx",lv:3},
+{c:"systemctl status 服务",d:"看服务状态和最近几条日志",e:"systemctl status nginx",lv:3},
+{c:"systemctl list-units --type=service --state=running",d:"列出所有正在跑的服务",e:"systemctl list-units --type=service --state=running",lv:2},
+{c:"systemctl daemon-reload",d:"改完 unit 文件后必须重载",e:"systemctl daemon-reload",lv:3},
+{c:"journalctl -u 服务 -f",d:"跟踪某个服务的日志",e:"journalctl -u nginx -f",lv:3},
+{c:"journalctl -xe",d:"看最近的报错和提示",e:"journalctl -xe",lv:2},
+{c:"journalctl --since \"1 hour ago\"",d:"按时间段查日志",e:"journalctl -u nginx --since \"1 hour ago\"",lv:2},
+{c:"crontab -e",d:"编辑当前用户的定时任务",e:"crontab -e",lv:3},
+{c:"crontab -l",d:"列出已有的定时任务",e:"crontab -l",lv:2},
+{c:"dmesg | tail",d:"看内核日志（OOM、磁盘报错都在这）",e:"dmesg | tail -30",lv:1}
+]},
+{g:"网络与远程",items:[
+{c:"ip a",d:"看网卡和 IP 地址",e:"ip a",lv:3},
+{c:"ip r",d:"看路由表，默认网关在哪",e:"ip r",lv:2},
+{c:"ss -tulnp",d:"列所有监听端口和对应进程（netstat 的替代）",e:"ss -tulnp",lv:3},
+{c:"ping -c 4 主机",d:"测连通性，只发 4 个包",e:"ping -c 4 8.8.8.8",lv:3},
+{c:"traceroute 主机",d:"逐跳看路由，定位在哪一跳断了",e:"traceroute 8.8.8.8",lv:1},
+{c:"dig +short A 域名",d:"查域名解析到的 IP",e:"dig +short A example.com",lv:2},
+{c:"nslookup 域名",d:"查 DNS 解析结果",e:"nslookup example.com",lv:1},
+{c:"host 域名",d:"查域名对应的地址记录",e:"host example.com",lv:1},
+{c:"curl ifconfig.me",d:"查本机出口公网 IP",e:"curl ifconfig.me",lv:2},
+{c:"nc -zv 主机 端口",d:"测端口通不通",e:"nc -zv 127.0.0.1 80",lv:2},
+{c:"tcpdump -i any port 80 -nn",d:"抓包看流量到底有没有到",e:"tcpdump -i any port 80 -nn",lv:1},
+{c:"iptables -L -n -v",d:"看防火墙规则和命中计数",e:"iptables -L -n -v",lv:1},
+{c:"firewall-cmd --list-all",d:"看 firewalld 放行了哪些端口",e:"firewall-cmd --list-all",lv:1},
+{c:"ssh -i 密钥 用户@主机",d:"用私钥登录远程服务器",e:"ssh -i key.pem ec2-user@1.2.3.4",lv:3},
+{c:"ssh -p 端口 用户@主机",d:"指定端口登录（非 22 时必带）",e:"ssh -p 2222 root@127.0.0.1",lv:2},
+{c:"ssh-keygen -t ed25519",d:"生成密钥对（默认放 ~/.ssh/）",e:"ssh-keygen -t ed25519 -C \"me@mail.com\"",lv:2},
+{c:"ssh-copy-id 用户@主机",d:"把公钥推到对方，实现免密登录",e:"ssh-copy-id ec2-user@1.2.3.4",lv:2},
+{c:"scp -i 密钥 -r 目录 用户@主机:路径",d:"跨机安全复制文件或目录",e:"scp -i key.pem -r ./site ec2-user@1.2.3.4:/var/www/",lv:3},
+{c:"rsync -avz 源/ 用户@主机:目标/",d:"增量同步，比 scp 快且可断点续传",e:"rsync -avz ./site/ ec2-user@1.2.3.4:/var/www/",lv:2},
+{c:"sftp 用户@主机",d:"进入交互式文件传输",e:"sftp -i key.pem ec2-user@1.2.3.4",lv:1}
+]},
+{g:"包管理与系统",items:[
+{c:"yum install -y 包",d:"RHEL 系装软件（dnf 同用）",e:"yum install -y nginx",lv:3},
+{c:"dnf update -y",d:"更新已装软件包",e:"dnf update -y",lv:2},
+{c:"rpm -qa | grep 包",d:"查某个包装了没、什么版本",e:"rpm -qa | grep nginx",lv:2},
+{c:"yum remove 包",d:"卸载软件包",e:"yum remove -y nginx",lv:1},
+{c:"apt update",d:"Debian 系刷新软件源索引",e:"apt update",lv:2},
+{c:"apt install -y 包",d:"Debian 系装软件",e:"apt install -y nginx",lv:2},
+{c:"dpkg -l | grep 包",d:"查 deb 包安装情况",e:"dpkg -l | grep nginx",lv:1},
+{c:"systemctl reboot",d:"重启系统",e:"systemctl reboot",lv:2},
+{c:"shutdown -h now",d:"立刻关机",e:"shutdown -h now",lv:2}
+]}
+]});
+DB.push({key:"docker",name:"Docker",color:"#e8a33d",groups:[
+{g:"安装与服务",items:[
+{c:`docker version`,d:"看客户端和服务端版本是否都在",e:`docker version`,lv:3},
+{c:`docker info`,d:"看守护进程信息：镜像数、容器数、存储驱动",e:`docker info`,lv:2},
+{c:`systemctl enable --now docker`,d:"开机自启并立刻启动 docker 服务",e:`systemctl enable --now docker`,lv:3},
+{c:`usermod -aG docker 用户`,d:"把用户加进 docker 组，之后不用 sudo",e:`usermod -aG docker ec2-user`,lv:2}
+]},
+{g:"镜像",items:[
+{c:`docker images`,d:"列出本地镜像（含大小和 TAG）",e:`docker images`,lv:3},
+{c:`docker pull nginx:1.27`,d:"拉取指定版本镜像（不写 TAG 就是 latest）",e:`docker pull nginx:1.27-alpine`,lv:3},
+{c:`docker push 仓库/镜像:TAG`,d:"把镜像推到远程仓库",e:`docker push 1234.dkr.ecr.us-east-1.amazonaws.com/app:1.0`,lv:2},
+{c:`docker rmi 镜像`,d:"删除本地镜像",e:`docker rmi nginx:1.27`,lv:3},
+{c:`docker image prune -a`,d:"清掉所有没被容器使用的镜像",e:`docker image prune -a -f`,lv:2},
+{c:`docker tag 源 新名:TAG`,d:"给镜像打新标签，推送前必做",e:`docker tag app:latest repo/app:1.0`,lv:3},
+{c:`docker inspect 对象`,d:"看容器/镜像的完整 JSON，找 IP、挂载、环境变量",e:`docker inspect web`,lv:3},
+{c:`docker history 镜像`,d:"看镜像每一层是怎么来的",e:`docker history app:1.0`,lv:1},
+{c:`docker save -o 文件.tar 镜像`,d:"把镜像导出成 tar 带走去别的机器",e:`docker save -o app.tar app:1.0`,lv:2},
+{c:`docker load -i 文件.tar`,d:"从 tar 导入镜像",e:`docker load -i app.tar`,lv:2},
+{c:`docker login`,d:"登录镜像仓库（ECR 用 get-login-password）",e:`aws ecr get-login-password | docker login --username AWS --password-stdin 1234.dkr.ecr.us-east-1.amazonaws.com`,lv:3}
+]},
+{g:"容器运行",items:[
+{c:`docker run -d --name web -p 8080:80 nginx`,d:"后台跑容器，把宿主 8080 映射到容器 80",e:`docker run -d --name web -p 8080:80 nginx`,lv:3},
+{c:`docker run -it --rm ubuntu bash`,d:"起个临时容器进去交互，退出就删",e:`docker run -it --rm ubuntu:22.04 bash`,lv:3},
+{c:`docker run -e 变量=值`,d:"启动时注入环境变量",e:`docker run -d -e MYSQL_ROOT_PASSWORD=123456 mysql:8`,lv:3},
+{c:`docker run -v 宿主:容器`,d:"目录挂载，容器删了数据还在",e:`docker run -d -v /data/html:/usr/share/nginx/html nginx`,lv:3},
+{c:`docker run --restart always`,d:"容器退出或重启后自动拉起",e:`docker run -d --restart always --name web nginx`,lv:3},
+{c:`docker run --network 网络名`,d:"指定容器接入哪个自定义网络",e:`docker run -d --network appnet --name api app:1.0`,lv:2},
+{c:`docker run --link`,d:"旧版容器互联方式，现在用自定义网络替代",e:`docker run --link db:db app:1.0`,lv:1},
+{c:`docker ps`,d:"看正在运行的容器",e:`docker ps`,lv:3},
+{c:`docker ps -a`,d:"连已退出的容器一起看（排查必用）",e:`docker ps -a`,lv:3},
+{c:`docker start / stop / restart 容器`,d:"启停重启已有容器",e:`docker restart web`,lv:3},
+{c:`docker kill 容器`,d:"直接杀掉容器进程",e:`docker kill web`,lv:2},
+{c:`docker rm -f 容器`,d:"强制删除容器（运行中也能删）",e:`docker rm -f web`,lv:3},
+{c:`docker rm $(docker ps -aq)`,d:"一条命令删掉所有容器",e:`docker rm -f $(docker ps -aq)`,lv:2},
+{c:`docker pause / unpause 容器`,d:"冻结和恢复容器内所有进程",e:`docker pause web`,lv:1},
+{c:`docker rename 旧 新`,d:"给容器改名",e:`docker rename web web2`,lv:1},
+{c:`docker port 容器`,d:"看容器的端口映射关系",e:`docker port web`,lv:2}
+]},
+{g:"日志、调试与文件",items:[
+{c:`docker logs -f --tail 100 容器`,d:"实时跟容器日志，只看最后 100 行",e:`docker logs -f --tail 100 web`,lv:3},
+{c:`docker exec -it 容器 bash`,d:"进运行中的容器开个 shell（首选排查手段）",e:`docker exec -it web bash`,lv:3},
+{c:`docker exec 容器 命令`,d:"不进容器，直接在容器里执行一条命令",e:`docker exec web cat /etc/nginx/nginx.conf`,lv:3},
+{c:`docker cp 文件 容器:路径`,d:"宿主和容器之间拷文件",e:`docker cp ./index.html web:/usr/share/nginx/html/`,lv:3},
+{c:`docker stats`,d:"实时看每个容器的 CPU、内存、网络",e:`docker stats`,lv:2},
+{c:`docker top 容器`,d:"看容器里跑了哪些进程",e:`docker top web`,lv:1},
+{c:`docker diff 容器`,d:"看容器内文件系统改了哪些",e:`docker diff web`,lv:1},
+{c:`docker commit 容器 镜像:标签`,d:"把容器当前状态固化成新镜像（应急用）",e:`docker commit web app:manual`,lv:2},
+{c:`docker events`,d:"实时看 docker 事件流（容器起停、挂掉）",e:`docker events`,lv:1},
+{c:`docker inspect -f '{{.State.Status}}' 容器`,d:"用模板只取某个字段，写脚本时用",e:`docker inspect -f '{{.State.Status}}' web`,lv:2}
+]},
+{g:"网络与卷",items:[
+{c:`docker network ls`,d:"列出所有网络",e:`docker network ls`,lv:3},
+{c:`docker network create 网络名`,d:"建自定义网络，容器间可用名字互访",e:`docker network create appnet`,lv:3},
+{c:`docker network inspect 网络名`,d:"看这个网络里都有哪些容器和 IP",e:`docker network inspect appnet`,lv:2},
+{c:`docker network connect 网络 容器`,d:"把运行中的容器接进另一个网络",e:`docker network connect appnet web`,lv:2},
+{c:`docker volume ls`,d:"列出所有数据卷",e:`docker volume ls`,lv:3},
+{c:`docker volume create 卷名`,d:"建一个命名卷（数据不随容器消失）",e:`docker volume create dbdata`,lv:3},
+{c:`docker volume inspect 卷名`,d:"看卷在宿主上的真实路径",e:`docker volume inspect dbdata`,lv:2},
+{c:`docker volume rm 卷名`,d:"删除数据卷",e:`docker volume rm dbdata`,lv:1}
+]},
+{g:"Dockerfile 与构建",items:[
+{c:`docker build -t 镜像名:TAG .`,d:"按当前目录 Dockerfile 构建镜像",e:`docker build -t app:1.0 .`,lv:3},
+{c:`docker build -f 文件名 -t 镜像 .`,d:"指定非默认的 Dockerfile",e:`docker build -f Dockerfile.prod -t app:prod .`,lv:2},
+{c:`FROM 基础镜像`,d:"指定基础镜像，必须是第一条指令",e:`FROM nginx:1.27-alpine`,lv:3},
+{c:`WORKDIR /app`,d:"设工作目录，后续指令都在这里执行",e:`WORKDIR /usr/share/nginx/html`,lv:3},
+{c:`COPY 源 目标`,d:"把构建上下文里的文件复制进镜像",e:`COPY ./site /usr/share/nginx/html`,lv:3},
+{c:`RUN 命令`,d:"构建时执行，结果固化成镜像的一层",e:`RUN yum install -y nginx && yum clean all`,lv:3},
+{c:`CMD ["可执行","参数"]`,d:"容器启动的默认命令，docker run 后面带参数会被整体替换",e:`CMD ["nginx","-g","daemon off;"]`,lv:3},
+{c:`ENTRYPOINT ["可执行"]`,d:"固定入口，docker run 的参数会作为它的参数追加",e:`ENTRYPOINT ["python3","/app/main.py"]`,lv:3},
+{c:`EXPOSE 80`,d:"声明容器监听的端口（只是声明，映射还要 -p）",e:`EXPOSE 80`,lv:3},
+{c:`ENV 键=值`,d:"设环境变量，运行期还在",e:`ENV APP_ENV=prod`,lv:3},
+{c:`ARG 键=默认值`,d:"构建期参数，--build-arg 传入，运行期不保留",e:`ARG VERSION=1.0`,lv:2},
+{c:`VOLUME ["/data"]`,d:"声明匿名数据卷",e:`VOLUME ["/var/lib/mysql"]`,lv:2},
+{c:`USER 用户名`,d:"切换成非 root 用户运行，安全必备",e:`USER nginx`,lv:2},
+{c:`HEALTHCHECK`,d:"定义健康检查命令，容器状态会变 healthy/unhealthy",e:`HEALTHCHECK --interval=30s CMD curl -f http://localhost/ || exit 1`,lv:2},
+{c:`多阶段构建 FROM ... AS build`,d:"编译阶段和运行阶段分开，产物镜像更小",e:`FROM golang:1.22 AS build`,lv:2},
+{c:`.dockerignore`,d:"排除不参与构建的文件，减小构建上下文",e:`node_modules / .git / *.log`,lv:2}
+]},
+{g:"Docker Compose",items:[
+{c:`docker compose up -d`,d:"按 compose 文件后台起全套服务",e:`docker compose up -d`,lv:3},
+{c:`docker compose up -d --build`,d:"先重新构建镜像再起",e:`docker compose up -d --build`,lv:3},
+{c:`docker compose down`,d:"停掉并删除容器和网络",e:`docker compose down`,lv:3},
+{c:`docker compose down -v`,d:"连数据卷一起删（数据也没了）",e:`docker compose down -v`,lv:2},
+{c:`docker compose ps`,d:"看这套服务的容器状态",e:`docker compose ps`,lv:3},
+{c:`docker compose logs -f 服务`,d:"跟踪某个服务的日志",e:`docker compose logs -f api`,lv:3},
+{c:`docker compose restart 服务`,d:"只重启某个服务",e:`docker compose restart api`,lv:2},
+{c:`docker compose config`,d:"校验并展开 compose 文件（查变量替换）",e:`docker compose config`,lv:2},
+{c:`docker compose exec 服务 命令`,d:"在 compose 的某个服务里执行命令",e:`docker compose exec api bash`,lv:3},
+{c:`docker compose pull`,d:"拉取 compose 里所有镜像的最新版",e:`docker compose pull`,lv:1}
+]},
+{g:"系统清理与 Swarm",items:[
+{c:`docker system df`,d:"看镜像/容器/卷/缓存各占多少空间",e:`docker system df`,lv:2},
+{c:`docker system prune -a`,d:"清理所有未使用资源（慎用）",e:`docker system prune -a -f`,lv:2},
+{c:`docker swarm init`,d:"把当前节点初始化成 Swarm 管理节点",e:`docker swarm init --advertise-addr 10.0.0.10`,lv:2},
+{c:`docker node ls`,d:"列出集群节点",e:`docker node ls`,lv:1},
+{c:`docker service create --replicas 3 -p 80:80 nginx`,d:"创建 3 副本的集群服务",e:`docker service create --name web --replicas 3 -p 80:80 nginx`,lv:2},
+{c:`docker service ls`,d:"列出集群里所有服务",e:`docker service ls`,lv:2},
+{c:`docker service scale 服务=数量`,d:"扩缩副本数",e:`docker service scale web=5`,lv:2},
+{c:`docker stack deploy -c 文件 名称`,d:"用 compose 文件部署整套栈",e:`docker stack deploy -c docker-compose.yml app`,lv:1}
+]}
+]});
+DB.push({key:"aws",name:"AWS",color:"#7c9cf5",groups:[
+{g:"配置与身份",items:[
+{c:`aws configure`,d:"交互式配 AK/SK、默认区域和输出格式",e:`aws configure`,lv:3},
+{c:`aws configure --profile 名字`,d:"建一套独立配置，切换账号用",e:`aws configure --profile prod`,lv:3},
+{c:`aws configure list`,d:"看当前用的是哪套凭证和区域",e:`aws configure list`,lv:2},
+{c:`aws sts get-caller-identity`,d:"确认「我是谁」——排查权限第一步",e:`aws sts get-caller-identity`,lv:3},
+{c:`aws s3 ls --profile 名字`,d:"临时指定用哪套 profile",e:`aws s3 ls --profile prod`,lv:2}
+]},
+{g:"通用参数（每条命令都能加）",items:[
+{c:`--region us-east-1`,d:"指定区域，比赛一般固定用 us-east-1",e:`aws ec2 describe-instances --region us-east-1`,lv:3},
+{c:`--output json`,d:"输出格式：json / table / text",e:`aws ec2 describe-instances --output table`,lv:3},
+{c:`--query '表达式'`,d:"只提取需要的字段，写法同 JMESPath",e:`aws ec2 describe-instances --query 'Reservations[].Instances[].InstanceId' --output text`,lv:3},
+{c:`--filters "Name=键,Values=值"`,d:"按条件过滤结果",e:`aws ec2 describe-instances --filters "Name=instance-state-name,Values=running"`,lv:3},
+{c:`--dry-run`,d:"只做权限校验不真的执行（EC2 类命令支持）",e:`aws ec2 run-instances --dry-run ...`,lv:1}
+]},
+{g:"EC2 实例",items:[
+{c:`aws ec2 run-instances`,d:"创建实例：镜像、规格、密钥、安全组、子网",e:`aws ec2 run-instances --image-id ami-0abcd --instance-type t3.micro --key-name mykey --security-group-ids sg-123 --subnet-id subnet-123 --count 1`,lv:3},
+{c:`aws ec2 describe-instances`,d:"列出实例全部信息",e:`aws ec2 describe-instances --filters "Name=instance-state-name,Values=running"`,lv:3},
+{c:`aws ec2 start-instances --instance-ids`,d:"启动实例",e:`aws ec2 start-instances --instance-ids i-123`,lv:3},
+{c:`aws ec2 stop-instances --instance-ids`,d:"停止实例（保留磁盘，不计计算费）",e:`aws ec2 stop-instances --instance-ids i-123`,lv:3},
+{c:`aws ec2 terminate-instances --instance-ids`,d:"销毁实例（磁盘默认一起删）",e:`aws ec2 terminate-instances --instance-ids i-123`,lv:3},
+{c:`aws ec2 reboot-instances --instance-ids`,d:"重启实例",e:`aws ec2 reboot-instances --instance-ids i-123`,lv:2},
+{c:`aws ec2 describe-instance-status`,d:"看实例状态检查和计划事件",e:`aws ec2 describe-instance-status --instance-ids i-123`,lv:2},
+{c:`aws ec2 describe-instance-types --filters`,d:"查可用规格：几核几 G",e:`aws ec2 describe-instance-types --filters "Name=instance-type,Values=t3.*"`,lv:1},
+{c:`aws ec2 create-key-pair --key-name`,d:"创建密钥对并把私钥保存成文件",e:`aws ec2 create-key-pair --key-name mykey --query 'KeyMaterial' --output text > mykey.pem`,lv:3},
+{c:`aws ec2 create-tags --resources --tags`,d:"给资源打标签（比赛要求命名必用）",e:`aws ec2 create-tags --resources i-123 --tags Key=Name,Value=web-server`,lv:3},
+{c:`aws ec2 describe-images --owners amazon --filters`,d:"查可用 AMI 的 ID",e:`aws ec2 describe-images --owners amazon --filters "Name=name,Values=al2023-ami-*" --query 'Images[0].ImageId' --output text`,lv:3},
+{c:`aws ec2 wait instance-running --instance-ids`,d:"阻塞等到实例真的 running 再继续",e:`aws ec2 wait instance-running --instance-ids i-123`,lv:2},
+{c:`aws ec2 modify-instance-attribute`,d:"改实例属性，比如换规格",e:`aws ec2 modify-instance-attribute --instance-id i-123 --instance-type "{\"Value\":\"t3.small\"}"`,lv:2},
+{c:`aws ec2 describe-availability-zones`,d:"查本区域有哪些可用区",e:`aws ec2 describe-availability-zones --region us-east-1`,lv:2}
+]},
+{g:"安全组",items:[
+{c:`aws ec2 create-security-group`,d:"建安全组，必须指定 VPC",e:`aws ec2 create-security-group --group-name web-sg --description "web" --vpc-id vpc-123`,lv:3},
+{c:`aws ec2 authorize-security-group-ingress`,d:"放行入站端口",e:`aws ec2 authorize-security-group-ingress --group-id sg-123 --protocol tcp --port 80 --cidr 0.0.0.0/0`,lv:3},
+{c:`aws ec2 revoke-security-group-ingress`,d:"撤销入站规则",e:`aws ec2 revoke-security-group-ingress --group-id sg-123 --protocol tcp --port 22 --cidr 0.0.0.0/0`,lv:2},
+{c:`aws ec2 describe-security-groups`,d:"查看安全组和规则",e:`aws ec2 describe-security-groups --group-ids sg-123`,lv:3}
+]},
+{g:"EBS 与 AMI",items:[
+{c:`aws ec2 create-volume`,d:"创建云盘，必须同可用区",e:`aws ec2 create-volume --size 20 --volume-type gp3 --availability-zone us-east-1a`,lv:2},
+{c:`aws ec2 attach-volume`,d:"把云盘挂到实例上",e:`aws ec2 attach-volume --volume-id vol-123 --instance-id i-123 --device /dev/sdf`,lv:2},
+{c:`aws ec2 describe-volumes`,d:"列出云盘及挂载状态",e:`aws ec2 describe-volumes`,lv:2},
+{c:`aws ec2 create-snapshot`,d:"给云盘打快照（备份/迁移用）",e:`aws ec2 create-snapshot --volume-id vol-123 --description "backup"`,lv:2},
+{c:`aws ec2 create-image`,d:"把实例做成自定义 AMI",e:`aws ec2 create-image --instance-id i-123 --name "app-ami" --no-reboot`,lv:2},
+{c:`aws ec2 modify-volume --size`,d:"在线扩容云盘",e:`aws ec2 modify-volume --volume-id vol-123 --size 40`,lv:1}
+]},
+{g:"负载均衡与弹性伸缩",items:[
+{c:`aws elbv2 create-load-balancer`,d:"创建 ALB，要至少两个子网",e:`aws elbv2 create-load-balancer --name my-alb --subnets subnet-a subnet-b --security-groups sg-123`,lv:3},
+{c:`aws elbv2 create-target-group`,d:"创建目标组",e:`aws elbv2 create-target-group --name tg-web --protocol HTTP --port 80 --vpc-id vpc-123`,lv:3},
+{c:`aws elbv2 register-targets`,d:"把实例注册进目标组",e:`aws elbv2 register-targets --target-group-arn arn:aws:... --targets Id=i-123`,lv:3},
+{c:`aws elbv2 create-listener`,d:"创建监听器，把流量转给目标组",e:`aws elbv2 create-listener --load-balancer-arn arn:... --protocol HTTP --port 80 --default-actions Type=forward,TargetGroupArn=arn:...`,lv:3},
+{c:`aws elbv2 describe-target-health`,d:"看后端实例健不健康（502 排查必用）",e:`aws elbv2 describe-target-health --target-group-arn arn:...`,lv:3},
+{c:`aws elbv2 modify-target-group-attributes`,d:"改目标组属性，比如开粘性会话",e:`aws elbv2 modify-target-group-attributes --target-group-arn arn:... --attributes Key=stickiness.enabled,Value=true`,lv:2},
+{c:`aws elbv2 describe-load-balancers`,d:"查 ALB 的 DNS 名",e:`aws elbv2 describe-load-balancers --names my-alb`,lv:2},
+{c:`aws ec2 create-launch-template`,d:"创建启动模板，供伸缩组使用",e:`aws ec2 create-launch-template --launch-template-name lt-web --launch-template-data '{"ImageId":"ami-123","InstanceType":"t3.micro"}'`,lv:2},
+{c:`aws autoscaling create-auto-scaling-group`,d:"创建伸缩组：最小/最大/期望数 + 目标组",e:`aws autoscaling create-auto-scaling-group --auto-scaling-group-name asg-web --launch-template LaunchTemplateName=lt-web --min-size 1 --max-size 3 --desired-capacity 2 --target-group-arns arn:... --vpc-zone-identifier "subnet-a,subnet-b"`,lv:3},
+{c:`aws autoscaling describe-auto-scaling-groups`,d:"查伸缩组当前实例情况",e:`aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names asg-web`,lv:2},
+{c:`aws autoscaling set-desired-capacity`,d:"手动改期望实例数",e:`aws autoscaling set-desired-capacity --auto-scaling-group-name asg-web --desired-capacity 3`,lv:2},
+{c:`aws autoscaling put-scaling-policy`,d:"加伸缩策略（CPU 超阈值就扩容）",e:`aws autoscaling put-scaling-policy --auto-scaling-group-name asg-web --policy-name cpu-target --policy-type TargetTrackingScaling --target-tracking-configuration file://tt.json`,lv:2}
+]},
+{g:"S3",items:[
+{c:`aws s3 mb s3://桶名`,d:"创建存储桶（全球唯一）",e:`aws s3 mb s3://my-bucket-2026`,lv:3},
+{c:`aws s3 ls`,d:"列出桶或桶内对象",e:`aws s3 ls s3://my-bucket-2026/`,lv:3},
+{c:`aws s3 cp 本地 s3://桶/`,d:"上传单个文件",e:`aws s3 cp ./index.html s3://my-bucket-2026/`,lv:3},
+{c:`aws s3 cp s3://桶/对象 ./`,d:"从桶下载到本地",e:`aws s3 cp s3://my-bucket-2026/a.zip ./`,lv:3},
+{c:`aws s3 sync 目录 s3://桶 --delete`,d:"增量同步，--delete 删掉桶里多余文件",e:`aws s3 sync ./site s3://my-bucket-2026 --delete`,lv:3},
+{c:`aws s3 rm s3://桶/ --recursive`,d:"递归删除桶内对象",e:`aws s3 rm s3://my-bucket-2026/ --recursive`,lv:2},
+{c:`aws s3 presign s3://桶/对象 --expires-in`,d:"生成临时可访问链接",e:`aws s3 presign s3://my-bucket-2026/a.zip --expires-in 3600`,lv:2},
+{c:`aws s3 website s3://桶 --index-document`,d:"把桶配成静态网站",e:`aws s3 website s3://my-bucket-2026 --index-document index.html --error-document error.html`,lv:3},
+{c:`aws s3api put-bucket-policy`,d:"给桶挂访问策略（开公开读）",e:`aws s3api put-bucket-policy --bucket my-bucket-2026 --policy file://policy.json`,lv:2},
+{c:`aws s3api put-public-access-block`,d:"关掉「阻止公开访问」，公开桶必须先做这步",e:`aws s3api put-public-access-block --bucket my-bucket-2026 --public-access-block-configuration BlockPublicAcls=false,IgnorePublicAcls=false,BlockPublicPolicy=false,RestrictPublicBuckets=false`,lv:2},
+{c:`aws s3api put-bucket-versioning`,d:"开启版本控制",e:`aws s3api put-bucket-versioning --bucket my-bucket-2026 --versioning-configuration Status=Enabled`,lv:1}
+]},
+{g:"RDS",items:[
+{c:`aws rds create-db-instance`,d:"创建数据库实例",e:`aws rds create-db-instance --db-instance-identifier mydb --db-instance-class db.t3.micro --engine mysql --master-username admin --master-user-password Passw0rd! --allocated-storage 20`,lv:3},
+{c:`aws rds describe-db-instances`,d:"查实例状态和连接地址",e:`aws rds describe-db-instances --db-instance-identifier mydb`,lv:3},
+{c:`aws rds create-db-snapshot`,d:"手动建快照",e:`aws rds create-db-snapshot --db-instance-identifier mydb --db-snapshot-identifier mydb-snap`,lv:2},
+{c:`aws rds modify-db-instance --multi-az`,d:"改成多可用区（高可用）",e:`aws rds modify-db-instance --db-instance-identifier mydb --multi-az --apply-immediately`,lv:3},
+{c:`aws rds reboot-db-instance`,d:"重启数据库实例",e:`aws rds reboot-db-instance --db-instance-identifier mydb`,lv:1},
+{c:`aws rds delete-db-instance --skip-final-snapshot`,d:"删实例且不留最终快照",e:`aws rds delete-db-instance --db-instance-identifier mydb --skip-final-snapshot`,lv:2}
+]},
+{g:"VPC 网络",items:[
+{c:`aws ec2 create-vpc --cidr-block`,d:"创建 VPC",e:`aws ec2 create-vpc --cidr-block 10.0.0.0/16`,lv:3},
+{c:`aws ec2 create-subnet`,d:"创建子网（要指定可用区）",e:`aws ec2 create-subnet --vpc-id vpc-123 --cidr-block 10.0.1.0/24 --availability-zone us-east-1a`,lv:3},
+{c:`aws ec2 modify-subnet-attribute`,d:"让子网自动分配公网 IP（公有子网必须）",e:`aws ec2 modify-subnet-attribute --subnet-id subnet-123 --map-public-ip-on-launch`,lv:3},
+{c:`aws ec2 create-internet-gateway`,d:"创建 Internet 网关",e:`aws ec2 create-internet-gateway`,lv:3},
+{c:`aws ec2 attach-internet-gateway`,d:"把网关挂到 VPC 上",e:`aws ec2 attach-internet-gateway --vpc-id vpc-123 --internet-gateway-id igw-123`,lv:3},
+{c:`aws ec2 create-route-table`,d:"创建路由表",e:`aws ec2 create-route-table --vpc-id vpc-123`,lv:2},
+{c:`aws ec2 create-route`,d:"加一条路由，0.0.0.0/0 指向网关",e:`aws ec2 create-route --route-table-id rtb-123 --destination-cidr-block 0.0.0.0/0 --gateway-id igw-123`,lv:3},
+{c:`aws ec2 associate-route-table`,d:"把路由表关联到子网",e:`aws ec2 associate-route-table --route-table-id rtb-123 --subnet-id subnet-123`,lv:2},
+{c:`aws ec2 allocate-address --domain vpc`,d:"申请弹性 IP",e:`aws ec2 allocate-address --domain vpc`,lv:2},
+{c:`aws ec2 create-nat-gateway`,d:"给私有子网建 NAT 网关出网",e:`aws ec2 create-nat-gateway --subnet-id subnet-pub --allocation-id eipalloc-123`,lv:2},
+{c:`aws ec2 describe-vpcs`,d:"列出所有 VPC 和网段",e:`aws ec2 describe-vpcs`,lv:3},
+{c:`aws ec2 describe-subnets`,d:"列出子网和可用区",e:`aws ec2 describe-subnets --filters "Name=vpc-id,Values=vpc-123"`,lv:3}
+]},
+{g:"IAM 权限",items:[
+{c:`aws iam create-user`,d:"创建 IAM 用户",e:`aws iam create-user --user-name deploy`,lv:2},
+{c:`aws iam create-group`,d:"创建用户组",e:`aws iam create-group --group-name devs`,lv:1},
+{c:`aws iam add-user-to-group`,d:"把用户加进组",e:`aws iam add-user-to-group --user-name deploy --group-name devs`,lv:2},
+{c:`aws iam attach-user-policy`,d:"给用户挂托管策略",e:`aws iam attach-user-policy --user-name deploy --policy-arn arn:aws:iam::aws:policy/AmazonS3FullAccess`,lv:3},
+{c:`aws iam create-role`,d:"创建角色，要传信任策略文件",e:`aws iam create-role --role-name ec2-s3-role --assume-role-policy-document file://trust.json`,lv:3},
+{c:`aws iam attach-role-policy`,d:"给角色挂策略",e:`aws iam attach-role-policy --role-name ec2-s3-role --policy-arn arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess`,lv:3},
+{c:`aws iam create-instance-profile`,d:"创建实例配置文件（角色挂给 EC2 的桥）",e:`aws iam create-instance-profile --instance-profile-name ec2-s3-profile`,lv:2},
+{c:`aws iam add-role-to-instance-profile`,d:"把角色塞进实例配置文件",e:`aws iam add-role-to-instance-profile --instance-profile-name ec2-s3-profile --role-name ec2-s3-role`,lv:2},
+{c:`aws iam create-access-key`,d:"给用户生成 AK/SK",e:`aws iam create-access-key --user-name deploy`,lv:2},
+{c:`aws iam list-users`,d:"列出所有 IAM 用户",e:`aws iam list-users`,lv:1}
+]},
+{g:"CloudWatch 监控",items:[
+{c:`aws cloudwatch put-metric-alarm`,d:"创建告警：指标、阈值、连续几个周期",e:`aws cloudwatch put-metric-alarm --alarm-name cpu-high --metric-name CPUUtilization --namespace AWS/EC2 --statistic Average --period 300 --threshold 70 --comparison-operator GreaterThanThreshold --evaluation-periods 2 --dimensions Name=InstanceId,Value=i-123 --alarm-actions arn:...`,lv:3},
+{c:`aws cloudwatch describe-alarms`,d:"查看告警状态",e:`aws cloudwatch describe-alarms --alarm-names cpu-high`,lv:2},
+{c:`aws cloudwatch get-metric-statistics`,d:"取某段时间的指标数据",e:`aws cloudwatch get-metric-statistics --namespace AWS/EC2 --metric-name CPUUtilization --dimensions Name=InstanceId,Value=i-123 --start-time 2026-12-01T00:00:00Z --end-time 2026-12-02T00:00:00Z --period 3600 --statistics Average`,lv:2},
+{c:`aws cloudwatch put-metric-data`,d:"上报自定义指标",e:`aws cloudwatch put-metric-data --namespace MyApp --metric-name Requests --value 1`,lv:1},
+{c:`aws logs tail /aws/ec2/app --follow`,d:"跟踪 CloudWatch 日志组",e:`aws logs tail /aws/lambda/fn --follow`,lv:1}
+]},
+{g:"其他常用服务",items:[
+{c:`aws route53 list-hosted-zones`,d:"查托管区域 ID",e:`aws route53 list-hosted-zones`,lv:1},
+{c:`aws route53 change-resource-record-sets`,d:"增删改 DNS 记录",e:`aws route53 change-resource-record-sets --hosted-zone-id Z123 --change-batch file://rec.json`,lv:2},
+{c:`aws ecr create-repository`,d:"创建镜像仓库",e:`aws ecr create-repository --repository-name app`,lv:2},
+{c:`aws ecr get-login-password`,d:"取登录密码交给 docker login",e:`aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 1234.dkr.ecr.us-east-1.amazonaws.com`,lv:3},
+{c:`aws ecr describe-images`,d:"列出仓库里的镜像 TAG",e:`aws ecr describe-images --repository-name app`,lv:1},
+{c:`aws lambda create-function`,d:"部署一个 Lambda 函数",e:`aws lambda create-function --function-name fn --runtime python3.12 --role arn:... --handler main.handler --zip-file fileb://fn.zip`,lv:2},
+{c:`aws lambda invoke`,d:"同步调用函数并保存返回",e:`aws lambda invoke --function-name fn out.json`,lv:2},
+{c:`aws ssm send-command`,d:"远程在实例上执行命令，不用 SSH",e:`aws ssm send-command --instance-ids i-123 --document-name AWS-RunShellScript --parameters commands=["systemctl restart nginx"]`,lv:2},
+{c:`aws cloudformation deploy`,d:"用模板部署整套资源",e:`aws cloudformation deploy --template-file t.yml --stack-name app --capabilities CAPABILITY_IAM`,lv:1},
+{c:`aws cloudformation describe-stacks`,d:"查栈状态和输出",e:`aws cloudformation describe-stacks --stack-name app`,lv:1}
+]}
+]});
+DB.push({key:"python",name:"Python",color:"#c07de0",groups:[
+{g:"环境与命令行",items:[
+{c:`python3 -V`,d:"看 Python 版本",e:`python3 -V`,lv:3},
+{c:`python3 -m venv 环境名`,d:"创建虚拟环境",e:`python3 -m venv venv`,lv:3},
+{c:`source venv/bin/activate`,d:"激活虚拟环境（Windows 是 venv\\Scripts\\activate）",e:`source venv/bin/activate`,lv:3},
+{c:`pip install 包名`,d:"装包",e:`pip install boto3 requests`,lv:3},
+{c:`pip freeze > requirements.txt`,d:"把当前依赖导出成清单",e:`pip freeze > requirements.txt`,lv:3},
+{c:`pip install -r requirements.txt`,d:"按清单一次性装依赖",e:`pip install -r requirements.txt`,lv:3},
+{c:`python3 -m http.server 8000`,d:"一行起个静态文件服务器（比赛常用来验网页）",e:`python3 -m http.server 8000`,lv:3},
+{c:`python3 -m json.tool 文件.json`,d:"格式化校验 JSON",e:`python3 -m json.tool data.json`,lv:2},
+{c:`python3 脚本.py 参数`,d:"运行脚本并传参数",e:`python3 deploy.py --env prod`,lv:3}
+]},
+{g:"语法骨架",items:[
+{c:`if / elif / else`,d:"条件判断，靠缩进分块，冒号不能漏",e:`if n > 10:\n    print("big")\nelif n == 10:\n    print("ten")\nelse:\n    print("small")`,lv:3},
+{c:`for i in range(n)`,d:"按次数循环",e:`for i in range(1, 6):\n    print(i)`,lv:3},
+{c:`for k, v in d.items()`,d:"遍历字典的键和值",e:`for k, v in conf.items():\n    print(k, v)`,lv:3},
+{c:`while 条件`,d:"条件为真就循环",e:`while not ok:\n    ok = check()`,lv:2},
+{c:`def 函数名(参数=默认值)`,d:"定义函数，可给默认参数",e:`def deploy(env="dev", dry=False):\n    return env`,lv:3},
+{c:`return 值`,d:"函数返回值，没有就是 None",e:`return len(items)`,lv:3},
+{c:`class 类名:`,d:"定义类，__init__ 是构造方法",e:`class Server:\n    def __init__(self, ip):\n        self.ip = ip`,lv:2},
+{c:`try / except / finally`,d:"捕获异常，finally 一定执行",e:`try:\n    x = 1 / 0\nexcept ZeroDivisionError as e:\n    print("错了", e)\nfinally:\n    print("收尾")`,lv:3},
+{c:`with open(...) as f:`,d:"用上下文管理器开文件，自动关闭",e:`with open("a.txt", "r", encoding="utf-8") as f:\n    text = f.read()`,lv:3},
+{c:`import 模块 / from x import y`,d:"导入模块",e:`import os, json\nfrom pathlib import Path`,lv:3},
+{c:`if __name__ == "__main__":`,d:"脚本被直接运行时才执行这块",e:`if __name__ == "__main__":\n    main()`,lv:3},
+{c:`类型注解 x: int = 1`,d:"标类型，只为可读性和检查，不强制",e:`def get_age(name: str) -> int:`,lv:1}
+]},
+{g:"字符串与列表",items:[
+{c:`f"{变量} 文本"`,d:"最常用的字符串拼接方式",e:`print(f"实例 {iid} 状态 {state}")`,lv:3},
+{c:`"a,b".split(",")`,d:"按分隔符切成列表",e:`"a,b,c".split(",")`,lv:3},
+{c:`",".join(列表)`,d:"把列表拼成一个字符串",e:`",".join(["a", "b"])`,lv:3},
+{c:`s.strip()`,d:"去掉首尾空白（lstrip/rstrip 单边）",e:`line.strip()`,lv:3},
+{c:`s.replace("旧", "新")`,d:"替换子串",e:`s.replace("http", "https")`,lv:3},
+{c:`s.startswith() / endswith()`,d:"判断开头或结尾",e:`name.endswith(".log")`,lv:2},
+{c:`s.upper() / s.lower()`,d:"转大小写",e:`s.lower()`,lv:2},
+{c:`s.find() / s.count()`,d:"找位置、数次数",e:`s.count("error")`,lv:1},
+{c:`len(对象)`,d:"取长度：字符串、列表、字典都能用",e:`len(items)`,lv:3},
+{c:`列表.append(x) / extend()`,d:"追加单个元素、追加一批",e:`rows.append(item)`,lv:3},
+{c:`列表[0] / 列表[-1]`,d:"取第一个、最后一个",e:`first = items[0]`,lv:3},
+{c:`列表[1:3]`,d:"切片，取下标 1 到 2（不含 3）",e:`items[1:3]`,lv:3},
+{c:`列表.sort() / sorted(列表)`,d:"原地排序 / 返回新列表",e:`rows.sort(key=lambda r: r["cpu"], reverse=True)`,lv:3},
+{c:`sorted(列表, key=lambda x: ...)`,d:"按自定义字段排序",e:`sorted(rows, key=lambda r: r["id"])`,lv:3},
+{c:`[x for x in 列表 if 条件]`,d:"列表推导式，过滤+转换一行完成",e:`ids = [i["InstanceId"] for i in instances if i["State"]["Name"] == "running"]`,lv:3},
+{c:`enumerate(列表)`,d:"同时拿到下标和值",e:`for i, x in enumerate(items):`,lv:3},
+{c:`zip(列表1, 列表2)`,d:"把两个列表按位配成对",e:`for a, b in zip(keys, values):`,lv:2},
+{c:`map() / filter()`,d:"批量映射 / 过滤（现在多用推导式）",e:`list(map(str, nums))`,lv:2},
+{c:`sum() / max() / min()`,d:"求和、最大、最小",e:`max(row["cpu"] for row in rows)`,lv:2},
+{c:`any() / all()`,d:"任一为真 / 全部为真",e:`any(x > 90 for x in used)`,lv:1}
+]},
+{g:"字典与集合",items:[
+{c:`d["k"] = v`,d:"赋值/覆盖",e:`conf["env"] = "prod"`,lv:3},
+{c:`d.get("k", 默认值)`,d:"取值，不存在不报错（最常用）",e:`d.get("port", 80)`,lv:3},
+{c:`d.keys() / d.values() / d.items()`,d:"取所有键、值、键值对",e:`for k, v in d.items():`,lv:3},
+{c:`d.setdefault("k", 默认值)`,d:"不存在才设，常在统计里用",e:`cnt.setdefault(name, 0); cnt[name] += 1`,lv:2},
+{c:`d.update(另一个dict)`,d:"合并字典",e:`conf.update({"debug": True})`,lv:2},
+{c:`d.pop("k", 默认值)`,d:"取出并删除",e:`d.pop("tmp", None)`,lv:2},
+{c:`{k: v for k, v in ...}`,d:"字典推导式",e:`{i["id"]: i for i in rows}`,lv:2},
+{c:`set(列表)`,d:"转集合去重",e:`set(ips)`,lv:2},
+{c:`集合 & / | / -`,d:"交集、并集、差集",e:`only_a = a - b`,lv:1}
+]},
+{g:"文件与路径",items:[
+{c:`open(路径, "w")`,d:"w 覆盖写，a 追加，r 读，rb/wb 二进制",e:`open("out.json", "w", encoding="utf-8")`,lv:3},
+{c:`f.write() / f.writelines()`,d:"写字符串 / 写多行列表",e:`f.write(json.dumps(data))`,lv:3},
+{c:`f.read() / f.readlines()`,d:"读全部 / 按行读成列表",e:`lines = f.readlines()`,lv:3},
+{c:`for line in f:`,d:"逐行迭代，处理大文件首选",e:`for line in f:\n    if "ERROR" in line: print(line)`,lv:3},
+{c:`Path("a/b").exists()`,d:"判断路径存在（pathlib 写法）",e:`from pathlib import Path; Path("a.txt").exists()`,lv:3},
+{c:`Path("a").mkdir(parents=True, exist_ok=True)`,d:"建目录，父目录一起建且不报已存在",e:`Path("logs").mkdir(parents=True, exist_ok=True)`,lv:3},
+{c:`Path("a").glob("*.log")`,d:"按模式找文件",e:`for p in Path(".").glob("*.log"):`,lv:2},
+{c:`shutil.copy / shutil.rmtree`,d:"复制文件 / 递归删目录",e:`import shutil; shutil.copy("a", "b")`,lv:1}
+]},
+{g:"常用标准库",items:[
+{c:`json.dumps(obj, ensure_ascii=False, indent=2)`,d:"对象转 JSON 字符串，中文不转义",e:`json.dumps(data, ensure_ascii=False, indent=2)`,lv:3},
+{c:`json.loads(字符串)`,d:"JSON 字符串转对象",e:`data = json.loads(resp)`,lv:3},
+{c:`json.load(f) / json.dump(obj, f)`,d:"直接读写 JSON 文件",e:`json.load(open("c.json"))`,lv:3},
+{c:`os.environ.get("键", 默认值)`,d:"读环境变量",e:`os.environ.get("AWS_REGION", "us-east-1")`,lv:3},
+{c:`sys.argv`,d:"命令行参数字符串列表",e:`if len(sys.argv) > 1:`,lv:3},
+{c:`subprocess.run(cmd, shell=True, capture_output=True, text=True)`,d:"执行 shell 命令并拿回输出",e:`r = subprocess.run("df -h", shell=True, capture_output=True, text=True)`,lv:3},
+{c:`re.findall(r"模式", s)`,d:"正则匹配并找出全部匹配项",e:`re.findall(r"\\d+\\.\\d+\\.\\d+\\.\\d+", text)`,lv:3},
+{c:`re.search(r"模式", s)`,d:"正则搜索第一个匹配，返回 Match 对象",e:`m = re.search(r"(\\d+)ms", line); m.group(1)`,lv:2},
+{c:`re.sub(r"模式", "替换", s)`,d:"正则替换",e:`re.sub(r"\\s+", " ", s)`,lv:2},
+{c:`datetime.now() / strftime("%Y-%m-%d")`,d:"取当前时间、格式化",e:`datetime.now().strftime("%Y%m%d-%H%M")`,lv:3},
+{c:`time.sleep(秒)`,d:"休眠等待",e:`time.sleep(5)`,lv:2},
+{c:`random.choice() / randint()`,d:"随机取值、随机整数",e:`random.randint(1, 100)`,lv:1},
+{c:`argparse.ArgumentParser()`,d:"写命令行工具的标配",e:`p = argparse.ArgumentParser(); p.add_argument("--env", default="dev")`,lv:2}
+]},
+{g:"requests 与 boto3",items:[
+{c:`requests.get(url, timeout=10)`,d:"发 GET 请求",e:`r = requests.get("http://127.0.0.1/health", timeout=10)`,lv:3},
+{c:`r.status_code / r.text / r.json()`,d:"取状态码、文本、解析成 JSON",e:`print(r.status_code, r.json())`,lv:3},
+{c:`requests.post(url, json=数据)`,d:"发 POST，自动带上 JSON 头",e:`requests.post(url, json={"a": 1}, timeout=10)`,lv:3},
+{c:`boto3.client("ec2", region_name="us-east-1")`,d:"建低层客户端，方法和 CLI 一一对应",e:`ec2 = boto3.client("ec2", region_name="us-east-1")`,lv:3},
+{c:`boto3.resource("s3")`,d:"建高层资源对象，写起来更像面向对象",e:`s3 = boto3.resource("s3")`,lv:2},
+{c:`ec2.describe_instances()`,d:"查实例（等价 aws ec2 describe-instances）",e:`resp = ec2.describe_instances(Filters=[{"Name": "instance-state-name", "Values": ["running"]}])`,lv:3},
+{c:`ec2.run_instances(...)`,d:"创建实例",e:`ec2.run_instances(ImageId="ami-123", InstanceType="t3.micro", MinCount=1, MaxCount=1)`,lv:3},
+{c:`s3.put_object(Bucket=, Key=, Body=)`,d:"上传对象",e:`s3.put_object(Bucket="b", Key="a.txt", Body=b"hi")`,lv:3},
+{c:`s3.upload_file(本地, 桶, 键)`,d:"上传文件（自动分片）",e:`s3.upload_file("a.zip", "my-bucket", "a.zip")`,lv:3},
+{c:`s3.list_objects_v2(Bucket=)`,d:"列出桶内对象",e:`s3.list_objects_v2(Bucket="b")["Contents"]`,lv:2},
+{c:`client.get_paginator("操作名")`,d:"分页器，结果多时避免只拿到一页",e:`pg = ec2.get_paginator("describe_instances")`,lv:2},
+{c:`except botocore.exceptions.ClientError as e`,d:"捕获 AWS 接口报错并读错误码",e:`e.response["Error"]["Code"]`,lv:2}
+]}
+]});
+/* 数据结束：全部条目已内联，改内容直接改上面的 DB 数组即可 */
+
+/* ================= 索引与状态 ================= */
+const STORE_KEY="cmd_drill_v1";
+let mastered={};
+try{mastered=JSON.parse(localStorage.getItem(STORE_KEY)||"{}")}catch(e){mastered={}}
+const ALL=[];
+DB.forEach(s=>s.groups.forEach(g=>g.items.forEach(it=>{it.subj=s;it.grp=g.g;it.k=s.key+"|"+it.c;ALL.push(it)})));
+function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(mastered))}catch(e){}}
+const lvStar=l=>l===3?"★★★":l===2?"★★":"★";
+const $=id=>document.getElementById(id);
+
+/* ================= 页签 ================= */
+const LV3N=ALL.filter(x=>x.lv===3).length;
+["statAll","statLv3","statLv3b"].forEach((id,i)=>{const el=$(id);if(el)el.textContent=(i===0?ALL.length:LV3N)});
+document.querySelectorAll(".tabs button").forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("on"));
+    document.querySelectorAll(".view").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on");$("v-"+b.dataset.v).classList.add("on");
+    if(b.dataset.v==="ref")renderRef();
+    if(b.dataset.v==="card"&&!cQueue.length)startCards();
+    if(b.dataset.v==="write"&&!wQueue.length)startWrite();
+    window.scrollTo({top:0,behavior:"smooth"});
+  };
+});
+
+/* ================= 速查 ================= */
+let refSubj="all",refQ="";
+const refChips=$("refChips");
+[{key:"all",name:"全部"},{key:"linux",name:"Linux"},{key:"docker",name:"Docker"},{key:"aws",name:"AWS"},{key:"python",name:"Python"}].forEach(s=>{
+  const b=document.createElement("button");b.textContent=s.name;b.dataset.k=s.key;
+  if(s.key==="all")b.classList.add("on");
+  b.onclick=()=>{refSubj=s.key;refChips.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");renderRef()};
+  refChips.appendChild(b);
+});
+function renderRef(){
+  const body=$("refBody");const q=refQ.trim().toLowerCase();let html="",n=0;
+  DB.filter(s=>refSubj==="all"||s.key===refSubj).forEach(s=>{
+    s.groups.forEach(g=>{
+      const hit=g.items.filter(it=>!q||(it.c+" "+it.d+" "+(it.e||"")).toLowerCase().includes(q));
+      if(!hit.length)return;
+      html+='<div class="grp">'+s.name+" · "+g.g+'（'+hit.length+'）</div>';
+      hit.forEach(it=>{
+        n++;
+        html+='<div class="row" data-c="'+it.c.replace(/"/g,"&quot;")+'"><div class="c">'+esc(it.c)+'</div><div class="d">'+esc(it.d)+' <span class="star">'+lvStar(it.lv)+'</span></div>'+(it.e?'<div class="e">'+esc(it.e)+'</div>':'')+'</div>';
+      });
+    });
+  });
+  body.innerHTML=html||'<p class="meta">没搜到，换个词试试。</p>';
+  $("refCount").textContent="共 "+n+" 条 ｜ 已记住 "+Object.keys(mastered).length+" / "+ALL.length;
+  body.querySelectorAll(".row").forEach(r=>{
+    r.onclick=()=>{
+      const t=r.dataset.c;navigator.clipboard&&navigator.clipboard.writeText(t);
+      const old=r.querySelector(".c").textContent;
+      r.querySelector(".c").textContent="已复制 ✓";
+      setTimeout(()=>r.querySelector(".c").textContent=old,700);
+    };
+  });
+}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+$("q").oninput=e=>{refQ=e.target.value;renderRef()};
+renderRef();
+
+/* ================= 闪卡 ================= */
+let cardSubj="all",cQueue=[],cIdx=0,cOK=0,cSession=0;
+const cardChips=$("cardChips");
+[{key:"all",name:"全部"},{key:"linux",name:"Linux"},{key:"docker",name:"Docker"},{key:"aws",name:"AWS"},{key:"python",name:"Python"},{key:"lv3",name:"只刷 ★★★"}].forEach(s=>{
+  const b=document.createElement("button");b.textContent=s.name;
+  if(s.key==="all")b.classList.add("on");
+  b.onclick=()=>{cardSubj=s.key;cardChips.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");startCards()};
+  cardChips.appendChild(b);
+});
+function pool(subj){
+  if(subj==="lv3")return ALL.filter(x=>x.lv===3);
+  if(subj==="all")return ALL.slice();
+  return ALL.filter(x=>x.subj.key===subj);
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startCards(){
+  cQueue=shuffle(pool(cardSubj));cIdx=0;cOK=0;cSession=cQueue.length;
+  showCard();
+}
+function showCard(){
+  const box=$("cardBox");box.classList.remove("flip");
+  if(cIdx>=cQueue.length){$("cardQ").textContent="这一轮走完了 🎉";$("cardA").textContent="";$("cardE").textContent="";$("cardHint").textContent="再点「开始 / 重开」换一批顺序";$("cardPos").textContent="完成 "+cSession+" 张";$("cardScore").textContent="记住 "+cOK+" 张";return}
+  const it=cQueue[cIdx];
+  $("cardQ").textContent=it.d;
+  $("cardA").textContent=it.c;
+  $("cardE").textContent=it.e?("例："+it.e):"";
+  $("cardHint").textContent=(it.subj.name+" · "+it.grp+" · "+lvStar(it.lv))+"　点卡片翻面";
+  updateCardMeta();
+}
+function updateCardMeta(){
+  $("cardPos").textContent="第 "+Math.min(cIdx+1,cQueue.length)+" / "+cQueue.length+" 张";
+  const done=cIdx;const pct=cQueue.length?Math.round(done/cQueue.length*100):0;
+  $("cardBar").style.width=pct+"%";
+  $("cardScore").textContent="本轮记住 "+cOK+" 张";
+}
+$("cardBox").onclick=()=>$("cardBox").classList.toggle("flip");
+$("cardStart").onclick=startCards;
+$("cardKnow").onclick=()=>{
+  if(cIdx>=cQueue.length)return;
+  const it=cQueue[cIdx];mastered[it.k]=1;save();
+  cOK++;cIdx++;showCard();
+};
+$("cardForget").onclick=()=>{
+  if(cIdx>=cQueue.length)return;
+  const it=cQueue[cIdx];delete mastered[it.k];save();
+  cQueue.push(it);cIdx++;showCard();
+};
+
+/* ================= 默写 ================= */
+let wSubj="lv3",wQueue=[],wIdx=0,wOK=0,wWrong=[],wAnswered=false;
+const writeChips=$("writeChips");
+[{key:"lv3",name:"只刷 ★★★"},{key:"all",name:"全部"},{key:"linux",name:"Linux"},{key:"docker",name:"Docker"},{key:"aws",name:"AWS"},{key:"python",name:"Python"}].forEach(s=>{
+  const b=document.createElement("button");b.textContent=s.name;
+  if(s.key==="lv3")b.classList.add("on");
+  b.onclick=()=>{wSubj=s.key;writeChips.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");startWrite()};
+  writeChips.appendChild(b);
+});
+function norm(s){return String(s).trim().replace(/\s+/g," ").replace(/[“”]/g,"\"")}
+function startWrite(){
+  wQueue=shuffle(pool(wSubj));wIdx=0;wOK=0;wWrong=[];wAnswered=false;
+  $("wIn").style.display="block";$("wIn").disabled=false;$("wIn").value="";$("wFb").className="fb";
+  $("wNext").style.display="none";
+  showWrite();
+}
+function showWrite(){
+  wAnswered=false;
+  $("wFb").className="fb";$("wFb").textContent="";
+  $("wNext").style.display="none";
+  if(wIdx>=wQueue.length){
+    $("wQ").textContent="默写完成 🎉 正确 "+wOK+" / "+wQueue.length;
+    $("wIn").style.display="none";
+    $("wPos").textContent="";$("wScore").textContent="正确率 "+(wQueue.length?Math.round(wOK/wQueue.length*100):0)+"%";
+    $("wBar").style.width="100%";
+    if(wWrong.length){
+      $("wFb").className="fb near on";
+      $("wFb").innerHTML="<b>错的这些回去再抄一遍：</b><br>"+wWrong.map(x=>esc(x.c)+" —— "+esc(x.d)).join("<br>");
+    }
+    return;
+  }
+  const it=wQueue[wIdx];
+  $("wQ").innerHTML=esc(it.d)+' <span class="star">'+lvStar(it.lv)+"</span><br><span style=\"font-size:12.5px;color:var(--m)\">"+esc(it.subj.name+" · "+it.grp)+"</span>";
+  $("wIn").value="";$("wIn").focus();
+  $("wPos").textContent="第 "+(wIdx+1)+" / "+wQueue.length+" 题";
+  $("wBar").style.width=Math.round(wIdx/wQueue.length*100)+"%";
+  $("wScore").textContent="答对 "+wOK+" 题";
+}
+function judge(){
+  if(wAnswered||wIdx>=wQueue.length)return;
+  const it=wQueue[wIdx];const u=norm($("wIn").value);const a=norm(it.c);
+  if(!u)return;
+  wAnswered=true;
+  const core=a.split(" ")[0];
+  let type="bad",txt="";
+  if(u.toLowerCase()===a.toLowerCase()){type="good";txt="✅ 完全正确";mastered[it.k]=1;save();wOK++}
+  else if(a.toLowerCase().startsWith(u.toLowerCase())&&u.length>=core.length){type="near";txt="⚠️ 方向对，参数少写了"}
+  else if(u.toLowerCase().includes(core.toLowerCase())&&core.length>=2){type="near";txt="⚠️ 命令对了，参数或写法有出入"}
+  else {type="bad";txt="❌ 再来一次，正确写法看下面";wWrong.push(it)}
+  if(type==="bad")delete mastered[it.k],save();
+  const fb=$("wFb");
+  fb.className="fb "+type+" on";
+  fb.innerHTML="<b>"+txt+"</b><br>标准答案：<code>"+esc(it.c)+"</code>"+(it.e?"<br>例：<code>"+esc(it.e)+"</code>":"");
+  $("wIn").value=it.c;$("wIn").disabled=true;
+  $("wNext").style.display="inline-block";
+  $("wBar").style.width=Math.round((wIdx+1)/wQueue.length*100)+"%";
+  $("wScore").textContent="答对 "+wOK+" 题";
+}
+$("wIn").addEventListener("keydown",e=>{
+  if(e.key==="Enter"){e.preventDefault();if(wAnswered)nextWrite();else judge()}
+});
+$("wStart").onclick=startWrite;
+$("wSkip").onclick=()=>{
+  if(wIdx>=wQueue.length)return;
+  if(!wAnswered){$("wIn").value=wQueue[wIdx].c;judge()}
+  else nextWrite();
+};
+$("wNext").onclick=nextWrite;
+function nextWrite(){
+  $("wIn").disabled=false;
+  wIdx++;showWrite();
+}
+
+/* ================= 清空 ================= */
+$("resetAll").onclick=()=>{
+  if(!confirm("清空所有背诵进度？"))return;
+  mastered={};save();
+  $("cardBar").style.width="0";$("wBar").style.width="0";
+  alert("已清空。");
+};
+</script>
+</body>
+</html>

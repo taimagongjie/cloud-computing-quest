@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>云计算比赛｜零基础一日通关</title>
+<style>
+:root{--bg:#f4f7fb;--paper:#fff;--ink:#172033;--muted:#64748b;--line:#dce5ef;--blue:#2457d6;--blue2:#eaf0ff;--green:#087f5b;--green2:#e8f7f1;--orange:#b45309;--orange2:#fff4df;--red:#b42318;--red2:#fff0ee;--code:#111827;--shadow:0 10px 28px rgba(30,55,90,.07)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:82px}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;line-height:1.75}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}button{font:inherit}.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}.topin{max-width:1460px;margin:auto;padding:12px 24px;display:flex;align-items:center;gap:16px}.brand{font-weight:800;white-space:nowrap}.progress-wrap{flex:1;display:flex;align-items:center;gap:10px}.bar{height:9px;background:#e6ecf4;border-radius:20px;overflow:hidden;flex:1;max-width:420px}.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2457d6,#16a085);transition:.25s}.small{font-size:13px;color:var(--muted)}.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:7px 12px;cursor:pointer}.btn:hover{border-color:var(--blue);color:var(--blue)}.btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}.layout{max-width:1460px;margin:auto;display:grid;grid-template-columns:248px minmax(0,1fr);gap:26px;padding:26px 24px 70px}.side{position:sticky;top:84px;height:calc(100vh - 110px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:var(--shadow)}.side h2{font-size:14px;margin:0 0 10px;color:var(--muted)}.side a{display:block;padding:8px 10px;border-radius:8px;color:#334155;font-size:14px}.side a:hover,.side a.active{background:var(--blue2);color:var(--blue);text-decoration:none}.side .n{display:inline-block;width:25px;color:#94a3b8}.main{min-width:0}.hero{background:linear-gradient(135deg,#162b59,#2457d6 65%,#147d92);color:white;border-radius:18px;padding:34px 38px;box-shadow:var(--shadow);margin-bottom:24px}.hero h1{margin:0 0 8px;font-size:32px;line-height:1.3}.hero p{margin:8px 0;max-width:900px;color:#e4edff}.hero .pills{margin-top:18px;display:flex;gap:9px;flex-wrap:wrap}.pill{font-size:13px;padding:5px 11px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:30px}.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:28px 30px;margin:0 0 22px;box-shadow:var(--shadow)}.card h2{margin:0 0 18px;font-size:25px;line-height:1.35}.card h3{margin:28px 0 10px;font-size:19px;border-left:4px solid var(--blue);padding-left:10px}.card h4{margin:20px 0 8px;font-size:16px}.card p{margin:8px 0}.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;vertical-align:middle;margin-left:8px}.tag.core{background:var(--blue2);color:var(--blue)}.tag.practice{background:var(--green2);color:var(--green)}.tag.warn{background:var(--orange2);color:var(--orange)}.note,.warning,.success,.danger{padding:13px 16px;border-radius:10px;margin:14px 0}.note{background:var(--blue2);border-left:4px solid var(--blue)}.warning{background:var(--orange2);border-left:4px solid #d97706}.success{background:var(--green2);border-left:4px solid var(--green)}.danger{background:var(--red2);border-left:4px solid var(--red)}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.mini{border:1px solid var(--line);border-radius:11px;padding:14px;background:#fbfdff}.mini b{display:block;margin-bottom:4px}.tablewrap{overflow:auto;margin:12px 0}table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}th,td{padding:10px 11px;border:1px solid var(--line);text-align:left;vertical-align:top}th{background:#edf3fb;color:#243553;white-space:nowrap}tr:nth-child(even) td{background:#fbfdff}code{font-family:Consolas,"Cascadia Code",monospace;background:#eef2f7;color:#ba3455;border-radius:4px;padding:2px 5px;font-size:.92em}pre{position:relative;background:var(--code);color:#e5edf9;padding:18px;border-radius:11px;overflow:auto;line-height:1.6;font-size:13px;margin:10px 0 16px}pre code{background:none;color:inherit;padding:0;font-size:inherit;white-space:pre}.copycode{position:absolute;right:8px;top:8px;background:#26354c;color:#dbe7ff;border:1px solid #41516c;border-radius:6px;padding:3px 8px;font-size:12px;cursor:pointer}.copycode:hover{background:#354763}.codewrap{position:relative}.missions{background:#f8fbff;border:1px dashed #aac0e4;border-radius:11px;padding:12px 16px;margin-top:20px}.missions b{color:var(--blue)}.missions label{display:block;margin:7px 0;cursor:pointer}.missions input{width:17px;height:17px;vertical-align:-3px;margin-right:8px;accent-color:var(--green)}.missions input:checked+span{text-decoration:line-through;color:#7c8ba1}.kbd{border:1px solid #b8c4d4;border-bottom-width:3px;border-radius:5px;background:#fff;padding:1px 6px;font-family:Consolas,monospace;font-size:12px}.steps{counter-reset:step;list-style:none;padding:0}.steps>li{position:relative;padding:0 0 16px 44px}.steps>li:before{counter-increment:step;content:counter(step);position:absolute;left:0;top:1px;width:29px;height:29px;border-radius:50%;background:var(--blue);color:white;text-align:center;line-height:29px;font-weight:700}.muted{color:var(--muted)}.path{word-break:break-all}.resource{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:11px 0}.resource:last-child{border-bottom:0}.quiz{border:1px solid var(--line);border-radius:10px;padding:12px 15px;margin:12px 0}.quiz legend{font-weight:700}.quiz label{display:block;margin:4px 0}.quiz.correct{border-color:var(--green);background:var(--green2)}.quiz.wrong{border-color:var(--red);background:var(--red2)}#quizResult{font-size:20px;font-weight:800;margin:12px 0}.footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}.mobilemenu{display:none}.nowrap{white-space:nowrap}.big{font-size:18px;font-weight:700}.checklist{columns:2;column-gap:30px}.checklist li{break-inside:avoid;margin:6px 0}.bad{color:var(--red);font-weight:700}.good{color:var(--green);font-weight:700}
+@media(max-width:980px){.layout{grid-template-columns:1fr;padding:16px}.side{display:none}.mobilemenu{display:inline-block}.grid3{grid-template-columns:1fr}.topin{padding:10px 14px}.brand{font-size:14px}.hero{padding:25px}.card{padding:22px}.checklist{columns:1}}
+@media(max-width:680px){.grid2{grid-template-columns:1fr}.progress-wrap .small{display:none}.top .btn{display:none}.hero h1{font-size:26px}.card h2{font-size:22px}}
+@media print{.top,.side,.copycode,.mobilemenu,.btn{display:none!important}.layout{display:block;padding:0}.main{width:100%}.card{box-shadow:none;break-inside:auto;border:0;border-bottom:1px solid #ccc;border-radius:0;padding:18px}.hero{color:#000;background:#fff;padding:15px;border:2px solid #222}.hero p{color:#222}.hero .pill{color:#000;border-color:#777}.grid3{grid-template-columns:repeat(3,1fr)}pre{white-space:pre-wrap;color:#000;background:#f4f4f4;border:1px solid #bbb}pre code{color:#000}.missions input:checked+span{text-decoration:none;color:#000}body{background:#fff;font-size:11px}.card h2{page-break-after:avoid}a{color:#000;text-decoration:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin"><button class="btn mobilemenu" onclick="document.querySelector('.side').style.display='block'">目录</button><div class="brand">云计算比赛 · 一日通关</div><div class="progress-wrap"><div class="bar"><i id="bar"></i></div><span class="small" id="progressText">0 / 0</span></div><button class="btn" onclick="window.print()">打印速查</button><button class="btn" id="resetProgress">清空进度</button></div></header>
+<div class="layout">
+<nav class="side" aria-label="课程目录"><h2>学习顺序 · 从上往下</h2>
+<a href="#start"><span class="n">00</span>开始：今天怎么学</a>
+<a href="#setup"><span class="n">01</span>环境与命令行</a>
+<a href="#linux"><span class="n">02</span>Linux 高频命令</a>
+<a href="#sql"><span class="n">03</span>SQL 与数据库</a>
+<a href="#docker"><span class="n">04</span>Docker 容器</a>
+<a href="#aws"><span class="n">05</span>AWS CLI 五站</a>
+<a href="#python"><span class="n">06</span>Python 直接编写</a>
+<a href="#project"><span class="n">07</span>综合项目：巡检器</a>
+<a href="#contest"><span class="n">08</span>比赛模拟与交付</a>
+<a href="#trouble"><span class="n">09</span>排障与速查</a>
+<a href="#exam"><span class="n">10</span>闭卷验收</a>
+<a href="#resources"><span class="n">11</span>原资料导航</a>
+</nav>
+<main class="main">
+<section class="hero"><h1>零基础，一天学完“能上手”的云计算比赛核心</h1><p>Linux × SQL × Docker × AWS CLI × Python，不再按文件夹散学，而是按“听懂 → 照做 → 自验 → 排错 → 盲做”一条线学到底。</p><p><b>诚实目标：</b>一天不能精通所有技术，但可以掌握比赛高频命令，独立写出基础 Python 程序，并完成一套可运行、可检查的综合练习。</p><div class="pills"><span class="pill">全程约 13 小时</span><span class="pill">本机 WSL + Python + AWS 练习场</span><span class="pill">代码可复制</span><span class="pill">进度自动保存在本机浏览器</span></div></section>
+
+<section class="card" id="start"><h2>00｜开始：只看这一份，按顺序做<span class="tag core">先读 5 分钟</span></h2>
+<div class="warning"><b>先分清两条训练线：</b>最新的 2026-12-16 定制冲刺资料以 <b>AWS／GameDay</b> 为主线；另一个 SkillExam A/B 模拟机练 <b>PVE＋CentOS</b>。今天第 05 章走 AWS 主线，第 08 章再接模拟赛。不同比赛的参数和评分规则不要混背，最终以当场技术文件和题面为准。</div>
+<h3>一天时间表（从坐下时记为 T+0）</h3>
+<div class="tablewrap"><table><tr><th>阶段</th><th>时长</th><th>内容</th><th>过线标准</th></tr>
+<tr><td>T+0:00</td><td>30 分钟</td><td>01 环境、终端、比赛地图</td><td>能打开 WSL、Python、AWS 练习场</td></tr>
+<tr><td>T+0:30</td><td>2 小时</td><td>02 Linux</td><td>独立建目录、写文件、查权限、查服务、做备份</td></tr>
+<tr><td>T+2:30</td><td>1 小时</td><td>03 SQL</td><td>会增删改查、JOIN、GROUP BY、事务</td></tr>
+<tr><td>T+3:30</td><td>1.5 小时</td><td>04 Docker</td><td>能跑 Nginx、写 Dockerfile、构建并启动容器</td></tr>
+<tr><td>T+5:00</td><td>40 分钟</td><td>吃饭、离屏休息</td><td>不刷新资料</td></tr>
+<tr><td>T+5:40</td><td>2 小时</td><td>05 AWS CLI 五站</td><td>VPC 首刷 100；其余至少知道结构与判分入口</td></tr>
+<tr><td>T+7:40</td><td>2 小时</td><td>06 Python</td><td>不看答案写出输入、判断、循环、函数、文件和 JSON</td></tr>
+<tr><td>T+9:40</td><td>30 分钟</td><td>休息</td><td>喝水、活动</td></tr>
+<tr><td>T+10:10</td><td>1.5 小时</td><td>07 综合项目</td><td>Python＋SQLite＋Docker 巡检器能运行</td></tr>
+<tr><td>T+11:40</td><td>1 小时</td><td>08 比赛模拟</td><td>完成对应模拟入口的一轮练习或复盘</td></tr>
+<tr><td>T+12:40</td><td>20 分钟</td><td>10 闭卷验收</td><td>测验 ≥8/10，写下 3 个薄弱点</td></tr></table></div>
+<div class="note"><b>每章固定四遍：</b>①看“人话解释”；②复制命令亲手跑；③做章末验收；④合上教程复述。只看不练，进度打勾也不算会。卡住 8 分钟先记录，再继续，别在一处耗掉整天。</div>
+<h3>今天不学什么</h3><p>Kubernetes、OpenStack、Terraform、复杂算法、网络底层推导、AWS 全服务。这些资料以后用，今天不打开。Linux 也没有必要背“世界上所有命令”，先掌握比赛和运维中反复出现的高频集合。</p>
+<div class="missions"><b>开跑前打勾</b><label><input type="checkbox" class="mission" data-id="s1"><span>我接受“一天能上手，不等于一天精通”。</span></label><label><input type="checkbox" class="mission" data-id="s2"><span>我准备了一个空白错题本：时间／报错原文／原因／修复／复验。</span></label><label><input type="checkbox" class="mission" data-id="s3"><span>我会按顺序学习，不再同时打开几十份资料。</span></label></div>
+</section>
+
+<section class="card" id="setup"><h2>01｜环境与命令行：先知道自己在哪<span class="tag practice">30 分钟</span></h2>
+<h3>1. 三种窗口不要混</h3><div class="grid3"><div class="mini"><b>PowerShell</b>Windows 的命令窗口。本教程 AWS 练习场在这里运行；变量写 <code>$name</code>，续行用反引号。</div><div class="mini"><b>Linux / WSL Ubuntu</b>练 Linux、Shell、服务的窗口。路径用 <code>/</code>，家目录是 <code>~</code>，续行用反斜杠。</div><div class="mini"><b>Python / SQLite 交互界面</b>提示符通常是 <code>&gt;&gt;&gt;</code> 或 <code>sqlite&gt;</code>。系统命令不能在这里直接敲；退出分别用 <code>exit()</code>、<code>.quit</code>。</div></div>
+<h3>2. 本机启动检查</h3><p>按 <span class="kbd">Win</span>＋<span class="kbd">R</span>，输入 <code>pwsh</code>。逐条运行：</p>
+<pre><code>python --version
+python3 --version
+aws --version
+docker version
+wsl --list --verbose</code></pre>
+<p>本机已有 Python、AWS CLI 和 Ubuntu。Docker 若显示客户端版本却连不上服务端，先启动 Docker Desktop，再重跑 <code>docker version</code>。</p>
+<h3>3. 进入 Linux</h3><pre><code>wsl
+whoami
+pwd
+ls -la
+cd ~
+mkdir -p cloud-one-day
+cd cloud-one-day</code></pre>
+<p>在 WSL 中访问本项目：<code>/mnt/d/Desktop/我的文件/01_云计算</code>。今天自己的练习文件放 <code>~/cloud-one-day</code>，不要直接修改原始比赛环境。</p>
+<h3>4. 救命按键与命令结构</h3><div class="tablewrap"><table><tr><th>操作</th><th>用法</th><th>记忆</th></tr><tr><td>补全</td><td><span class="kbd">Tab</span>，连按两次看候选</td><td>少拼写错误</td></tr><tr><td>历史</td><td><span class="kbd">↑</span> / <code>history</code></td><td>找回上一行</td></tr><tr><td>中断</td><td><span class="kbd">Ctrl</span>＋<span class="kbd">C</span></td><td>命令卡住就停</td></tr><tr><td>清屏</td><td><span class="kbd">Ctrl</span>＋<span class="kbd">L</span></td><td>不清历史</td></tr><tr><td>帮助</td><td><code>命令 --help</code> / <code>man 命令</code></td><td>man 中按 q 退出</td></tr><tr><td>结构</td><td><code>命令 [选项] [对象]</code></td><td>例：<code>ls -lh /var/log</code></td></tr></table></div>
+<div class="missions"><b>本章验收</b><label><input type="checkbox" class="mission" data-id="e1"><span>我能说出 PowerShell、WSL、Python 三种窗口的区别。</span></label><label><input type="checkbox" class="mission" data-id="e2"><span>我已进入 Ubuntu 并创建 ~/cloud-one-day。</span></label><label><input type="checkbox" class="mission" data-id="e3"><span>我知道 Docker 服务端未启动时应该先启动 Docker Desktop。</span></label></div>
+</section>
+
+<section class="card" id="linux"><h2>02｜Linux：比赛高频命令一条线<span class="tag core">2 小时</span><span class="tag practice">必须亲手跑</span></h2>
+<h3>2.1 人话模型：文件、权限、进程、服务、网络</h3><p>Linux 只有一棵从 <code>/</code> 开始的文件树，没有 C/D 盘。<code>/etc</code> 放配置，<code>/var/log</code> 放日志，<code>/home/用户名</code> 是自己的家，<code>/tmp</code> 放临时文件。<b>比赛操作大多就是：找到文件 → 改对内容 → 设对权限 → 启动服务 → 验证端口。</b></p>
+<h3>2.2 第一组：目录与文件</h3><div class="tablewrap"><table><tr><th>命令</th><th>作用</th><th>例子／注意</th></tr>
+<tr><td><code>pwd</code></td><td>当前位置</td><td>迷路先敲</td></tr><tr><td><code>ls -lah</code></td><td>详细列出含隐藏文件</td><td><code>-l</code> 详细，<code>-a</code> 隐藏，<code>-h</code> 易读</td></tr><tr><td><code>cd 路径</code></td><td>切换目录</td><td><code>cd ..</code> 上级，<code>cd -</code> 上一处，<code>cd ~</code> 回家</td></tr><tr><td><code>mkdir -p a/b</code></td><td>递归建目录</td><td>父目录不存在也能建</td></tr><tr><td><code>touch a.txt</code></td><td>建空文件／更新时间</td><td>不会显示已有内容</td></tr><tr><td><code>cp -r 源 目标</code></td><td>复制</td><td>复制目录必须 <code>-r</code></td></tr><tr><td><code>mv 源 目标</code></td><td>移动／改名</td><td>目录不用 <code>-r</code></td></tr><tr><td><code>rm -r 目录</code></td><td>删除</td><td><b>无回收站</b>；今天不在练习目录外使用 <code>rm -rf</code></td></tr><tr><td><code>ln -s 源 快捷名</code></td><td>软链接</td><td>类似快捷方式</td></tr><tr><td><code>stat 文件</code></td><td>详细属性</td><td>看权限、时间、大小</td></tr></table></div>
+<p><b>跟做：</b>以下命令只在 Ubuntu 的自己的家目录执行。</p><pre><code>cd ~/cloud-one-day
+mkdir -p app backup logs
+printf "Hello Cloud\nsecond line\nerror demo\n" > app/note.txt
+cp app/note.txt app/note.bak
+mv app/note.bak backup/
+ls -lah app backup
+cat app/note.txt
+head -n 2 app/note.txt
+tail -n 2 app/note.txt
+wc -l app/note.txt</code></pre>
+<h3>2.3 查看、搜索、管道、重定向</h3><div class="tablewrap"><table><tr><th>命令</th><th>用途</th></tr><tr><td><code>cat -n 文件</code></td><td>小文件带行号查看</td></tr><tr><td><code>less 文件</code></td><td>大文件分页；空格翻页，/搜索，q 退出</td></tr><tr><td><code>head -n 20</code> / <code>tail -n 20</code></td><td>看头／尾；<code>tail -f</code> 实时追日志</td></tr><tr><td><code>grep -Rni "error" 目录</code></td><td>递归、带行号、忽略大小写搜索</td></tr><tr><td><code>find /etc -name "*.conf"</code></td><td>按名字找文件</td></tr><tr><td><code>sort</code> / <code>uniq -c</code> / <code>wc -l</code></td><td>排序／计数去重／数行</td></tr><tr><td><code>cut -d: -f1</code></td><td>按分隔符取列</td></tr><tr><td><code>awk '{print $1}'</code></td><td>取第 1 列</td></tr><tr><td><code>sed 's/old/new/g'</code></td><td>屏幕替换；加 <code>-i</code> 才写回</td></tr><tr><td><code>diff 文件A 文件B</code></td><td>比较差异</td></tr></table></div>
+<pre><code>cd ~/cloud-one-day
+grep -n "error" app/note.txt
+find . -name "*.txt"
+echo "new line" >> app/note.txt       # >> 追加
+echo "覆盖后只有这一句" > logs/all.log # > 覆盖
+cat app/note.txt | grep line | wc -l   # | 把左边结果交给右边
+ls /no/such/path 2> logs/error.log     # 错误写入文件
+cat logs/error.log</code></pre>
+<div class="warning"><b>最常见丢分：</b>把 <code>&gt;</code>（覆盖）当成 <code>&gt;&gt;</code>（追加），把原配置清空。改配置先备份：<code>cp 文件 文件.bak</code>。</div>
+<h3>2.4 权限、用户、sudo</h3><p><code>r=4，w=2，x=1</code>。三位数字依次是主人／同组／其他人。背三档：<b>644 普通文件、755 脚本和目录、600 私钥。</b></p>
+<pre><code>cd ~/cloud-one-day
+printf '#!/bin/bash\necho "Cloud OK"\n' > app/hello.sh
+chmod +x app/hello.sh
+./app/hello.sh
+chmod 644 app/note.txt
+printf "secret\n" > app/key.pem
+chmod 600 app/key.pem
+ls -l app/hello.sh app/key.pem
+id
+whoami
+sudo -v</code></pre>
+<div class="tablewrap"><table><tr><th>任务</th><th>Ubuntu</th><th>CentOS / Rocky</th></tr><tr><td>创建用户</td><td colspan="2"><code>sudo useradd -m deployer</code>；<code>sudo passwd deployer</code></td></tr><tr><td>加管理员组</td><td><code>sudo usermod -aG sudo deployer</code></td><td><code>sudo usermod -aG wheel deployer</code></td></tr><tr><td>改属主</td><td colspan="2"><code>sudo chown -R deployer:deployer /opt/app</code></td></tr><tr><td>查账号</td><td colspan="2"><code>id deployer</code>；<code>getent passwd deployer</code></td></tr></table></div>
+<h3>2.5 安装软件与进程服务</h3><div class="grid2"><div class="mini"><b>Ubuntu / Debian</b><pre><code>sudo apt update
+sudo apt install -y nginx curl
+sudo systemctl enable --now nginx
+sudo systemctl status nginx
+curl -I http://127.0.0.1</code></pre></div><div class="mini"><b>CentOS / Rocky</b><pre><code>sudo dnf install -y nginx curl
+sudo systemctl enable --now nginx
+sudo systemctl status nginx
+sudo nginx -t
+curl -I http://127.0.0.1</code></pre></div></div>
+<div class="note">部分 WSL 环境未启用 systemd。如果 <code>systemctl</code> 报“System has not been booted with systemd”，今天只记命令，完整服务实验去已有虚拟机或比赛机做，不浪费时间去改系统。</div>
+<div class="tablewrap"><table><tr><th>场景</th><th>命令</th></tr><tr><td>看进程</td><td><code>ps aux | grep nginx</code>；<code>top</code>（q 退出）</td></tr><tr><td>服务六动作</td><td><code>systemctl start|stop|restart|status|enable|disable nginx</code></td></tr><tr><td>改配置后</td><td><code>sudo nginx -t</code> → <code>sudo systemctl reload nginx</code></td></tr><tr><td>启动失败</td><td><code>journalctl -u nginx --no-pager | tail -30</code></td></tr><tr><td>看监听端口</td><td><code>ss -tlnp | grep ':80'</code></td></tr><tr><td>结束进程</td><td><code>kill PID</code>；<code>kill -9 PID</code> 仅最后手段</td></tr><tr><td>计划任务</td><td><code>crontab -e</code>；每天 2 点：<code>0 2 * * * /opt/backup.sh</code></td></tr></table></div>
+<h3>2.6 网络排障四步</h3><pre><code>ip addr                  # 1. 有没有 IP
+ip route                 # 2. 默认网关在哪
+ping -c 4 网关IP          # 3. 网关通不通
+cat /etc/resolv.conf     # 4. DNS 配置
+ss -tlnp                 # 本机谁监听端口
+curl -I http://127.0.0.1 # HTTP 状态码
+curl -v http://目标地址   # 看完整连接过程</code></pre>
+<p><b>固定判断：</b>网关不通查本机／虚拟机网络；IP 通而域名不通查 DNS；连接拒绝查服务与监听；超时查安全组、防火墙、路由。常见端口：22 SSH、53 DNS、80 HTTP、443 HTTPS、3306 MySQL、6379 Redis。</p>
+<h3>2.7 磁盘、打包、SSH</h3><pre><code>df -h                         # 文件系统使用率
+free -h                       # 内存
+lsblk                         # 磁盘和分区
+uname -a                      # 系统内核
+cd ~/cloud-one-day
+tar -czf backup/app-$(date +%Y%m%d).tar.gz app
+tar -tzf backup/app-$(date +%Y%m%d).tar.gz
+# ssh 用户名@服务器IP
+# scp 本地文件 用户名@服务器IP:/远程目录/
+# scp 用户名@服务器IP:/远程文件 ./</code></pre>
+<p><code>mount</code> 和 <code>/etc/fstab</code> 属比赛高级点；改错 fstab 可能无法开机，今天会看 <code>lsblk</code>、<code>df -h</code> 即可，不在主力机试挂载。</p>
+<h3>2.8 第一个自动化脚本</h3><pre><code>cd ~/cloud-one-day
+cat > backup.sh &lt;&lt;'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+SRC="$HOME/cloud-one-day/app"
+DEST="$HOME/cloud-one-day/backup"
+mkdir -p "$DEST"
+FILE="$DEST/app-$(date +%Y%m%d-%H%M%S).tar.gz"
+tar -czf "$FILE" "$SRC"
+echo "备份完成：$FILE"
+EOF
+chmod +x backup.sh
+./backup.sh
+bash -n backup.sh
+ls -lh backup/</code></pre>
+<p><b>读脚本：</b><code>set -e</code> 出错停止，<code>-u</code> 未定义变量报错，<code>pipefail</code> 管道任一段失败即失败。Windows 编辑器保存的脚本若报 <code>\r: command not found</code>，用 <code>sed -i 's/\r$//' backup.sh</code> 去回车。</p>
+<div class="missions"><b>Linux 闭卷验收</b><label><input type="checkbox" class="mission" data-id="l1"><span>不看表，我能用 pwd/ls/mkdir/cd/cp/mv/cat 完成文件任务。</span></label><label><input type="checkbox" class="mission" data-id="l2"><span>我能解释 644、755、600，能使用 &gt;、&gt;&gt;、|。</span></label><label><input type="checkbox" class="mission" data-id="l3"><span>我能按 status → journalctl → ss → curl 的顺序排查 Web 服务。</span></label><label><input type="checkbox" class="mission" data-id="l4"><span>我的 backup.sh 已运行，backup/ 中生成 tar.gz。</span></label></div>
+</section>
+
+<section class="card" id="sql"><h2>03｜SQL：把数据库当成“严格的表格”<span class="tag core">1 小时</span></h2>
+<h3>3.1 五个词</h3><p><b>数据库</b>＝仓库，<b>表</b>＝一张表，<b>行</b>＝一条记录，<b>列</b>＝一个字段，<b>主键</b>＝每行唯一编号。SQL 不区分大小写，但字符串、表名和比赛指定名称要照题面写。</p>
+<h3>3.2 用 SQLite 零安装练习</h3><p>在 PowerShell 进入本课程目录，执行 <code>sqlite3 contest.db</code>。进入后先执行：</p><pre><code>.headers on
+.mode column
+.nullvalue NULL</code></pre>
+<p>然后逐段粘贴下面 SQL。SQLite 用于今天练语法；RDS 常用 MySQL，末尾列差异。</p>
+<pre><code>PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS teams (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE,
+  school TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS resources (
+  id INTEGER PRIMARY KEY,
+  team_id INTEGER NOT NULL,
+  name TEXT NOT NULL,
+  type TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'running',
+  score INTEGER NOT NULL DEFAULT 0 CHECK(score BETWEEN 0 AND 100),
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE(team_id, name),
+  FOREIGN KEY(team_id) REFERENCES teams(id)
+);
+
+INSERT INTO teams(id, name, school) VALUES
+  (1, 'CloudOne', '示例学校'),
+  (2, 'CloudTwo', '练习学校');
+
+INSERT INTO resources(team_id, name, type, status, score) VALUES
+  (1, 'app-vpc', 'VPC', 'running', 100),
+  (1, 'app-web-1', 'EC2', 'running', 80),
+  (1, 'app-db', 'RDS', 'stopped', 60),
+  (2, 'demo-vpc', 'VPC', 'running', 90);</code></pre>
+<h3>3.3 查询：SELECT 是主角</h3><pre><code>-- 全表查看（练习可用，生产大表慎用）
+SELECT * FROM resources;
+
+-- 指定列、别名、过滤、排序、限制行数
+SELECT name AS 资源名, type, score
+FROM resources
+WHERE status = 'running' AND score >= 80
+ORDER BY score DESC, name ASC
+LIMIT 10;
+
+-- 模糊匹配、集合、空值
+SELECT * FROM resources WHERE name LIKE 'app-%';
+SELECT * FROM resources WHERE type IN ('EC2', 'RDS');
+SELECT * FROM resources WHERE score IS NOT NULL;
+
+-- 去重与聚合
+SELECT DISTINCT type FROM resources;
+SELECT type, COUNT(*) AS 数量, ROUND(AVG(score), 1) AS 平均分,
+       MAX(score) AS 最高分
+FROM resources
+GROUP BY type
+HAVING COUNT(*) >= 1
+ORDER BY 平均分 DESC;
+
+-- 两表连接：查资源属于哪支队
+SELECT t.name AS 队伍, r.name AS 资源, r.type, r.score
+FROM teams AS t
+JOIN resources AS r ON r.team_id = t.id
+ORDER BY t.id, r.score DESC;</code></pre>
+<h3>3.4 修改、事务、索引</h3><pre><code>UPDATE resources
+SET status = 'running', score = score + 10
+WHERE name = 'app-db' AND team_id = 1;
+
+-- 必须带 WHERE，否则会改全表
+SELECT name, status, score FROM resources WHERE name = 'app-db';
+
+-- 事务：要么全成功，要么全撤销
+BEGIN;
+INSERT INTO resources(team_id, name, type, status, score)
+VALUES (1, 'app-alb', 'ELB', 'creating', 70);
+UPDATE resources SET score = 85 WHERE name = 'app-web-1' AND team_id = 1;
+COMMIT;
+
+CREATE INDEX IF NOT EXISTS idx_resources_team_type
+ON resources(team_id, type);
+
+-- 删除也只删指定练习记录
+DELETE FROM resources WHERE name = 'app-alb' AND team_id = 1;
+
+SELECT t.name, COUNT(r.id) AS 资源数, SUM(r.score) AS 总分
+FROM teams t
+LEFT JOIN resources r ON r.team_id = t.id
+GROUP BY t.id, t.name;</code></pre>
+<p>退出：<code>.quit</code>。常用 SQLite 辅助命令：<code>.tables</code>、<code>.schema resources</code>、<code>.read 文件.sql</code>。</p>
+<h3>3.5 MySQL／RDS 对应写法</h3><pre><code>-- 连接示例（密码不要直接写进历史命令，-p 后按提示输入）
+-- mysql -h RDS端点 -u admin -p
+
+CREATE DATABASE IF NOT EXISTS test;
+USE test;
+CREATE TABLE IF NOT EXISTS RdsKillsTest (
+  id VARCHAR(255),
+  value VARCHAR(255)
+);
+SHOW TABLES;
+SELECT * FROM RdsKillsTest;</code></pre>
+<div class="tablewrap"><table><tr><th>主题</th><th>SQLite</th><th>MySQL</th></tr><tr><td>自增主键</td><td><code>INTEGER PRIMARY KEY</code></td><td><code>INT PRIMARY KEY AUTO_INCREMENT</code></td></tr><tr><td>查看表</td><td><code>.tables</code></td><td><code>SHOW TABLES;</code></td></tr><tr><td>查看结构</td><td><code>.schema 表名</code></td><td><code>DESCRIBE 表名;</code></td></tr><tr><td>切换库</td><td>打开对应 db 文件</td><td><code>USE 数据库名;</code></td></tr><tr><td>分页</td><td colspan="2"><code>LIMIT 10 OFFSET 0</code></td></tr></table></div>
+<div class="danger"><b>两个安全习惯：</b>① UPDATE／DELETE 先写同条件 SELECT 确认范围；② Python 拼接 SQL 时用参数占位，不直接拼用户输入，防 SQL 注入。RDS 的 3306 只放给应用安全组，不能图省事放 <code>0.0.0.0/0</code>。</div>
+<div class="missions"><b>SQL 闭卷验收</b><label><input type="checkbox" class="mission" data-id="q1"><span>我能写出 SELECT…FROM…WHERE…ORDER BY…LIMIT。</span></label><label><input type="checkbox" class="mission" data-id="q2"><span>我能解释 JOIN、GROUP BY、主键和事务。</span></label><label><input type="checkbox" class="mission" data-id="q3"><span>我能在 RDS/MySQL 建出题目指定的 test.RdsKillsTest。</span></label></div>
+</section>
+
+<section class="card" id="docker"><h2>04｜Docker：镜像做模板，容器来运行<span class="tag core">1.5 小时</span></h2>
+<h3>4.1 四个概念</h3><div class="grid2"><div class="mini"><b>镜像 Image</b>只读模板，像“安装包＋运行环境”。</div><div class="mini"><b>容器 Container</b>镜像跑起来后的实例，像“正在运行的应用”。</div><div class="mini"><b>Volume 数据卷</b>容器删了仍要保留的数据放这里。</div><div class="mini"><b>Dockerfile / Compose</b>前者写“怎么做镜像”，后者写“多个容器怎么一起跑”。</div></div>
+<h3>4.2 第一次运行</h3><pre><code>docker version
+docker info
+docker run --rm hello-world
+docker pull nginx:alpine
+docker images
+docker run -d --name web1 -p 8081:80 nginx:alpine
+docker ps
+curl.exe -I http://127.0.0.1:8081</code></pre>
+<p><code>-d</code> 后台运行，<code>--name</code> 起名，<code>-p 8081:80</code> 是“本机 8081 → 容器 80”。返回 200 即通过。</p>
+<h3>4.3 高频管理命令</h3><div class="tablewrap"><table><tr><th>类别</th><th>命令模板</th><th>作用</th></tr>
+<tr><td>容器</td><td><code>docker ps -a</code></td><td>看全部容器，包括停止的</td></tr><tr><td>日志</td><td><code>docker logs --tail 100 web1</code> / <code>-f</code></td><td>看日志／持续跟踪</td></tr><tr><td>进入</td><td><code>docker exec -it web1 sh</code></td><td>进入容器终端，exit 退出</td></tr><tr><td>状态</td><td><code>docker inspect web1</code> / <code>docker stats</code></td><td>详细配置／资源占用</td></tr><tr><td>启停</td><td><code>docker stop web1</code> / <code>start</code> / <code>restart</code></td><td>管理生命周期</td></tr><tr><td>复制</td><td><code>docker cp web1:/etc/nginx/nginx.conf ./nginx.conf</code></td><td>容器与主机复制</td></tr><tr><td>删除</td><td><code>docker rm web1</code> / <code>docker rm -f web1</code></td><td>先停再删；强制删除需确认名字</td></tr><tr><td>镜像</td><td><code>docker images</code> / <code>docker rmi 镜像</code></td><td>列出／删除镜像</td></tr><tr><td>搜索</td><td><code>docker search nginx</code></td><td>搜索镜像，优先官方</td></tr><tr><td>清理</td><td><code>docker system df</code> / <code>docker system prune</code></td><td>看占用／清未使用对象，执行前看提示</td></tr></table></div>
+<h3>4.4 自制一个网页镜像</h3><p>在 PowerShell 新建目录 <code>docker-web</code>，创建 <code>index.html</code> 与 <code>Dockerfile</code>（无扩展名）。</p><pre><code>&lt;!doctype html&gt;&lt;html lang="zh-CN"&gt;&lt;meta charset="utf-8"&gt;
+&lt;title&gt;Cloud One Day&lt;/title&gt;&lt;h1&gt;我的第一个 Docker 页面&lt;/h1&gt;</code></pre>
+<p>Dockerfile：</p><pre><code>FROM nginx:alpine
+COPY index.html /usr/share/nginx/html/index.html
+EXPOSE 80
+HEALTHCHECK --interval=30s --timeout=3s \
+  CMD wget -qO- http://127.0.0.1/ || exit 1</code></pre>
+<p>构建、运行、验证：</p><pre><code>docker build -t cloudlab-web:1.0 .
+docker run -d --name web2 -p 8082:80 cloudlab-web:1.0
+curl.exe -I http://127.0.0.1:8082
+docker history cloudlab-web:1.0
+docker logs --tail 20 web2</code></pre>
+<h3>4.5 网络、挂载、Compose</h3><pre><code>docker network create cloudnet
+docker network ls
+docker volume create webdata
+docker volume inspect webdata
+
+# Compose 文件名为 compose.yaml，服务启动与查看
+# docker compose up -d
+# docker compose ps
+# docker compose logs -f
+# docker compose down</code></pre>
+<p>Compose 示例：</p><pre><code>services:
+  web:
+    image: nginx:alpine
+    container_name: compose-web
+    ports:
+      - "8083:80"
+    volumes:
+      - web-html:/usr/share/nginx/html:ro
+    restart: unless-stopped
+volumes:
+  web-html:</code></pre>
+<h3>4.6 排障口诀</h3><p><b>启动失败看 logs，端口被占换宿主端口，网页没改查挂载和缓存，容器互通用自定义网络＋服务名，数据要留用 volume。</b>容器内连宿主机服务，Docker Desktop 常用 <code>host.docker.internal</code>；不要在容器里把 <code>127.0.0.1</code> 当宿主机。</p>
+<div class="missions"><b>Docker 闭卷验收</b><label><input type="checkbox" class="mission" data-id="d1"><span>web1 和 web2 均返回 HTTP 200。</span></label><label><input type="checkbox" class="mission" data-id="d2"><span>我能解释镜像／容器、8081:80、volume。</span></label><label><input type="checkbox" class="mission" data-id="d3"><span>我会 build、run、ps、logs、exec、stop、rm。</span></label><label><input type="checkbox" class="mission" data-id="d4"><span>练习完成后我只删除自己创建的 web1/web2 等容器，不碰比赛环境。</span></label></div>
+</section>
+
+<section class="card" id="aws"><h2>05｜AWS CLI：用本地判分场学五站<span class="tag core">2 小时</span><span class="tag warn">不花钱</span></h2>
+<h3>5.1 通用命令骨架</h3><p>AWS CLI 大多是 <code>aws 服务 动作 --参数</code>。创建用 <code>create</code>/<code>run</code>，查询用 <code>describe</code>/<code>list</code>，修改用 <code>modify</code>，删除用 <code>delete</code>/<code>terminate</code>。<code>--query</code> 筛结果，<code>--output text|json|table</code> 改输出。</p>
+<div class="note"><b>本机练习方式：</b>在文件资源管理器打开 <code>云计算_备赛资料大全\awslab</code>，双击 <code>进入AWS练习场.bat</code>。这个窗口里的 <code>aws</code> 自动打到本地模拟器，不创建真实云资源。<code>aws-real</code> 才连真 AWS，今天不用。</div>
+<pre><code>aws configure list
+aws ec2 describe-vpcs --output table
+aws s3 ls
+aws sts get-caller-identity
+pwsh .\awslab.ps1 status</code></pre>
+<h3>5.2 站 1：VPC 网络（今天最重要）</h3><p>人话：<b>VPC 是小区，子网是楼，IGW 是大门，路由表是指示牌，安全组是门禁，Name 标签是门牌号。</b>评分器常按名字找资源，没标签＝找不到。</p>
+<pre><code># 建 VPC，用变量接住返回的 ID
+$vpc = aws ec2 create-vpc --cidr-block 10.10.0.0/16 `
+  --tag-specifications 'ResourceType=vpc,Tags=[{Key=Name,Value=app-vpc}]' `
+  --query 'Vpc.VpcId' --output text
+
+# 建并附加互联网网关
+$igw = aws ec2 create-internet-gateway `
+  --tag-specifications 'ResourceType=internet-gateway,Tags=[{Key=Name,Value=app-igw}]' `
+  --query 'InternetGateway.InternetGatewayId' --output text
+aws ec2 attach-internet-gateway --internet-gateway-id $igw --vpc-id $vpc
+
+# 建公有子网 1；其余子网照任务书改 CIDR、AZ、Name
+$pub1 = aws ec2 create-subnet --vpc-id $vpc --cidr-block 10.10.1.0/24 `
+  --availability-zone us-east-1a `
+  --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=app-public-1}]' `
+  --query 'Subnet.SubnetId' --output text
+
+# 建路由表，加默认路由，并关联子网
+$rt = aws ec2 create-route-table --vpc-id $vpc `
+  --tag-specifications 'ResourceType=route-table,Tags=[{Key=Name,Value=app-rt-public}]' `
+  --query 'RouteTable.RouteTableId' --output text
+aws ec2 create-route --route-table-id $rt --destination-cidr-block 0.0.0.0/0 --gateway-id $igw
+aws ec2 associate-route-table --route-table-id $rt --subnet-id $pub1
+
+# 建安全组并放行 Web 端口
+$sg = aws ec2 create-security-group --group-name app-sg-web `
+  --description 'web tier' --vpc-id $vpc --query 'GroupId' --output text
+aws ec2 authorize-security-group-ingress --group-id $sg --protocol tcp --port 80 --cidr 0.0.0.0/0
+aws ec2 authorize-security-group-ingress --group-id $sg --protocol tcp --port 443 --cidr 0.0.0.0/0</code></pre>
+<div class="warning">这段是“最短骨架”，不是站 1 完整答案。完整任务还要公有子网 2、私有子网 1/2，并关联两个公有子网。打开同目录 <code>任务书-01-VPC基础.md</code> 做完整需求，然后运行 <code>powershell -File .\评分-01-VPC基础.ps1</code>。PowerShell 续行反引号后不能有空格；怕错就写成一行。</div>
+<h3>5.3 五站地图与判分入口</h3><div class="tablewrap"><table><tr><th>站</th><th>资源链</th><th>最容易丢分</th><th>判分</th></tr>
+<tr><td>01 VPC</td><td>VPC → 4 子网 → IGW → 路由 → SG</td><td>同名同 AZ、IGW 未附加、路由表未关联</td><td><code>评分-01-VPC基础.ps1</code></td></tr><tr><td>02 EC2</td><td>密钥 → 两台实例 → User Data → 标签</td><td>两台同 AZ、密钥未保存、脚本路径错</td><td><code>评分-02-EC2入门.ps1</code></td></tr><tr><td>03 存储</td><td>S3 → 版本控制／标签 → EFS → 挂载点</td><td>桶名不唯一、漏 Env 标签、挂载点放错子网</td><td><code>评分-03-S3与EFS存储.ps1</code></td></tr><tr><td>04 高可用</td><td>TG → 注册实例 → ALB → Listener → 启动配置 → ASG</td><td>健康检查路径、ASG 只选一个子网、漏挂 TG</td><td><code>评分-04-ELB与ASG.ps1</code></td></tr><tr><td>05 RDS</td><td>MySQL → 私有子网 → SG → 标签 → 建表</td><td>公开访问、3306 对全网开放、表名写错</td><td><code>评分-05-RDS.ps1</code></td></tr></table></div>
+<h3>5.4 EC2／S3／ELB／RDS 必会模板</h3><pre><code># EC2：密钥和两台跨子网实例
+aws ec2 create-key-pair --key-name app-key --query 'KeyMaterial' --output text &gt; app-key.pem
+aws ec2 run-instances --image-id ami-0abcdef1234567890 --instance-type t3.micro `
+  --key-name app-key --security-group-ids $sg --subnet-id $pub1 `
+  --user-data "fileb://./userdata-web.sh" `
+  --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=app-web-1}]'
+aws ec2 describe-instances --query 'Reservations[].Instances[].{ID:InstanceId,AZ:Placement.AvailabilityZone,State:State.Name}' --output table
+
+# S3：建桶、上传、下载、列对象（练习场桶名按任务书）
+aws s3 mb s3://app-data
+aws s3 cp ./site-index.html s3://app-data/index.html
+aws s3 ls s3://app-data
+aws s3api put-bucket-versioning --bucket app-data --versioning-configuration Status=Enabled
+
+# 负载均衡骨架：ID/ARN 用 describe 或创建返回值接住
+aws elbv2 create-target-group --name app-tg-web --protocol HTTP --port 80 --vpc-id $vpc --health-check-path /
+aws elbv2 describe-target-groups --names app-tg-web
+
+# RDS：参数结构（完整前置与安全要求按任务书）
+aws rds create-db-instance --db-instance-identifier app-db --engine mysql `
+  --db-instance-class db.t3.micro --allocated-storage 20 `
+  --master-username admin --master-user-password 'LabPassw0rd!' `
+  --tags '[{"Key":"Name","Value":"app-db"},{"Key":"Env","Value":"lab"}]'
+aws rds describe-db-instances --db-instance-identifier app-db</code></pre>
+<h3>5.5 查询与重练</h3><pre><code># 筛选、只看需要的字段，避免整屏 JSON
+aws ec2 describe-vpcs --query 'Vpcs[].{ID:VpcId,CIDR:CidrBlock}' --output table
+aws ec2 describe-subnets --query 'Subnets[].{ID:SubnetId,CIDR:CidrBlock,AZ:AvailabilityZone}' --output table
+
+# 每站标准闭环：看参考 → 重置 → 自己做 → 判分 → 只修 FAIL
+powershell -File .\参考解法-01.ps1
+powershell -File .\评分-01-VPC基础.ps1
+pwsh .\awslab.ps1 reset
+# 重置会清空当前模拟资源；确认只需要空练习场后使用</code></pre>
+<p><b>练习场边界：</b>它练资源结构和 CLI，不会真的启动操作系统、产生健康流量或因 CPU 自动扩容。真实 SSH、curl、systemd 行为在 Linux 虚拟机里练；控制台路径用 console-trainer 补。</p>
+<div class="missions"><b>AWS 验收</b><label><input type="checkbox" class="mission" data-id="a1"><span>我能解释 VPC、子网、IGW、路由表、SG、EC2、ALB、ASG、RDS、EFS。</span></label><label><input type="checkbox" class="mission" data-id="a2"><span>站 1 完整首刷达到 100；若未达到，我已逐项记录 FAIL 而非盲目重跑。</span></label><label><input type="checkbox" class="mission" data-id="a3"><span>我知道每个资源都要打 Name 标签，ASG 至少跨两个子网。</span></label><label><input type="checkbox" class="mission" data-id="a4"><span>我不会把本地模拟凭据当真 AWS，也不会在今天创建收费资源。</span></label></div>
+</section>
+
+<section class="card" id="python"><h2>06｜Python：从第一行到能自己写<span class="tag core">2 小时</span></h2>
+<h3>6.1 运行第一段</h3><p>新建 <code>hello.py</code>，写入下面内容，然后在 PowerShell 执行 <code>python hello.py</code>。Python 靠<b>缩进</b>表示代码块，统一用 4 个空格。</p>
+<pre><code>name = input("你的名字：")
+hours = 13
+print(f"{name}，今天计划学习 {hours} 小时")
+
+if hours >= 12:
+    print("强度很高，记得休息")
+else:
+    print("按自己的节奏来")</code></pre>
+<h3>6.2 必会语法一页</h3><div class="tablewrap"><table><tr><th>知识</th><th>写法</th><th>人话</th></tr>
+<tr><td>变量／类型</td><td><code>name="web1"; port=80; ok=True; score=9.5</code></td><td>字符串、整数、布尔、浮点</td></tr><tr><td>列表 list</td><td><code>ports=[22,80,443]; ports.append(3306)</code></td><td>有序可改，第一个下标是 0</td></tr><tr><td>元组 tuple</td><td><code>point=(10,20)</code></td><td>有序通常不改</td></tr><tr><td>集合 set</td><td><code>unique=set([80,80,443])</code></td><td>去重</td></tr><tr><td>字典 dict</td><td><code>host={"name":"web1","port":80}</code></td><td>键值对应，<code>host["name"]</code></td></tr><tr><td>条件</td><td><code>if score&gt;=80: ... elif ... else: ...</code></td><td>分支</td></tr><tr><td>循环</td><td><code>for port in ports:</code> / <code>while 条件:</code></td><td>重复；<code>break</code> 停，<code>continue</code> 跳过</td></tr><tr><td>函数</td><td><code>def check(port=80): return port &gt; 0</code></td><td>输入参数，返回结果</td></tr><tr><td>异常</td><td><code>try: ... except ValueError as e: ... finally: ...</code></td><td>把可预见错误说清楚</td></tr><tr><td>推导式</td><td><code>names=[h["name"] for h in hosts]</code></td><td>简洁生成列表</td></tr></table></div>
+<h3>6.3 文件、JSON、命令行参数</h3><pre><code>import json
+from pathlib import Path
+
+hosts = [
+    {"name": "web1", "url": "http://127.0.0.1:8081", "enabled": True},
+    {"name": "web2", "url": "http://127.0.0.1:8082", "enabled": True}
+]
+
+path = Path("hosts.json")
+path.write_text(json.dumps(hosts, ensure_ascii=False, indent=2), encoding="utf-8")
+loaded = json.loads(path.read_text(encoding="utf-8"))
+
+for host in loaded:
+    if host["enabled"]:
+        print(f"准备检查 {host['name']}：{host['url']}")</code></pre>
+<h3>6.4 函数＋模块：写可复用程序</h3><pre><code>def classify(score):
+    """把分数转成等级。输入数字，返回字符串。"""
+    if not 0 <= score <= 100:
+        raise ValueError("score 必须在 0 到 100")
+    if score >= 85:
+        return "优秀"
+    if score >= 60:
+        return "及格"
+    return "待加强"
+
+for value in [100, 80, 30]:
+    print(value, classify(value))</code></pre>
+<h3>6.5 虚拟环境、安装库、调试</h3><pre><code>python -m venv .venv
+# PowerShell：.venv\Scripts\Activate.ps1
+# WSL bash：source .venv/bin/activate
+python -m pip install --upgrade pip
+# 需要时再安装，例如：python -m pip install boto3 requests
+python -m pip freeze &gt; requirements.txt
+
+# 调试优先级：看完整报错最后一行 → 找自己文件和行号 → print 变量 → 最小复现
+python -m py_compile hello.py   # 只检查语法
+python -m pdb hello.py          # 简单调试器</code></pre>
+<div class="warning"><b>新手续命规则：</b>字符串用引号；列表用 []；字典用 {}；调用函数用 ()；等号 <code>=</code> 是赋值，<code>==</code> 是比较；文件统一 UTF-8；路径用 <code>pathlib</code>；密码和云密钥不要硬编码进代码。</div>
+<h3>6.6 20 分钟独立编程题</h3><p>不看前文，写一个 <code>score_report.py</code>：定义列表 <code>[100,80,60,30]</code>；用函数过滤低于 60 的分；计算平均分；把结果写成 UTF-8 JSON；平均分低于 60 输出“待加强”，否则“继续”。参考骨架先别看：</p><pre><code>import json
+from pathlib import Path
+
+def average(values):
+    if not values:
+        raise ValueError("分数列表不能为空")
+    return sum(values) / len(values)
+
+scores = [100, 80, 60, 30]
+failed = [s for s in scores if s < 60]
+avg = average(scores)
+result = {"average": round(avg, 1), "failed": failed,
+          "message": "继续" if avg >= 60 else "待加强"}
+Path("score_report.json").write_text(
+    json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+print(result)</code></pre>
+<div class="missions"><b>Python 验收</b><label><input type="checkbox" class="mission" data-id="p1"><span>我能不看答案写出变量、if、for、函数，并运行。</span></label><label><input type="checkbox" class="mission" data-id="p2"><span>我能读写 UTF-8 文件与 JSON，会看报错行号。</span></label><label><input type="checkbox" class="mission" data-id="p3"><span>score_report.py 已生成正确 JSON。</span></label></div>
+</section>
+
+<section class="card" id="project"><h2>07｜综合项目：云资源巡检器<span class="tag practice">1.5 小时</span></h2>
+<p>把今天内容串起来：<b>Python 调逻辑，SQLite 存资源与检查记录，HTTP 做验收，Docker 打包运行，Linux 管文件和权限，AWS 的“资源＋标签＋验证”思想做设计。</b></p>
+<h3>7.1 保存为 cloudcheck.py</h3>
+<pre><code>from __future__ import annotations
+import argparse
+import os
+import sqlite3
+import time
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+DB = Path(os.getenv("CLOUDCHECK_DB", Path(__file__).with_name("cloudcheck.db")))
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS resources(
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL UNIQUE,
+    url TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS checks(
+    id INTEGER PRIMARY KEY,
+    resource_id INTEGER NOT NULL,
+    ok INTEGER NOT NULL,
+    status INTEGER,
+    latency_ms INTEGER,
+    detail TEXT NOT NULL,
+    checked_at TEXT NOT NULL,
+    FOREIGN KEY(resource_id) REFERENCES resources(id)
+);
+"""
+
+def connect():
+    conn = sqlite3.connect(DB)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys=ON")
+    return conn
+
+def init_db():
+    DB.parent.mkdir(parents=True, exist_ok=True)
+    with connect() as conn:
+        conn.executescript(SCHEMA)
+    print(f"数据库就绪：{DB}")
+
+def add_resource(name, url):
+    if not url.startswith(("http://", "https://")):
+        raise ValueError("URL 必须以 http:// 或 https:// 开头")
+    with connect() as conn:
+        conn.execute("INSERT INTO resources(name,url) VALUES(?,?)", (name, url))
+    print(f"已添加：{name}")
+
+def fetch(url, timeout=3):
+    started = time.perf_counter()
+    request = urllib.request.Request(url, headers={"User-Agent": "cloudcheck/1.0"})
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            status = response.status
+            ok = 200 <= status < 400
+            detail = response.reason or ""
+    except urllib.error.HTTPError as exc:
+        status, ok, detail = exc.code, False, str(exc)
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        status, ok, detail = None, False, str(exc)
+    latency = round((time.perf_counter() - started) * 1000)
+    return int(ok), status, latency, detail
+
+def check_all():
+    with connect() as conn:
+        resources = conn.execute("SELECT * FROM resources ORDER BY name").fetchall()
+        if not resources:
+            print("没有资源，先用 add 添加")
+            return
+        for resource in resources:
+            ok, status, latency, detail = fetch(resource["url"])
+            checked_at = datetime.now(timezone.utc).isoformat()
+            conn.execute(
+                "INSERT INTO checks(resource_id,ok,status,latency_ms,detail,checked_at) VALUES(?,?,?,?,?,?)",
+                (resource["id"], ok, status, latency, detail, checked_at))
+            print(f"{resource['name']}: {'PASS' if ok else 'FAIL'} "
+                  f"status={status} latency={latency}ms {detail}")
+
+def report():
+    with connect() as conn:
+        rows = conn.execute("""
+            SELECT r.name, r.url,
+                   COUNT(c.id) AS checks,
+                   COALESCE(SUM(c.ok),0) AS passes,
+                   MAX(c.checked_at) AS last_check
+            FROM resources r
+            LEFT JOIN checks c ON c.resource_id=r.id
+            GROUP BY r.id,r.name,r.url
+            ORDER BY r.name
+        """).fetchall()
+    for row in rows:
+        total = row["checks"]
+        rate = round(100 * row["passes"] / total, 1) if total else 0
+        print(f"{row['name']}: {row['passes']}/{total} 通过，通过率 {rate}%")
+
+def main():
+    parser = argparse.ArgumentParser(description="零基础云资源巡检器")
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("init")
+    add = sub.add_parser("add")
+    add.add_argument("--name", required=True)
+    add.add_argument("--url", required=True)
+    sub.add_parser("check")
+    sub.add_parser("report")
+    args = parser.parse_args()
+    try:
+        if args.command == "init": init_db()
+        elif args.command == "add": add_resource(args.name, args.url)
+        elif args.command == "check": check_all()
+        elif args.command == "report": report()
+    except (sqlite3.Error, ValueError) as exc:
+        parser.exit(1, f"错误：{exc}\n")
+
+if __name__ == "__main__":
+    main()</code></pre>
+<h3>7.2 本机运行与 SQL 复核</h3><p>确保第 04 章的 web1 仍在 8081 运行，然后：</p><pre><code>python cloudcheck.py init
+python cloudcheck.py add --name web1 --url http://127.0.0.1:8081
+python cloudcheck.py check
+python cloudcheck.py report
+python -m py_compile cloudcheck.py
+
+# 查看 Python 写入的数据
+sqlite3 cloudcheck.db "SELECT name,url FROM resources;"
+sqlite3 cloudcheck.db "SELECT ok,status,latency_ms,detail FROM checks ORDER BY id DESC LIMIT 3;"</code></pre>
+<h3>7.3 用 Docker 打包同一程序</h3><p>保存为 <code>Dockerfile</code>：</p><pre><code>FROM python:3.12-slim
+WORKDIR /app
+RUN useradd --system --uid 10001 appuser \
+    && mkdir -p /data && chown appuser /data
+COPY cloudcheck.py .
+ENV CLOUDCHECK_DB=/data/cloudcheck.db
+USER appuser
+ENTRYPOINT ["python", "cloudcheck.py"]
+CMD ["--help"]</code></pre>
+<p>构建并运行（Docker Desktop 下用 <code>host.docker.internal</code> 访问宿主机的 web1）：</p><pre><code>docker build -t cloudcheck:1.0 .
+docker volume create cloudcheck-data
+docker run --rm -v cloudcheck-data:/data cloudcheck:1.0 init
+docker run --rm -v cloudcheck-data:/data cloudcheck:1.0 add --name web1 --url http://host.docker.internal:8081
+docker run --rm -v cloudcheck-data:/data cloudcheck:1.0 check
+docker run --rm -v cloudcheck-data:/data cloudcheck:1.0 report</code></pre>
+<p><b>自己加功能：</b>新增 <code>export</code> 子命令，把最近一次检查结果导出为 JSON。要求：新建函数、参数化查询、写 UTF-8 文件、处理“没有记录”的情况。这个改动就是“从照抄到能编写”的分界线。</p>
+<div class="missions"><b>综合项目验收</b><label><input type="checkbox" class="mission" data-id="j1"><span>本机 Python 版完成 init/add/check/report，数据库有记录。</span></label><label><input type="checkbox" class="mission" data-id="j2"><span>Docker 版能使用同一数据卷运行并保留记录。</span></label><label><input type="checkbox" class="mission" data-id="j3"><span>我能解释 ? 参数占位为何比字符串拼接 SQL 安全。</span></label><label><input type="checkbox" class="mission" data-id="j4"><span>我至少尝试独立增加一个功能，并记录遇到的错误。</span></label></div>
+</section>
+
+<section class="card" id="contest"><h2>08｜比赛模拟：先主线，再备用线<span class="tag warn">1 小时</span></h2>
+<h3>A 线：AWS／GameDay（最新定制资料）</h3><ol class="steps"><li><b>控制台路径：</b>打开 <a href="../wsc-cloud-lab/local-cloud/console-trainer/index.html">本地 AWS 控制台训练器</a>，至少走 VPC 与 ELB/ASG 两条流程。</li><li><b>整套任务：</b>打开 <a href="../云计算_备赛资料大全/awslab/模拟卷-01-电商高可用部署.md">模拟卷 01：电商高可用部署</a>，首刷看任务书，二刷再盲做。</li><li><b>交付：</b>全资源 Name 标签；画双 AZ 拓扑；写“用了什么／为什么／怎么验证”三行；记录每项验证结果。</li></ol>
+<div class="success"><b>AWS 得分骨架：</b>VPC 双 AZ 四子网 → EC2 跨 AZ 双机 → ALB＋目标组 → ASG 跨两子网 → RDS 私有子网并建表 → EFS 共享日志。每建一个资源立刻打标签，每完成一项立刻验证。</div>
+<h3>B 线：SkillExam PVE＋CentOS 模拟赛（备用／校内训练）</h3><ol class="steps"><li>在文件资源管理器打开 <code>云计算比赛</code>，双击 <code>【双击打开比赛机】.bat</code>。</li><li>先看 <a href="../云计算比赛/【满分操作手册】.html">19 步满分操作手册</a>，再进入 B 卷工位 1 跟做；A/B 参数以题面为准。</li><li>按“理论 → 模块 A PVE → 模块 B 服务器 → 排障 → 交卷看分”走一遍。第一遍看手册，第二遍只看提示，第三遍再计时盲做。</li></ol>
+<p>这条线重点不是 AWS 五件套，而是：<b>PVE 主机与虚拟机参数、CentOS 地址／主机名、Web 服务、开机自启、故障排除。</b>Linux 的 systemctl、ss、curl、日志命令在这里直接复用。</p>
+<h3>比赛通用 8 分钟规则</h3><ul><li>先扫全卷，按“会做／能做／不会”标记；先拿确定分。</li><li>一次只改一处，改完立刻复验；卡住 8 分钟先跳。</li><li>参数只信当场题面，不拿另一套模拟卷的 IP、密码、名称硬套。</li><li>保留最后 20–30 分钟做标签、截图、拓扑、说明和全链路复验。</li><li>真实比赛若禁止 AI、外设或外部资料，就严格遵守；本教程只用于赛前学习。</li></ul>
+<div class="missions"><b>模拟验收</b><label><input type="checkbox" class="mission" data-id="c1"><span>我已明确当前主练 AWS，备用 SkillExam 不与它混用参数。</span></label><label><input type="checkbox" class="mission" data-id="c2"><span>我至少完成一个模拟入口的一轮练习，并保存分数／问题。</span></label><label><input type="checkbox" class="mission" data-id="c3"><span>我能写出三行交付说明和最后 20 分钟检查单。</span></label></div>
+</section>
+
+<section class="card" id="trouble"><h2>09｜排障与速查：别猜，按顺序查<span class="tag core">随时翻</span></h2>
+<div class="tablewrap"><table><tr><th>现象</th><th>固定排查顺序</th><th>常用命令</th></tr>
+<tr><td>Linux 命令不存在</td><td>拼写 → 是否安装 → PATH → 是否进错窗口</td><td><code>which 命令</code>；<code>echo $PATH</code></td></tr><tr><td>Permission denied</td><td>当前用户 → 文件权限／属主 → sudo → 目录 x 权限</td><td><code>id</code>；<code>ls -l</code>；<code>sudo -v</code></td></tr><tr><td>网页打不开</td><td>服务状态 → 本机端口 → 本机 curl → 防火墙／SG → 路由／DNS</td><td><code>systemctl status</code>；<code>ss -tlnp</code>；<code>curl -v</code></td></tr><tr><td>502／504</td><td>后端活着吗 → 端口 → TG 端口 → 健康路径 → SG</td><td><code>docker logs</code>；<code>journalctl</code>；目标组设置</td></tr><tr><td>SQL 修改影响全表</td><td>立即事务回滚（若未提交）→ 从备份恢复 → 以后先 SELECT</td><td><code>ROLLBACK;</code>；不要继续盲写</td></tr><tr><td>Docker 端口被占</td><td>看容器／进程 → 换宿主机端口</td><td><code>docker ps</code>；改 <code>-p 8089:80</code></td></tr><tr><td>Docker 容器退出</td><td>状态 → 最后日志 → 前台命令是否结束 → 配置</td><td><code>docker ps -a</code>；<code>docker logs 名字</code></td></tr><tr><td>AWS 找不到资源</td><td>区域／档案／端点 → Name 标签 → ID → 是否被 reset</td><td><code>aws configure list</code>；<code>describe</code></td></tr><tr><td>RDS 连不上</td><td>端点／端口 → 同 VPC → 私有子网 → 3306 来源 → 账号库名</td><td><code>mysql -h 端点 -u admin -p</code></td></tr><tr><td>Python 报错</td><td>看最后一行 → 自己文件行号 → 变量类型／值 → 最小复现</td><td><code>python -m py_compile 文件.py</code></td></tr><tr><td>中文乱码／Shell \r</td><td>统一 UTF-8 → Windows CRLF 转 LF</td><td><code>sed -i 's/\r$//' 脚本.sh</code></td></tr></table></div>
+<h3>最后 10 分钟口令</h3><p class="big">Linux：状态日志端口页；SQL：先查再改带条件；Docker：日志状态挂载网；AWS：标签双区路由验；Python：末行行号类型值。</p>
+</section>
+
+<section class="card" id="exam"><h2>10｜闭卷验收：10 题＋5 个实操<span class="tag practice">20 分钟</span></h2>
+<form id="quizForm">
+<fieldset class="quiz" data-answer="b"><legend>1. 查看 Linux 当前目录用什么？</legend><label><input type="radio" name="q1" value="a"> ls</label><label><input type="radio" name="q1" value="b"> pwd</label><label><input type="radio" name="q1" value="c"> whoami</label></fieldset>
+<fieldset class="quiz" data-answer="c"><legend>2. 把一行文字追加到文件，不覆盖旧内容，用什么？</legend><label><input type="radio" name="q2" value="a"> &gt;</label><label><input type="radio" name="q2" value="b"> |</label><label><input type="radio" name="q2" value="c"> &gt;&gt;</label></fieldset>
+<fieldset class="quiz" data-answer="a"><legend>3. 私钥通常应设置什么权限？</legend><label><input type="radio" name="q3" value="a"> chmod 600 key.pem</label><label><input type="radio" name="q3" value="b"> chmod 777 key.pem</label><label><input type="radio" name="q3" value="c"> chmod 644 key.pem</label></fieldset>
+<fieldset class="quiz" data-answer="b"><legend>4. 只查询 running 且分数不低于 80 的资源，应使用？</legend><label><input type="radio" name="q4" value="a"> UPDATE</label><label><input type="radio" name="q4" value="b"> SELECT…WHERE status='running' AND score&gt;=80</label><label><input type="radio" name="q4" value="c"> DELETE…WHERE</label></fieldset>
+<fieldset class="quiz" data-answer="c"><legend>5. Docker 中“镜像”和“容器”的关系是？</legend><label><input type="radio" name="q5" value="a">完全相同</label><label><input type="radio" name="q5" value="b">容器是模板，镜像是运行实例</label><label><input type="radio" name="q5" value="c">镜像是模板，容器是运行实例</label></fieldset>
+<fieldset class="quiz" data-answer="a"><legend>6. docker run -p 8081:80 中 8081 是哪边端口？</legend><label><input type="radio" name="q6" value="a">宿主机</label><label><input type="radio" name="q6" value="b">容器</label><label><input type="radio" name="q6" value="c">数据库</label></fieldset>
+<fieldset class="quiz" data-answer="b"><legend>7. AWS 比赛资源为什么必须打 Name 标签？</legend><label><input type="radio" name="q7" value="a">只是为了好看</label><label><input type="radio" name="q7" value="b">便于识别与评分定位，漏标签可能被判未做</label><label><input type="radio" name="q7" value="c">能自动开机</label></fieldset>
+<fieldset class="quiz" data-answer="c"><legend>8. ASG 高可用的正确做法是？</legend><label><input type="radio" name="q8" value="a">只选一个子网</label><label><input type="radio" name="q8" value="b">不打标签</label><label><input type="radio" name="q8" value="c">跨至少两个子网／可用区并关联目标组</label></fieldset>
+<fieldset class="quiz" data-answer="a"><legend>9. Python 定义函数用什么关键字？</legend><label><input type="radio" name="q9" value="a"> def</label><label><input type="radio" name="q9" value="b"> func</label><label><input type="radio" name="q9" value="c"> SELECT</label></fieldset>
+<fieldset class="quiz" data-answer="b"><legend>10. Python 列表 ports=[22,80,443] 中 ports[0] 是？</legend><label><input type="radio" name="q10" value="a"> 80</label><label><input type="radio" name="q10" value="b"> 22</label><label><input type="radio" name="q10" value="c"> 443</label></fieldset>
+<button type="button" class="btn primary" id="checkQuiz">提交测验</button> <button type="button" class="btn" id="resetQuiz">重做</button><div id="quizResult" aria-live="polite"></div>
+</form>
+<h3>五个实操才算真会</h3><ol><li><b>Linux：</b>不看教程新建 app/logs/backup，写日志、查 error、打包 app，并验证包内容。</li><li><b>SQL：</b>写两表 JOIN 和 GROUP BY，再用事务插入一条资源，最后参数化说明安全原因。</li><li><b>Docker：</b>从 Dockerfile 构建 cloudlab-web:1.0，跑在 8082，curl 返回 200，能看日志并清理自己的容器。</li><li><b>AWS：</b>站 1 判分 100；其余四站至少能按资源链解释并运行对应判分。后续目标模拟卷 ≥400/500。</li><li><b>Python：</b>独立给 cloudcheck.py 加 export JSON 功能；出错能根据行号定位。</li></ol>
+<div class="note"><b>今天的结果怎么评：</b>测验 ≥8 且前三个实操完成＝基础已入门；五个实操全完成＝达到“能继续比赛训练”；做不到不是白学，把未完成项直接变成明天的前三项，不重新散翻资料。</div>
+<div class="missions"><b>睡前最后三格</b><label><input type="checkbox" class="mission" data-id="x1"><span>测验达到 8/10，或已重做错题。</span></label><label><input type="checkbox" class="mission" data-id="x2"><span>我写下最需要补的 3 个实操点，而不是只写“都不会”。</span></label><label><input type="checkbox" class="mission" data-id="x3"><span>我清理了自己创建的无用练习容器，没有动比赛环境，并准备保证睡眠。</span></label></div>
+</section>
+
+<section class="card" id="resources"><h2>11｜原资料导航：只保留有用入口<span class="tag core">以后按阶段用</span></h2>
+<p>原始文件未移动、未删除。本课程已把今天需要的知识重排；下面用于继续练习，不再需要逐文件夹翻找。</p>
+<div class="resource"><div><b>AWS 最新总控</b><div class="small">评分、12 小时计划、五站、排障、考场交付</div></div><a href="../云计算_备赛资料大全/70_一天速通精通·定制作战书.md">打开 70 号作战书</a></div>
+<div class="resource"><div><b>AWS 五站照抄</b><div class="small">需要完整命令块时使用</div></div><a href="../云计算_备赛资料大全/67_一天通杀·五站照抄版.md">打开 67 号手册</a></div>
+<div class="resource"><div><b>AWS 考场速查</b><div class="small">第二轮复习与考前使用</div></div><a href="../云计算_备赛资料大全/AWS考场速查卡.md">打开速查卡</a></div>
+<div class="resource"><div><b>AWS 本地练习场</b><div class="small path">云计算_备赛资料大全\awslab\进入AWS练习场.bat</div></div><button class="btn" data-copy="D:\Desktop\我的文件\01_云计算\云计算_备赛资料大全\awslab\进入AWS练习场.bat">复制路径</button></div>
+<div class="resource"><div><b>控制台训练器</b><div class="small">补控制台点击路径，不代替真实流量</div></div><a href="../wsc-cloud-lab/local-cloud/console-trainer/index.html">打开训练器</a></div>
+<div class="resource"><div><b>Linux L1 任务书</b><div class="small">后续 16 个评分点：账号、SSH、Web、systemd、备份、磁盘</div></div><a href="../云计算学习/05-备赛资料/冲刺包/L1-Linux.md">打开 L1</a></div>
+<div class="resource"><div><b>Docker L3 任务书</b><div class="small">后续自建镜像、Compose、私有仓库、自定义网络</div></div><a href="../云计算学习/05-备赛资料/冲刺包/L3-Docker.md">打开 L3</a></div>
+<div class="resource"><div><b>SkillExam 满分手册</b><div class="small">PVE＋CentOS 备用模拟线</div></div><a href="../云计算比赛/【满分操作手册】.html">打开 19 步手册</a></div>
+<div class="resource"><div><b>其他赛道参考</b><div class="small">OpenStack／K8s／国内公有云样题；今天不学</div></div><a href="../云计算学习/05-备赛资料/学习资料-21篇/赛卷/2025山东省赛-云计算应用-赛卷1.md">以后再看</a></div>
+<h3>接下来 7 天怎么接</h3><div class="tablewrap"><table><tr><th>天数</th><th>只做什么</th><th>目标</th></tr><tr><td>第 2 天</td><td>Linux L1＋AWS 五站二刷</td><td>Linux 评分 ≥85；AWS 五站都首刷 100</td></tr><tr><td>第 3 天</td><td>Docker L3＋Python export 功能</td><td>能独立改代码，不只会复制</td></tr><tr><td>第 4 天</td><td>AWS 模拟卷限时＋控制台四流程</td><td>模拟 ≥400，所有 FAIL 有归因</td></tr><tr><td>第 5 天</td><td>故障树＋PVE/CentOS 备用模拟</td><td>每类故障按顺序查，不猜</td></tr><tr><td>第 6 天</td><td>整套盲做＋架构交付</td><td>标签、拓扑、三行说明完整</td></tr><tr><td>第 7 天</td><td>只重做错题，轻量复盘</td><td>旧错不再犯，保证休息</td></tr></table></div>
+</section>
+<div class="footer">云计算比赛 · 零基础一日通关｜本地离线单文件｜原资料保留不动</div>
+</main></div>
+<script>
+(function(){
+  const KEY='cloud-one-day-progress-v1';
+  const boxes=[...document.querySelectorAll('.mission')];
+  let state={};
+  try{state=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){state={}}
+  function render(){
+    let done=0;
+    boxes.forEach(b=>{b.checked=!!state[b.dataset.id];if(b.checked)done++});
+    document.getElementById('bar').style.width=(boxes.length?done/boxes.length*100:0)+'%';
+    document.getElementById('progressText').textContent=done+' / '+boxes.length;
+  }
+  boxes.forEach(b=>b.addEventListener('change',()=>{state[b.dataset.id]=b.checked;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}render()}));
+  document.getElementById('resetProgress').addEventListener('click',()=>{if(confirm('只清空本课程勾选进度，确定吗？')){state={};try{localStorage.removeItem(KEY)}catch(e){}render()}});
+  render();
+
+  function copyText(text,button){
+    const done=()=>{const old=button.textContent;button.textContent='已复制';setTimeout(()=>button.textContent=old,1300)};
+    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(done).catch(()=>fallback())}else{fallback()}
+    function fallback(){const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){}t.remove()}
+  }
+  document.querySelectorAll('pre').forEach(pre=>{
+    const btn=document.createElement('button');btn.className='copycode';btn.type='button';btn.textContent='复制';
+    btn.addEventListener('click',()=>copyText(pre.querySelector('code')?pre.querySelector('code').innerText:pre.innerText,btn));pre.appendChild(btn)
+  });
+  document.querySelectorAll('button[data-copy]').forEach(btn=>btn.addEventListener('click',()=>copyText(btn.dataset.copy,btn)));
+
+  document.getElementById('checkQuiz').addEventListener('click',()=>{
+    const qs=[...document.querySelectorAll('.quiz')];let score=0;let answered=0;
+    qs.forEach(q=>{const selected=q.querySelector('input:checked');q.classList.remove('correct','wrong');if(selected){answered++;const ok=selected.value===q.dataset.answer;q.classList.add(ok?'correct':'wrong');if(ok)score++}else{q.classList.add('wrong')}});
+    const result=document.getElementById('quizResult');result.textContent=`得分：${score} / ${qs.length}（已答 ${answered} 题）`;
+    result.style.color=score>=8?'var(--green)':'var(--red)';
+  });
+  document.getElementById('resetQuiz').addEventListener('click',()=>{document.getElementById('quizForm').reset();document.querySelectorAll('.quiz').forEach(q=>q.classList.remove('correct','wrong'));document.getElementById('quizResult').textContent=''});
+
+  const links=[...document.querySelectorAll('.side a')];
+  const sections=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+entry.target.id))}})},{rootMargin:'-15% 0px -70% 0px'});sections.forEach(s=>observer.observe(s))}
+})();
+</script>
+</body></html>

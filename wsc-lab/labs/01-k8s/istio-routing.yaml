@@ -1,0 +1,49 @@
+# ============================================================
+#  Istio 灰度发布（省赛「容器云」任务 2 的核心考点）
+#  用法：
+#    kubectl label ns wsc istio-injection=enabled --overwrite
+#    kubectl -n wsc rollout restart deploy app-v1 app-v2
+#    kubectl apply -f istio-routing.yaml
+#  改权重：把 90/10 改成 50/50，再次 apply 即可观察流量比例变化
+# ============================================================
+
+# DestinationRule：把 Service 拆成 v1 / v2 两个 subset
+apiVersion: networking.istio.io/v1beta1
+kind: DestinationRule
+metadata:
+  name: app
+  namespace: wsc
+spec:
+  host: app
+  subsets:
+  - name: v1
+    labels:
+      version: v1
+  - name: v2
+    labels:
+      version: v2
+---
+# VirtualService：按权重分流，这里是 90 / 10
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: app
+  namespace: wsc
+spec:
+  hosts:
+  - app
+  http:
+  - name: canary
+    route:
+    - destination:
+        host: app
+        subset: v1
+      weight: 90
+    - destination:
+        host: app
+        subset: v2
+      weight: 10
+    timeout: 5s
+    retries:
+      attempts: 2
+      perTryTimeout: 2s

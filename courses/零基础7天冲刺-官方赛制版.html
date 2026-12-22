@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>零基础 7 天冲刺 · 官方赛制版（山东省赛 · 云计算项目）</title>
+<style>
+:root{--bg:#0f1115;--s:#171a21;--s2:#1e222b;--b:#2a2f3a;--t:#e8e5de;--m:#8b93a1;--a:#e8a33d;--a2:#4fb0a5;--warn:#d9604f;--ok:#62b47a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.85 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:36px 22px 90px}
+.eyebrow{letter-spacing:.14em;font-size:12.5px;color:var(--a);margin:0 0 8px}
+h1{font:800 36px/1.25 "Noto Serif SC","Songti SC",serif;margin:0 0 8px}
+.lead{font-size:17px;margin:0 0 8px}
+.meta{color:var(--m);font-size:13px;margin:0 0 22px}
+.meta a{color:var(--m)}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 30px}
+nav.toc a{font-size:13px;color:var(--t);background:var(--s);border:1px solid var(--b);border-radius:999px;padding:5px 13px;text-decoration:none}
+nav.toc a:hover{border-color:var(--a);color:var(--a)}
+h2{font-size:20px;margin:44px 0 12px;color:var(--a);display:flex;align-items:center;gap:10px}
+h2 .no{font:700 13px/1 ui-monospace,Consolas,monospace;color:#16110a;background:var(--a);border-radius:6px;padding:4px 7px}
+h3{font-size:16px;margin:26px 0 8px;color:var(--t)}
+p{margin:8px 0}
+code{background:var(--s2);padding:2px 6px;border-radius:4px;color:var(--a2);font-family:Consolas,ui-monospace,monospace;font-size:13px}
+pre{background:#0a0c10;border:1px solid var(--b);border-radius:10px;padding:14px 16px;overflow:auto;color:#cfe8d8;font:13px/1.7 Consolas,ui-monospace,monospace}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+th,td{border:1px solid var(--b);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--s2);color:var(--t);font-weight:600;white-space:nowrap}
+td.pg{color:var(--m);white-space:nowrap}
+.critical{background:color-mix(in srgb,var(--warn) 12%,transparent);border-left:4px solid var(--warn);border-radius:8px;padding:14px 20px;margin:14px 0}
+.critical b{color:var(--warn)}
+.good{background:color-mix(in srgb,var(--a2) 12%,transparent);border-left:4px solid var(--a2);border-radius:8px;padding:14px 20px;margin:14px 0}
+.good b{color:var(--a2)}
+.big{display:block;background:var(--a);color:#16110a;padding:18px 22px;border-radius:12px;font:700 19px/1.55 "PingFang SC",sans-serif;margin:0 0 12px}
+.big span{display:block;font:400 13px/1.6 "PingFang SC",sans-serif;color:#3a2c14;margin-top:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px;margin:14px 0}
+.card{background:var(--s);border:1px solid var(--b);border-radius:10px;padding:14px 16px}
+.card b{display:block;font-size:15px;margin-bottom:4px}
+.card em{font-style:normal;color:var(--a);font-weight:700}
+.card small{color:var(--m);display:block;font-size:12.5px;line-height:1.6}
+.kpi{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.kpi div{flex:1 1 150px;background:var(--s);border:1px solid var(--b);border-radius:10px;padding:12px 14px}
+.kpi b{display:block;font-size:24px;color:var(--a);line-height:1.2}
+.kpi small{color:var(--m);font-size:12.5px}
+.day{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:16px 18px;margin:10px 0;display:grid;grid-template-columns:52px 1fr;gap:12px}
+.day .d{font:800 20px/1 ui-monospace,Consolas,monospace;color:var(--a);padding-top:3px}
+.day h4{margin:0 0 4px;font-size:16px}
+.day .q{color:var(--a2);font-weight:700}
+.day p{margin:4px 0;font-size:14px;color:var(--t)}
+.day .why{color:var(--m);font-size:13px}
+.day.done{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--s))}
+.day.done h4{color:var(--ok)}
+label.chk{display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none;font-size:13px;color:var(--m);margin-top:6px}
+label.chk input{accent-color:var(--ok);width:16px;height:16px;cursor:pointer}
+.arch{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:14px 18px;margin:12px 0}
+.arch .row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--b)}
+.arch .row:last-of-type{border-bottom:none}
+.arch .row input{accent-color:var(--ok);width:17px;height:17px;cursor:pointer}
+.arch .row .name{flex:1}
+.arch .row .w{color:var(--a);font-weight:700;white-space:nowrap}
+.arch .sum{margin-top:8px;font-size:14px;color:var(--m)}
+.arch .sum b{color:var(--a);font-size:18px}
+.progress{height:8px;background:var(--s2);border-radius:99px;overflow:hidden;margin:6px 0 2px}
+.progress i{display:block;height:100%;background:var(--a);width:0;border-radius:99px;transition:width .25s}
+.mut{color:var(--m);font-size:13px}
+ul.tight{margin:6px 0;padding-left:22px}
+ul.tight li{margin:4px 0}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px;margin:12px 0}
+a.res{display:block;background:var(--s);border:1px solid var(--b);border-radius:10px;padding:12px 14px;color:var(--t);text-decoration:none}
+a.res:hover{border-color:var(--a)}
+a.res b{display:block;font-size:14.5px}
+a.res em{display:block;font-style:normal;color:var(--m);font-size:12.5px;margin-top:2px}
+a{color:var(--a2)}
+.tag{display:inline-block;font-size:12px;border-radius:5px;padding:1px 7px;margin-right:6px;border:1px solid var(--b);color:var(--m)}
+.tag.o{border-color:var(--a);color:var(--a)}
+.tag.g{border-color:var(--a2);color:var(--a2)}
+footer{margin-top:56px;border-top:1px solid var(--b);padding-top:16px;color:var(--m);font-size:12.5px}
+@media print{body{background:#fff;color:#111} .card,.day,.arch,a.res{border-color:#ccc} nav.toc{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<p class="eyebrow">第三届山东省职业技能大赛 · 云计算项目 · 单人赛</p>
+<h1>零基础 7 天冲刺 · 官方赛制版</h1>
+<p class="lead">你考的是 <b>AWS 公有云 · 6 小时实操（GameDay 平台）</b>；<b>不考</b> PVE、不考理论卷。总分 = 面板分 60（排名折算）+ 架构分 40（0/1 达标制）。</p>
+<p class="meta">校准日期 2026-12-17 · 唯一准绳：<a href="第三届山东省职业技能大赛技术工作文件-云计算项目.pdf">《第三届山东省职业技能大赛 云计算项目技术工作文件》</a>（组委会办公室技术工作组，2026-12，18 页正文 + 附件 1 样题）· 引用页码为该文件正文页码</p>
+
+<nav class="toc">
+  <a href="#s0">30 秒结论</a>
+  <a href="#s1">官方事实速查</a>
+  <a href="#s2">分数怎么算</a>
+  <a href="#s3">7 天计划</a>
+  <a href="#s4">样题拆解</a>
+  <a href="#s5">比赛日时间表</a>
+  <a href="#s6">能带/禁带</a>
+  <a href="#s7">本地资源</a>
+  <a href="#s8">还没锁定的事</a>
+</nav>
+
+<a class="big" href="#s4">▶ 先看「样题拆解」：官方附件 1 的 A 公司迁移题就是你要练的全部套路<span>网络资源划分 → 服务功能搭建 → 集群自动伸缩 → 故障排除；五步走完 = 样例架构分 9 分 + 面板分有话说</span></a>
+
+<h2 id="s0"><span class="no">0</span>30 秒结论</h2>
+<div class="critical">
+<p><b>旧的 PVE / CentOS / 理论卷计划全部作废，别再按它练。</b>官方文件明确：1 个模块、6 小时、AWS 公有云，考「网络资源划分 / 服务功能搭建 / 集群自动伸缩 / 故障排除」四部分（p6–p7）。</p>
+</div>
+<div class="cards">
+  <div class="card"><b>考什么</b><em>AWS 公有云 6h</em><small>VPC、EC2、ELB、Auto Scaling、RDS MySQL、EFS；工具 Chrome/Firefox · WinSCP · Notepad++ · PuTTY(gen) / Xshell</small></div>
+  <div class="card"><b>怎么算分</b><em>60 + 40</em><small>面板分 60 = GameDay 平台自动评分后<b>按排名折算</b>；架构分 40 = 3 名裁判 0/1 权重达标制</small></div>
+  <div class="card"><b>7 天策略</b><em>架构先保满</em><small>架构分是清单式、可默写的；面板分只要压过中位（30 分）就不亏</small></div>
+  <div class="card"><b>唯一外求</b><em>完整评分表</em><small>文件只给了 5 项样例（合计 9 分）。架构 40 分完整评分表 → 找带赛老师要</small></div>
+</div>
+<div class="good"><b>保 60 的算法：</b>架构分练到 5 项样例全达标（样例 9/9 → 按 40 分制折算 = 40）× 面板分不垫底（中位 = 30）→ 总分 70 起。<br><b>抢 80 的算法：</b>面板分排到中位以上，每多赢一个判分点，按公式线性多拿分。</div>
+
+<h2 id="s1"><span class="no">1</span>官方事实速查（12 条 · 括号为页码）</h2>
+<table>
+<tr><th>#</th><th>事实</th><th>依据</th></tr>
+<tr><td>1</td><td>单人赛，选手须 <b>2003-01-01 后出生</b></td><td class="pg">p1</td></tr>
+<tr><td>2</td><td><b>1 个模块、6 小时</b>，分四部分：网络资源划分、服务功能搭建、集群自动伸缩、故障排除</td><td class="pg">p6</td></tr>
+<tr><td>3</td><td>平台是 <b>AWS 公有云</b>：VPC、PuTTY/Xshell 连 EC2、五大支柱（安全性 / 效能效率 / 可靠性 / 卓越运营 / 成本最优化）</td><td class="pg">p6</td></tr>
+<tr><td>4</td><td>时间 <b>8:30–14:30</b>；<b>11:40–12:10 午餐计入比赛时间</b>（计时不停）</td><td class="pg">p7 · p11</td></tr>
+<tr><td>5</td><td>评分 = <b>GameDay 面板分 60 + 架构分 40 = 100</b>，平台自动评分（测量分）</td><td class="pg">p8</td></tr>
+<tr><td>6</td><td>面板分<b>分段线性折算</b>：第 1 名 60、最后 1 名 0、中位名次 30；偶数人数中位名次 = 总人数 ÷ 2 + 1</td><td class="pg">p8</td></tr>
+<tr><td>7</td><td>架构分：<b>≥3 名裁判一组</b>，各自独立评分取平均权重分，再乘子项分值；权重只有 <b>0 或 1</b>（0 = 低于行业标准，含「未做尝试」）</td><td class="pg">p9</td></tr>
+<tr><td>8</td><td>架构评分表样例 5 项（合计 9 分）：VPC 至少双可用区创建 2 · EC2 实例全部创建标签 1 · 创建并使用负载均衡器 2 · 自动扩缩组使用至少双可用区 2 · 创建 RDS 数据库 2</td><td class="pg">p9</td></tr>
+<tr><td>9</td><td>赛程：8:00–8:30 检录抽签；<b>迟到 30 分钟以上不得入场</b>；14:30 停手；成绩 24 小时内公布；申诉结束后 1 小时内书面提交</td><td class="pg">p11–14</td></tr>
+<tr><td>10</td><td>赛场：16 个工位、总面积 128.4㎡、工位 0.8m×0.6m；PC i5 / 8G / 500G、19 寸显示器，键鼠不能带存储接口</td><td class="pg">p11 · p15</td></tr>
+<tr><td>11</td><td>只准带 <b>抽签单、身份证、参赛证</b>（p16 另写「笔」，两处不一致 → 三样 + 一支笔都带，以现场为准）；禁手机/手环/相机/U 盘；禁聊天工具与论坛求助；<b>禁任何 AI（含生成式大模型）</b></td><td class="pg">p12 · p16</td></tr>
+<tr><td>12</td><td>样题工具链：Chrome（Firefox 备用）、WinSCP、Notepad++、PuTTY 或 Xshell、puTTYGen</td><td class="pg">p20</td></tr>
+</table>
+<p class="mut">另：总成绩并列时按完成时间排名，用时短的在前（p11）→ 留 10–15 分钟提前收尾的余量。</p>
+
+<h3>能力描述占比（表 1-1，p2–p6，复习精力的分配参考）</h3>
+<table>
+<tr><th>能力域</th><th>占比</th></tr>
+<tr><td>工作组织及管理</td><td>10%</td></tr>
+<tr><td>通讯与人机沟通技巧</td><td>10%</td></tr>
+<tr><td>解决问题、发明和创造力</td><td>20%</td></tr>
+<tr><td>安全</td><td>20%</td></tr>
+<tr><td>可靠性、可扩展性和灵活性</td><td>20%</td></tr>
+<tr><td>性能和优化</td><td>10%</td></tr>
+<tr><td>操作事项</td><td>10%</td></tr>
+</table>
+
+<h2 id="s2"><span class="no">2</span>分数怎么算（决定你的复习顺序）</h2>
+
+<h3>2.1 面板分 60 —— 排名分，不是绝对分（p8–p9）</h3>
+<ul class="tight">
+<li>第 1 名 60 分，最后 1 名 0 分，中位名次 30 分；偶数人数时，中位名次选手 = 总人数 ÷ 2 + 1。</li>
+<li>高于中位：<code>y = 30 + 30 ÷ (第一名得分 − 中位得分) × (x − 中位得分)</code></li>
+<li>低于中位：<code>y = 0 + 30 ÷ (中位得分 − 最后一名得分) × (x − 最后一名得分)</code></li>
+</ul>
+<p class="mut">x = 你的 GameDay 平台自动评分，y = 换算后得分。<b>含义：不必全会，只要比中位选手多拿一点面板分就赚。</b>本地模拟考只能算「覆盖率绝对分」，换算仅供自测，页面/心里都要写明这一点。</p>
+
+<h3>2.2 架构分 40 —— 达标制，可以练成肌肉记忆（p9）</h3>
+<ul class="tight">
+<li>≥3 名裁判一组，各自独立打 <b>0 或 1</b> 的权重分 → 取<b>平均权重</b> × 该子项分值 = 实际得分。</li>
+<li>0 分 = 各方面均低于行业标准，<b>包括「未做尝试」</b>；1 分 = 达到行业标准。</li>
+<li>官方样例评分表（表 2-4，合计 9 分）↓ 用下面的自评器每天默写一遍。</li>
+</ul>
+
+<div class="arch" id="archBox">
+  <div class="row"><input type="checkbox" data-arch="vpc" id="a1"><label class="name" for="a1">VPC 至少双可用区创建</label><span class="w">2 分</span></div>
+  <div class="row"><input type="checkbox" data-arch="tag" id="a2"><label class="name" for="a2">EC2 实例全部创建标签</label><span class="w">1 分</span></div>
+  <div class="row"><input type="checkbox" data-arch="elb" id="a3"><label class="name" for="a3">创建并使用负载均衡器</label><span class="w">2 分</span></div>
+  <div class="row"><input type="checkbox" data-arch="asg" id="a4"><label class="name" for="a4">自动扩缩组使用至少双可用区</label><span class="w">2 分</span></div>
+  <div class="row"><input type="checkbox" data-arch="rds" id="a5"><label class="name" for="a5">创建 RDS 数据库</label><span class="w">2 分</span></div>
+  <div class="sum">架构自评（样例 9 分口径）：<b id="archSum">0 / 9</b> · 按 40 分制折算：<b id="arch40">0</b> 分 <span class="mut">（Σ ÷ 9 × 40，估值；拿到赛场完整评分表后换整张表）</span></div>
+</div>
+
+<h2 id="s3"><span class="no">3</span>7 天冲刺计划（题量按官方四部分重排，合计 125 题）</h2>
+<p class="mut">每天一个 3 小时时间盒；到点就停，错题记下来明天先补，做不完不追。勾选会自动保存在本机浏览器。</p>
+<div class="progress" title="7 天打卡进度"><i id="bar"></i></div>
+<p class="mut" id="barTxt">打卡进度 0 / 7</p>
+
+<div class="day" data-day="D1"><div class="d">D1</div><div>
+  <h4>先拿送分题 + 架构①：VPC 双 AZ</h4>
+  <p><span class="q">赛制 17 + 网络 10 = 27 题</span></p>
+  <p>题库「赛制 10 + 规则 7」共 17 题逐条对到官方文件页码，<b>17/17 全部吻合</b> —— 全库唯一 100% 可确证的一组，D1 就锁死。</p>
+  <p class="why">实操：在控制台训练器里建一个「至少双可用区」的 VPC（2 个 AZ 的公有/私有子网 + IGW + 路由表）。目标正确率 ≥ 85%。</p>
+  <label class="chk"><input type="checkbox" data-day="D1"> D1 完成</label>
+</div></div>
+<div class="day" data-day="D2"><div class="d">D2</div><div>
+  <h4>搭建 + 存储 + Linux + 架构②：EC2 标签 · 工具链</h4>
+  <p><span class="q">搭建 8 + 存储 10 + Linux 12 = 30 题</span></p>
+  <p>工具链过一遍：PuTTY / Xshell 连 EC2、WinSCP 传文件、Notepad++ 改配置、puTTYGen 管密钥。</p>
+  <p class="why">Linux 只练一件事：<b>把 Server 跑起来并证明它活着</b>（<code>ss -ltn</code> 看端口、<code>curl -I</code> 看 200）。给每个 EC2 打标签（架构② 1 分）。目标正确率 ≥ 80%。</p>
+  <label class="chk"><input type="checkbox" data-day="D2"> D2 完成</label>
+</div></div>
+<div class="day" data-day="D3"><div class="d">D3</div><div>
+  <h4>伸缩 + 架构 + 架构③④：LB · ASG</h4>
+  <p><span class="q">伸缩 8 + 架构 8 = 16 题</span></p>
+  <p>ELB/ALB：目标组 + 注册 EC2 + 健康检查；Auto Scaling：启动模板 + 最小/最大/期望容量 + 扩缩策略，<b>落在两个 AZ 的子网上</b>。</p>
+  <p class="why">架构③ 负载均衡器 2 分 · 架构④ 自动扩缩组双可用区 2 分。目标正确率 ≥ 80%。</p>
+  <label class="chk"><input type="checkbox" data-day="D3"> D3 完成</label>
+</div></div>
+<div class="day" data-day="D4"><div class="d">D4</div><div>
+  <h4>数据库 + 监控 + 排错 + 架构⑤：RDS</h4>
+  <p><span class="q">数据库 10 + 监控 9 + 排错 13 = 32 题</span></p>
+  <p>RDS MySQL 创建（双 AZ）+ 执行附录 1 初始化 SQL（<code>test</code> 库 + <code>RdsKillsTest</code> 表）；CloudWatch 告警四参数。</p>
+  <p class="why">架构⑤ 创建 RDS 数据库 2 分；排错的 14 个故障场景全做一遍。目标正确率 ≥ 80%。</p>
+  <label class="chk"><input type="checkbox" data-day="D4"> D4 完成</label>
+</div></div>
+<div class="day" data-day="D5"><div class="d">D5</div><div>
+  <h4>身份 + 自动化 + 实操卷①（90 分钟）</h4>
+  <p><span class="q">身份 12 + 自动化 8 = 20 题</span></p>
+  <p>IAM 用户/角色/策略、CloudFormation / CloudTrail / SNS 基础（这些在旧 13 课里出现 0 次，是「学得很乱」的技术原因）。</p>
+  <p class="why">实操卷①：90 分钟计时，把官方样题流程（VPC → EC2 → RDS → ELB → ASG）走一遍。</p>
+  <label class="chk"><input type="checkbox" data-day="D5"> D5 完成</label>
+</div></div>
+<div class="day" data-day="D6"><div class="d">D6</div><div>
+  <h4>全真压缩卷 180 分钟 + 错题清零</h4>
+  <p><span class="q">180 分钟全流程（6 小时的 1:2 压缩）</span></p>
+  <p>按比赛日时间表实跑：读题 → 建网 → 起服务 → 接数据库 → 挂 LB/ASG → 回头做架构五项自评。错题清零。</p>
+  <p class="why">中午那 30 分钟也要按真赛来：计时不停。</p>
+  <label class="chk"><input type="checkbox" data-day="D6"> D6 完成</label>
+</div></div>
+<div class="day" data-day="D7"><div class="d">D7</div><div>
+  <h4>只做错题 + 架构五项默写 + 满分跑一遍</h4>
+  <p><span class="q">错题 + 默写 + 完整一遍</span></p>
+  <p>把架构评分表五项默写出来；再按样题完整跑一遍「满分版」。早睡，带好抽签单/身份证/参赛证（+笔）。</p>
+  <label class="chk"><input type="checkbox" data-day="D7"> D7 完成</label>
+</div></div>
+
+<h2 id="s4"><span class="no">4</span>官方样题拆解（附件 1 · 第 19–21 页）</h2>
+<p><b>场景：</b>A 公司专注云计算软件，为适应业务扩展，要把本地服务迁移到 AWS 公有云 —— 快速部署基础设施，并完善架构使其高度可用。</p>
+<table>
+<tr><th>#</th><th>任务描述（原文要点）</th><th>对应的架构分样例</th></tr>
+<tr><td>1</td><td>按要求创建 VPC，要求高可用、可扩展</td><td>VPC 至少双可用区创建 · 2 分</td></tr>
+<tr><td>2</td><td>部署 Server 文件至 EC2：<b>可执行二进制文件，需配合配置文件启动</b>（预编译，禁改禁编译）</td><td>EC2 实例全部创建标签 · 1 分</td></tr>
+<tr><td>3</td><td>根据需要部署 ELB 与 Auto Scaling</td><td>负载均衡器 2 分 + 扩缩组双可用区 2 分</td></tr>
+<tr><td>4</td><td>数据库（Server 所连）需初始化</td><td>创建 RDS 数据库 · 2 分</td></tr>
+</table>
+
+<h3>技术细节（样题原文，p20）</h3>
+<ul class="tight">
+<li>Server 文件<b>最多同时处理 5 个 HTTP 请求</b>，正常返回值状态码 200；超过 5 个请求进入排队队列后，当积压的队列超过一定限度时，返回状态码 <b>503</b>。</li>
+<li><b>MySQL</b> 可以存储数据处理重复请求，提高响应时间；当请求<b>命中数据库</b>时，可以获得<b>额外得分</b>。</li>
+<li>可以使用集中式的文件系统（<b>EFS</b>）以便管理 log。</li>
+</ul>
+<p><b>比赛要求：</b>严格按照 AWS 架构的 <b>高可用性、可扩展性、安全性、松散耦合</b> 来部署。</p>
+
+<h3>附录 1：数据库要求（EC2 启动过程中，Server 连接的数据库需要初始化）</h3>
+<pre>create database test;
+use test;
+create table RdsKillsTest(id varchar(255), value varchar(255));</pre>
+
+<h3>附录 2：初始网络拓扑图（文字版）</h3>
+<pre>客户端 ──HTTP Request──▶ [ Region: VPC / subnet → Amazon EC2 ] ──▶ Server Contents
+                                                               ├─ Running Binary
+                                                               └─ MySQL
+（你要在这个简化图基础上，加入 ASG、ELB 等组件，实现「AWS 完美架构」）</pre>
+
+<h3>把 5 项架构样例变成动作（练习建议，非官方原文）</h3>
+<table>
+<tr><th>评分项</th><th>怎么做到</th><th>分值</th></tr>
+<tr><td>VPC 至少双可用区创建</td><td>两个 AZ 各建公有/私有子网 → 挂 IGW → 路由表关联 →（私有子网配 NAT）</td><td class="pg">2</td></tr>
+<tr><td>EC2 实例全部创建标签</td><td>每一台 EC2 都打 Key-Value 标签（题面给什么打什么；没给就 Name/Project/Env）</td><td class="pg">1</td></tr>
+<tr><td>创建并使用负载均衡器</td><td>ALB + 目标组 + 注册 EC2 目标 + 健康检查（要真的「使用」）</td><td class="pg">2</td></tr>
+<tr><td>自动扩缩组使用至少双可用区</td><td>启动模板 + ASG 选两个 AZ 的子网 + 最小/最大/期望 + 扩缩策略</td><td class="pg">2</td></tr>
+<tr><td>创建 RDS 数据库</td><td>RDS MySQL（多可用区）+ 执行附录 1 的 SQL</td><td class="pg">2</td></tr>
+</table>
+<p class="mut">注：0 分项含「未做尝试」—— 每项哪怕只做到「达到行业标准」就有 1 分权重；<b>千万别因为不会就放着不做</b>。</p>
+
+<h2 id="s5"><span class="no">5</span>比赛日时间表（表 3-1 · p11 + 6 小时建议分配）</h2>
+<table>
+<tr><th>时间</th><th>官方安排</th></tr>
+<tr><td>C-1 天</td><td>选手、裁判报到；检查赛场设备；熟悉场地</td></tr>
+<tr><td>8:00–8:30</td><td>选手检录、抽签、入场；按抽签号就位、检查设备并签确认单</td></tr>
+<tr><td><b>8:30–14:30</b></td><td><b>竞赛（6 小时）</b></td></tr>
+<tr><td>11:40–12:10</td><td>选手午餐 —— <b>该时间包含在比赛时间内</b></td></tr>
+<tr><td>14:30–</td><td>成绩打分、汇总、签字确认</td></tr>
+<tr><td>17:00–</td><td>裁判长向组委会汇报评判结果，技术点评、成绩公布（最终成绩 24 小时内公布）</td></tr>
+</table>
+
+<h3>考试当天 6 小时怎么切（建议 · 非官方）</h3>
+<table>
+<tr><th>时段</th><th>干什么</th></tr>
+<tr><td>8:30–8:45</td><td>通读全部题目，把「架构五件事」先圈出来（它们随时可做、最好拿）</td></tr>
+<tr><td>8:45–10:15</td><td>网络底座：VPC 双 AZ 子网 / IGW / 路由 / 安全组</td></tr>
+<tr><td>10:15–11:30</td><td>服务功能搭建：EC2 + Server 二进制 + 配置文件 + 安全组放行</td></tr>
+<tr><td>11:40–12:10</td><td>午餐（计时不停）：只核对标签清单 / 架构自评，别关机别退登录</td></tr>
+<tr><td>12:10–13:00</td><td>数据层：RDS 初始化（<code>test</code> 库 + <code>RdsKillsTest</code> 表）+ EFS 日志</td></tr>
+<tr><td>13:00–13:45</td><td>ELB 目标组/健康检查 + Auto Scaling 双 AZ</td></tr>
+<tr><td>13:45–14:15</td><td>回头查：架构五项逐条自评、全部 EC2 标签补齐、健康检查全 healthy</td></tr>
+<tr><td>14:15–14:30</td><td>收尾检查；等停手信号；离场前退出登录账号、<b>不要关闭电脑</b></td></tr>
+</table>
+
+<h2 id="s6"><span class="no">6</span>能带什么 · 禁带什么（p12、p16、p17）</h2>
+<div class="critical">
+<p><b>只准带：抽签单、身份证、参赛证</b>（p12）—— 但 p16 写「除抽签单、身份证、笔以外」，文件自相矛盾 → <b>三样 + 一支笔都带，以现场裁判要求为准</b>。</p>
+<p><b>迟到 30 分钟以上不得入场</b>，按自动弃权处理（p12）。</p>
+</div>
+<ul class="tight">
+<li><b>禁带</b>：平板、手机、智能手环、多媒体播放器、录音器、照相机、摄影机等电子设备；U 盘、光盘、硬盘等移动存储；聊天工具 / 论坛求助；<b>任何 AI（含生成式大模型）</b> —— 发现可取消参赛资格（p16–p17）。</li>
+<li>比赛期间可饮水、进食、上洗手间，<b>耗时一律计入竞赛时间</b>（p12）。</li>
+<li>结束信号后立即停止操作；设备保持运行状态，不要拆/动硬件连接；离开时退出登录账号、不要关闭电脑（p13、p16、p19）。</li>
+<li>赛场提供全部所需（PC i5/8G/500G、19 寸显示器、不能带存储接口的键鼠），<b>无需自带任何材料</b>（p16）。</li>
+</ul>
+
+<h2 id="s7"><span class="no">7</span>本地资源（双击即用）</h2>
+<div class="links">
+  <a class="res" href="我的文件/01_云计算/wsc-cloud-lab/local-cloud/console-trainer/index.html"><b>▶ 控制台训练器（AWS 控制台仿真）</b><em>VPC / EC2 / ELB / ASG / RDS / S3 / IAM / CloudWatch / CloudFormation + CLI 沙盒，与官方 AWS 赛道一致</em></a>
+  <a class="res" href="我的文件/01_云计算/wsc-cloud-lab/教程-使用手册.md"><b>wsc-cloud-lab 使用手册</b><em>从打开到能上考场的操作手册</em></a>
+  <a class="res" href="我的文件/01_云计算/云计算学习/03-刷题台/理论刷题台.html"><b>理论刷题台（226 题）</b><em>降级为「查漏练习」；题量按官方四部分重排后每天照 D1–D5 做</em></a>
+  <a class="res" href="我的文件/01_云计算/云计算学习/【学习中枢】双击开始学习.html"><b>学习中枢</b><em>课程、视频、刷题入口合集</em></a>
+  <a class="res" href="我的文件/01_云计算/云计算学习/05-备赛资料/AWS备赛笔记/01-比赛全景清单.md"><b>AWS 备赛笔记</b><em>05-备赛资料/AWS备赛笔记/（13 份）</em></a>
+  <a class="res" href="我的文件/01_云计算/云计算学习/08-视频课/视频课-AWS-16集"><b>AWS 视频课（16 集）</b><em>08-视频课/视频课-AWS-16集</em></a>
+  <a class="res" href="第三届山东省职业技能大赛技术工作文件-云计算项目.pdf"><b>官方技术工作文件 PDF</b><em>24 页（18 页正文 + 附件 1 样题）· 本页所有页码引用出处</em></a>
+  <a class="res" href="我的文件/01_云计算/云计算_备赛资料大全/00_总览与导航.md"><b>云计算_备赛资料大全 · 总览</b><em>赛事情报和文档（查资料才开）</em></a>
+</div>
+<div class="critical">
+<p><b>降级 / 停用（别再当主线）：</b><code>PVE模拟考场.html</code>、旧 A/B 卷理论（理论 40 + 模块 A 30 + 模块 B 30）、<code>【零基础7天教程】正文.md</code> 里的 PVE/CentOS 路线 —— 官方文件明确考 AWS 公有云 GameDay，不考 PVE、不考理论卷。</p>
+</div>
+
+<h2 id="s8"><span class="no">8</span>还没锁定的事（别猜，去要）</h2>
+<ul class="tight">
+<li><b>架构 40 分完整评分表</b> —— 文件只附了 5 项样例共 9 分，完整卡在赛场手里。找带赛老师要；拿到后把这页第 2.2 节的表整张替换即可。</li>
+<li>比赛具体日期 / 地点 / 赛场是「世赛平台账号」还是现场 AWS 账号 → 问带赛老师。</li>
+<li>正式赛题赛前不公布、密封（p7）—— 样题就是唯一风向标，练透附件 1 的流程即可。</li>
+<li>旧资料里的另两套分值（30/30/40、A60/B40）标注「往届存档」，不进计划、不进页面文案。</li>
+</ul>
+
+<footer>
+<p>依据：《第三届山东省职业技能大赛 云计算项目技术工作文件》（2026-12，18 页正文 + 附件 1 样题）· TRAE 任务「零基础备赛计划」学习规划师 v2（2026-12-17 19:44，593 行）· 本地资料与题库核对。本页不修改任何题库答案。</p>
+<p>勾选状态仅保存在本机浏览器 localStorage（键 <code>sdsprint_official_v1</code>），清除浏览器数据会重置。</p>
+</footer>
+
+</div>
+<script>
+(function(){
+  var KEY='sdsprint_official_v1';
+  var st={days:{},arch:{}};
+  try{var raw=localStorage.getItem(KEY); if(raw){st=JSON.parse(raw); st.days=st.days||{}; st.arch=st.arch||{};}}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+  var archW={vpc:2,tag:1,elb:2,asg:2,rds:2}, archTotal=9;
+  function renderArch(){
+    var sum=0; document.querySelectorAll('#archBox input[data-arch]').forEach(function(el){ if(el.checked) sum+=archW[el.dataset.arch]||0; });
+    document.getElementById('archSum').textContent=sum+' / '+archTotal;
+    document.getElementById('arch40').textContent=String(Math.round(sum/archTotal*40*10)/10);
+  }
+  document.querySelectorAll('#archBox input[data-arch]').forEach(function(el){
+    el.checked=!!st.arch[el.dataset.arch];
+    el.addEventListener('change',function(){ st.arch[el.dataset.arch]=el.checked; save(); renderArch(); });
+  });
+  renderArch();
+  function renderDays(){
+    var done=0;
+    document.querySelectorAll('.day').forEach(function(card){
+      var d=card.dataset.day, cb=card.querySelector('input[data-day]');
+      cb.checked=!!st.days[d];
+      card.classList.toggle('done',cb.checked);
+      if(cb.checked) done++;
+    });
+    document.getElementById('bar').style.width=(done/7*100)+'%';
+    document.getElementById('barTxt').textContent='打卡进度 '+done+' / 7'+(done===7?' · 全部完成，考场见！':'');
+  }
+  document.querySelectorAll('input[data-day]').forEach(function(el){
+    el.addEventListener('change',function(){ st.days[el.dataset.day]=el.checked; save(); renderDays(); });
+  });
+  renderDays();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PVE 模拟考场 · 模块A + 模块B(PVE侧) · 云计算赛项</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:"Microsoft YaHei",sans-serif;background:#2b2f36;color:#e8eaf0}
+  .pve-top{background:#1f2a3a;border-bottom:2px solid #38465e;padding:10px 18px;display:flex;align-items:center;gap:14px}
+  .pve-top .logo{font-weight:800;color:#e5700d;font-size:18px}
+  .pve-top .url{background:#12161d;border:1px solid #38465e;border-radius:6px;padding:4px 10px;font-size:13px;color:#9aa7b8;flex:1;max-width:520px}
+  .pve-top .url.ok{color:#7ee787;border-color:#2ea043}
+  .main{display:flex;height:calc(100vh - 56px)}
+  .tree{width:250px;background:#252a32;border-right:1px solid #38465e;padding:12px;overflow:auto}
+  .tree .root{font-weight:700;margin-bottom:6px}
+  .tree .item{padding:5px 8px;border-radius:6px;cursor:pointer;font-size:13.5px;color:#c8d0dc}
+  .tree .item:hover{background:#2f3847}
+  .tree .item.on{background:#e5700d;color:#fff}
+  .content{flex:1;padding:18px;overflow:auto}
+  button{font-family:inherit}
+  .btn{background:#3a4658;border:1px solid #55647d;color:#e8eaf0;border-radius:6px;padding:8px 18px;cursor:pointer;font-size:13.5px}
+  .btn:hover{border-color:#e5700d}
+  .btn.primary{background:#e5700d;border-color:#e5700d;color:#fff}
+  .btn.small{padding:5px 12px;font-size:12.5px}
+  .panel{background:#2f3847;border:1px solid #414c5e;border-radius:10px;padding:16px;margin-bottom:14px}
+  .panel h3{color:#ffb84d;font-size:15px;margin-bottom:10px}
+  .field{display:flex;align-items:center;gap:10px;margin:9px 0}
+  .field label{width:180px;color:#9aa7b8;font-size:13.5px;flex:none}
+  .field input,.field select{background:#1b2028;border:1px solid #414c5e;color:#e8eaf0;border-radius:6px;padding:7px 10px;font-size:13.5px;flex:1;max-width:340px}
+  .field .hint{color:#5b6678;font-size:12px}
+  .radio-row{display:flex;gap:16px;align-items:center;font-size:13.5px;color:#c8d0dc}
+  table.t{border-collapse:collapse;font-size:13px;width:100%}
+  table.t th{background:#1f2a3a;color:#9aa7b8;padding:7px 10px;text-align:left;border:1px solid #414c5e}
+  table.t td{padding:7px 10px;border:1px solid #414c5e;color:#d8dee8}
+  .ok{color:#7ee787} .bad{color:#ff7b72}
+  .shot{border:2px dashed #55647d;border-radius:8px;padding:10px 14px;margin-top:10px;font-size:13px;color:#9aa7b8;line-height:1.8}
+  .shot.taken{border-color:#2ea043;color:#7ee787}
+  .start{max-width:640px;margin:40px auto;background:#2f3847;border:1px solid #414c5e;border-radius:14px;padding:28px}
+  .start h2{color:#ffb84d;margin-bottom:6px}
+  .start p{color:#9aa7b8;font-size:13.5px;line-height:1.8;margin-bottom:14px}
+  .hidden{display:none !important}
+  pre{white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div id="scr-start" class="start">
+  <h2>🏭 PVE 模拟考场</h2>
+  <p>离线模拟真实 PVE（Proxmox VE）操作流程：练模块A（本地 ISO / 安装 PVE / 关防火墙）和模块B 在 PVE 上完成的评分小项（B1-B5、B11）。
+  按题面填参数，填错关键值任务会判失败，跟真实考场一样。</p>
+  <div class="field"><label>选择试卷</label>
+    <select id="selPaper">
+      <option value="A">A 卷（练习卷）· SkillCmpe@2025 · 10.23.15.x</option>
+      <option value="B">B 卷（比赛卷）· CloudComp@2026 · 10.23.16.x</option>
+    </select>
+  </div>
+  <div class="field"><label>工位号 / 座位号</label><input id="inpSeat" type="number" min="1" max="99" value="1"></div>
+  <div style="margin-top:14px"><button class="btn primary" onclick="startSim()">进入考场 →</button></div>
+  <p style="margin-top:16px;font-size:12.5px;color:#5b6678">
+    提示：模块B 里 CentOS 内部的操作（配 IP、装 httpd、防火墙等）不在这里练——那部分在本机离线练习机里做，
+    用 <b>/root/grade.sh</b> 自动评分。本模拟器管 A1-A3、B1-B5、B11 共 145 原始分。
+  </p>
+</div>
+
+<div id="scr-main" class="hidden">
+  <div class="pve-top">
+    <span class="logo">proxmox</span>
+    <span class="url" id="urlBar">https://127.0.0.1:8006</span>
+    <span style="flex:1"></span>
+    <span style="font-size:12.5px;color:#9aa7b8">试卷 <b id="hudPaper">-</b> · 工位 <b id="hudSeat">-</b></span>
+    <button class="btn small" onclick="location.reload()">重开</button>
+    <button class="btn small primary" onclick="showScore()">自动评分</button>
+  </div>
+  <div class="main">
+    <div class="tree">
+      <div class="root">数据中心 (Datacenter)</div>
+      <div class="item" onclick="go('A1')">💾 A1 · 挂载本地ISO (20)</div>
+      <div class="item" onclick="go('A2')">📀 A2 · 安装PVE并访问 (50)</div>
+      <div class="item" onclick="go('A3')">🔥 A3 · 关闭防火墙 (30)</div>
+      <div class="item" onclick="go('B1')">📥 B1 · 上传镜像 (5)</div>
+      <div class="item" onclick="go('VM')">🖥 B2-B5 · 建虚拟机 (35)</div>
+      <div class="item" onclick="go('B11')">📈 B11 · 资源利用率 (5)</div>
+      <hr style="border-color:#38465e;margin:10px 0">
+      <div class="item" onclick="showScore()">📊 自动评分</div>
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+var PAPERS = {
+  A: {
+    pwd:"SkillCmpe@2025", mailDomain:"SkillCmpe.local",
+    hostPrefix:"pve-", hostSuffix:"skillcmpe",
+    net:"10.23.15", pveBase:50, gw:"10.23.15.1", netName:"PrivateNet",
+    iso:"proxmox-ve_6.4.iso",
+    vm:{id:"1001", name:"WebServer", cpuS:4, cpuC:2, mem:8192, memMin:1024, disk:120, ftp:"10.23.15.2", webIso:"CentOS-7-x86_64-DVD-1908.iso"}
+  },
+  B: {
+    pwd:"CloudComp@2026", mailDomain:"CloudComp.local",
+    hostPrefix:"pveb-", hostSuffix:"cloudcomp",
+    net:"10.23.16", pveBase:80, gw:"10.23.16.1", netName:"CloudNet",
+    iso:"proxmox-ve_6.4.iso",
+    vm:{id:"2002", name:"WebServerB", cpuS:2, cpuC:4, mem:4096, memMin:1024, disk:100, ftp:"10.23.16.2", webIso:"CentOS-7-x86_64-DVD-1908.iso"}
+  }
+};
+var cfg = null;
+
+function startSim(){
+  var paper = document.getElementById("selPaper").value;
+  var seat = parseInt(document.getElementById("inpSeat").value || "1", 10);
+  if (!(seat >= 1 && seat <= 99)) { alert("工位号要填 1-99"); return; }
+  var p = PAPERS[paper];
+  cfg = {
+    paper: paper, seat: seat, p: p,
+    pveIp: p.net + "." + (p.pveBase + seat),
+    done: {}, dl: false,
+    installed: false
+  };
+  document.getElementById("scr-start").classList.add("hidden");
+  document.getElementById("scr-main").classList.remove("hidden");
+  document.getElementById("hudPaper").textContent = paper + "卷";
+  document.getElementById("hudSeat").textContent = seat;
+  go("A1");
+}
+function go(task){ renderTask(task); markActive(task); }
+function markActive(id){
+  var items = document.querySelectorAll(".tree .item");
+  var names = ["A1","A2","A3","B1","VM","B11"];
+  var idx = names.indexOf(id);
+  for (var i=0;i<items.length;i++){
+    if (i < 6) items[i].className = "item" + (i===idx ? " on" : "");
+  }
+}
+
+/* ================= A1 ================= */
+function renderA1(c){
+  c.innerHTML =
+  '<div class="panel"><h3>任务 A1 · 挂载本地 ISO 安装介质 <span style="float:right;font-weight:400;color:#9aa7b8">原始分 20</span></h3>' +
+  '<div class="field"><label>1. 选择 ISO 镜像</label><select id="a1iso">' +
+  '<option value="">-- 从本机镜像库选择 --</option>' +
+  '<option>' + cfg.p.iso + '</option>' +
+  '<option>CentOS-7-x86_64-DVD-1908.iso</option>' +
+  '<option>WinServer_2016.iso</option></select></div>' +
+  '<div class="field"><label>2. 挂载方式</label><div class="radio-row">' +
+  '<label><input type="radio" name="a1mode" value="cd"> 虚拟光驱（推荐）</label>' +
+  '<label><input type="radio" name="a1mode" value="raw"> 硬盘直装</label></div>' +
+  '<span class="hint">比赛统一用虚拟光驱挂载 ISO，不需要 U 盘或刻录工具</span></div>' +
+  '<div style="margin-top:12px"><button class="btn primary" onclick="doA1()">挂载 ISO</button></div>' +
+  '<div class="shot" id="a1shot"></div></div>';
+}
+function doA1(){
+  var iso = v("a1iso"), mode = radioVal("a1mode");
+  var msg;
+  if (!iso) msg = bad("还没选镜像文件");
+  else if (iso !== cfg.p.iso) msg = bad("选错镜像了：模块A 用的是 PVE 的 ISO（" + cfg.p.iso + "）");
+  else if (!mode) msg = bad("还没选挂载方式");
+  else if (mode === "raw") msg = bad("✘ 硬盘直装不会经过安装向导 —— 请选「虚拟光驱」");
+  else {
+    cfg.done.A1 = true;
+    msg = ok("✔ ISO 已挂载到虚拟光驱，可以启动 PVE 安装器了。<br>截图要点：ISO 已挂载的界面");
+  }
+  var s = document.getElementById("a1shot");
+  s.className = "shot" + (cfg.done.A1 ? " taken" : "");
+  s.innerHTML = msg;
+}
+
+/* ================= A2 ================= */
+function renderA2(c){
+  c.innerHTML =
+  '<div class="panel"><h3>任务 A2 · 安装 PVE 并访问管理界面 <span style="float:right;font-weight:400;color:#9aa7b8">原始分 50</span></h3>' +
+  '<p style="color:#9aa7b8;font-size:13px;margin-bottom:10px">用 A1 挂载的 ISO 启动安装程序，按<b style="color:#e8eaf0">题面参数</b>填写安装向导。装完用浏览器访问管理界面。</p>' +
+  '<div class="field"><label>Country</label><select id="a2country"><option value=""></option><option>China</option><option>United States</option></select></div>' +
+  '<div class="field"><label>Time Zone</label><select id="a2tz"><option value=""></option><option>Asia/Shanghai</option><option>Asia/Tokyo</option><option>UTC</option></select></div>' +
+  '<div class="field"><label>Keyboard</label><select id="a2kb"><option value=""></option><option>U.S. English</option><option>Chinese</option></select></div>' +
+  '<div class="field"><label>密码</label><input id="a2pwd"></div>' +
+  '<div class="field"><label>电子邮件</label><input id="a2mail" placeholder="工位号@xxx"></div>' +
+  '<div class="field"><label>Hostname (FQDN)</label><input id="a2host" placeholder="' + cfg.p.hostPrefix + '?"></div>' +
+  '<div class="field"><label>IP 地址</label><input id="a2ip" placeholder="' + cfg.p.net + '.?"></div>' +
+  '<div class="field"><label>网关</label><input id="a2gw"></div>' +
+  '<div class="field"><label>网络名称</label><input id="a2net"></div>' +
+  '<div class="field"><label>桥接端口</label><input id="a2br"></div>' +
+  '<div style="margin-top:12px">' +
+  '<button class="btn primary" onclick="doA2install()">① 开始安装</button> ' +
+  '<button class="btn" onclick="doA2visit()">② 浏览器访问 https://IP:8006</button></div>' +
+  '<div class="shot" id="a2shot"></div></div>';
+}
+function doA2install(){
+  var wantHost = cfg.p.hostPrefix + cfg.seat + "." + cfg.p.hostSuffix;
+  var wantMail = cfg.seat + "@" + cfg.p.mailDomain;
+  var msgs = [];
+  if (v("a2country") !== "China") msgs.push(bad("Country 应为 China"));
+  if (v("a2tz") !== "Asia/Shanghai") msgs.push(bad("Time Zone 应为 Asia/Shanghai"));
+  if (v("a2kb") !== "U.S. English") msgs.push(bad("Keyboard 应为 U.S. English"));
+  if (v("a2pwd") !== cfg.p.pwd) msgs.push(bad("密码不对，题面是 " + cfg.p.pwd));
+  if (v("a2mail") !== wantMail) msgs.push(bad("电子邮件应为 " + wantMail + "（工位号替换后）"));
+  if (v("a2host") !== wantHost) msgs.push(bad("Hostname 应为 " + wantHost));
+  if (v("a2ip") !== cfg.pveIp) msgs.push(bad("IP 应为 " + cfg.pveIp + "（基数 " + cfg.p.pveBase + " + 工位号 " + cfg.seat + "）"));
+  if (v("a2gw") !== cfg.p.gw) msgs.push(bad("网关应为 " + cfg.p.gw));
+  if (v("a2net") !== cfg.p.netName) msgs.push(bad("网络名称应为 " + cfg.p.netName));
+  if ((v("a2br")||"").toLowerCase() !== "null") msgs.push(bad("桥接端口应为 Null"));
+  var s = document.getElementById("a2shot");
+  if (msgs.length === 0) {
+    cfg.done.A2 = true; cfg.installed = true;
+    s.className = "shot taken";
+    s.innerHTML = ok("✔ 安装完成，全部参数正确！<br>截图要点：安装完成界面");
+  } else {
+    s.className = "shot";
+    s.innerHTML = msgs.join("<br>");
+  }
+}
+function doA2visit(){
+  var s = document.getElementById("a2shot");
+  if (!cfg.installed) {
+    s.className = "shot";
+    s.innerHTML = bad("还没安装成功，管理界面打不开。先把 A2 安装参数填对。");
+    return;
+  }
+  var url = "https://" + cfg.pveIp + ":8006";
+  var bar = document.getElementById("urlBar");
+  bar.textContent = url; bar.className = "url ok";
+  s.className = "shot taken";
+  s.innerHTML = ok("✔ 浏览器打开 " + url + "，出现 PVE 登录界面（root / " + cfg.p.pwd + "）。<br>截图要点：登录界面");
+}
+
+/* ================= A3 ================= */
+function renderA3(c){
+  c.innerHTML =
+  '<div class="panel"><h3>任务 A3 · 关闭 PVE 防火墙 <span style="float:right;font-weight:400;color:#9aa7b8">原始分 30</span></h3>' +
+  '<p style="color:#9aa7b8;font-size:13px;margin-bottom:10px">两种方法任选，真实考场里都要截图。</p>' +
+  '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">' +
+  '<button class="btn" onclick="a3web()">方法1：数据中心 → 防火墙 → 输入防火墙=否</button>' +
+  '<button class="btn" onclick="a3cli()">方法2：命令行 systemctl 关闭</button></div>' +
+  '<div id="a3area"></div>' +
+  '<div class="shot" id="a3shot"></div></div>' +
+  '<div class="panel"><h3>命令参考（真实 PVE shell）</h3>' +
+  '<pre style="font-size:13px;color:#7ee787;line-height:1.8">systemctl stop pve-firewall\nsystemctl disable pve-firewall\nsystemctl status pve-firewall   # 显示 inactive (dead)</pre></div>';
+}
+function a3web(){
+  cfg.done.A3 = true;
+  var s = document.getElementById("a3shot");
+  s.className = "shot taken";
+  s.innerHTML = ok("✔ 防火墙已关闭（Web 界面方式）。截图要点：防火墙选项页『输入防火墙 = 否』");
+}
+function a3cli(){
+  document.getElementById("a3area").innerHTML =
+    '<pre style="font-size:13px;color:#7ee787;line-height:1.8">[root@' + cfg.p.hostPrefix + cfg.seat + ']# systemctl stop pve-firewall\n' +
+    '[root@' + cfg.p.hostPrefix + cfg.seat + ']# systemctl disable pve-firewall\n' +
+    'Removed /etc/systemd/system/multi-user.target.wants/pve-firewall.service\n' +
+    '[root@' + cfg.p.hostPrefix + cfg.seat + ']# systemctl status pve-firewall\n' +
+    '● pve-firewall.service - Proxmox VE firewall\n' +
+    '   Active: <b>inactive (dead)</b></pre>';
+  cfg.done.A3 = true;
+  var s = document.getElementById("a3shot");
+  s.className = "shot taken";
+  s.innerHTML = ok("✔ 防火墙已关闭（命令行方式）。截图要点：status 显示 inactive (dead)");
+}
+
+/* ================= B1 ================= */
+function renderB1(c){
+  c.innerHTML =
+  '<div class="panel"><h3>任务 B1 · 上传 CentOS 镜像到 PVE <span style="float:right;font-weight:400;color:#9aa7b8">原始分 5</span></h3>' +
+  '<p style="color:#9aa7b8;font-size:13px">从本机镜像库（<b style="color:#e8eaf0">D:\\比赛资料</b>）选择 <b style="color:#e8eaf0">' + cfg.p.vm.webIso + '</b>，在 PVE：本地存储 → ISO 镜像 → 上传。</p>' +
+  '<div class="field"><label>本机镜像库</label><select id="b1file">' +
+  '<option value="">-- 选择镜像文件 --</option>' +
+  '<option>' + cfg.p.vm.webIso + '</option>' +
+  '<option>proxmox-ve_6.4.iso</option>' +
+  '<option>驱动包.zip</option></select></div>' +
+  '<button class="btn" onclick="b1dl()">① 选择本机镜像</button> ' +
+  '<button class="btn primary" onclick="b1up()">② 在 PVE 上传（本地存储 → ISO 镜像）</button>' +
+  '<div class="shot" id="b1shot"></div></div>';
+}
+function b1dl(){
+  var f = v("b1file");
+  if (f !== cfg.p.vm.webIso){ setShot("b1shot", false, f ? bad("选错文件了，要选择的是 " + cfg.p.vm.webIso) : bad("先选择文件")); return; }
+  cfg.dl = true;
+  setShot("b1shot", false, ok("✔ 已从本机镜像库读取"));
+}
+function b1up(){
+  if (!cfg.dl){ setShot("b1shot", false, bad("先从本机镜像库选择镜像，再上传")); return; }
+  cfg.done.B1 = true;
+  setShot("b1shot", true, ok("✔ ISO 已上传到 PVE 本地存储。截图要点：ISO 镜像列表里出现 " + cfg.p.vm.webIso));
+}
+
+/* ================= VM B2-B5 ================= */
+function renderVM(c){
+  var p = cfg.p.vm;
+  c.innerHTML =
+  '<div class="panel"><h3>任务 B2-B5 · 创建虚拟机 <span style="float:right;font-weight:400;color:#9aa7b8">B2 5分 · B3 10分 · B4 10分 · B5 10分</span></h3>' +
+  '<p style="color:#9aa7b8;font-size:13px;margin-bottom:8px">⚠️ CPU 按题面写法填：题面写「' + p.cpuS + ' 颗 ' + p.cpuC + ' 核」→ 处理器数(sockets)=<b style="color:#e8eaf0">' + p.cpuS + '</b>，每颗核数(cores)=<b style="color:#e8eaf0">' + p.cpuC + '</b>。</p>' +
+  '<div class="field"><label>VM ID</label><input id="vmid"></div>' +
+  '<div class="field"><label>名称</label><input id="vmname"></div>' +
+  '<div class="field"><label>开机自启动</label><div class="radio-row"><label><input type="radio" name="vmbb" value="1"> 启用</label><label><input type="radio" name="vmbb" value="0"> 不启用</label></div></div>' +
+  '<div class="field"><label>Qemu Guest Agent</label><div class="radio-row"><label><input type="radio" name="vmag" value="1"> 启用</label><label><input type="radio" name="vmag" value="0"> 不启用</label></div></div>' +
+  '<div class="field"><label>磁盘 (GB)</label><input id="vmdisk" type="number"></div>' +
+  '<div class="field"><label>CPU 处理器数 (sockets)</label><input id="vmsock" type="number"></div>' +
+  '<div class="field"><label>每颗核数 (cores)</label><input id="vmcore" type="number"></div>' +
+  '<div class="field"><label>内存 (MB)</label><input id="vmmem" type="number"></div>' +
+  '<div class="field"><label>最小内存 (MB)</label><input id="vmmemmin" type="number"></div>' +
+  '<button class="btn primary" onclick="doVM()">创建虚拟机</button>' +
+  '<div class="shot" id="vmshot"></div></div>' +
+  '<div class="panel"><h3>命令行参考（真实 PVE shell，等效写法）</h3>' +
+  '<pre style="font-size:13px;color:#7ee787;line-height:1.8">qm create ' + p.id + ' --name ' + p.name + ' --onboot 1 --sockets ' + p.cpuS + ' --cores ' + p.cpuC + ' \\\n  --memory ' + p.mem + ' --balloon ' + p.memMin + ' --agent 1 --scsi0 local-lvm:' + p.disk + ' --net0 virtio,bridge=vmbr0</pre>' +
+  '<p style="color:#5b6678;font-size:12.5px;margin-top:6px">注意：PVE 没有 --minmemory 参数，「最小内存」用气球(balloon)机制配置。</p></div>';
+}
+function doVM(){
+  var p = cfg.p.vm, msgs = [];
+  if (v("vmid") !== p.id) msgs.push(bad("VM ID 应为 " + p.id));
+  if (v("vmname") !== p.name) msgs.push(bad("名称应为 " + p.name));
+  if (radioVal("vmbb") !== "1") msgs.push(bad("开机自启动应选「启用」"));
+  if (radioVal("vmag") !== "1") msgs.push(bad("Qemu Guest Agent 应选「启用」（B3 的 10 分就在这）"));
+  if (parseInt(v("vmdisk")||"0",10) !== p.disk) msgs.push(bad("磁盘应为 " + p.disk + "GB"));
+  if (parseInt(v("vmsock")||"0",10) !== p.cpuS) msgs.push(bad("处理器数(sockets)应为 " + p.cpuS + "（注意不是核数）"));
+  if (parseInt(v("vmcore")||"0",10) !== p.cpuC) msgs.push(bad("每颗核数(cores)应为 " + p.cpuC));
+  if (parseInt(v("vmmem")||"0",10) !== p.mem) msgs.push(bad("内存应为 " + p.mem + "MB"));
+  if (parseInt(v("vmmemmin")||"0",10) !== p.memMin) msgs.push(bad("最小内存应为 " + p.memMin + "MB"));
+  var s = document.getElementById("vmshot");
+  if (msgs.length === 0) {
+    cfg.done.B2 = true; cfg.done.B3 = true; cfg.done.B4 = true; cfg.done.B5 = true;
+    s.className = "shot taken";
+    s.innerHTML = ok("✔ 虚拟机 " + p.id + "（" + p.name + "）创建成功！B2/B3/B4/B5 全对（35 原始分）。<br>截图要点：虚拟机硬件配置页");
+  } else {
+    s.className = "shot"; s.innerHTML = msgs.join("<br>");
+  }
+}
+
+/* ================= B11 ================= */
+function renderB11(c){
+  c.innerHTML =
+  '<div class="panel"><h3>任务 B11 · 查看服务器资源利用率 <span style="float:right;font-weight:400;color:#9aa7b8">原始分 5</span></h3>' +
+  '<p style="color:#9aa7b8;font-size:13px">真实操作：左侧选服务器节点 → 概要(Summary) 看 CPU/内存曲线 → 截图。这里点按钮模拟。</p>' +
+  '<button class="btn primary" onclick="doB11()">打开概要页并截图</button>' +
+  '<div class="shot" id="b11shot"></div></div>';
+}
+function doB11(){
+  cfg.done.B11 = true;
+  setShot("b11shot", true, ok("✔ 已打开 节点 → 概要，CPU/内存曲线已截图"));
+}
+
+/* ================= 评分 ================= */
+function showScore(){
+  var rows = [
+    ["A1","挂载本地ISO",20],["A2","安装PVE并访问",50],["A3","关闭防火墙",30],
+    ["B1","上传镜像",5],["B2","VM ID/名称/自启动",5],["B3","Qemu代理",10],
+    ["B4","磁盘",10],["B5","CPU/内存",10],["B11","资源利用率",5]
+  ];
+  var total = 0, moduleA_ok = cfg.done.A1 && cfg.done.A2 && cfg.done.A3;
+  var bRaw = 0;
+  var html = '<div class="panel"><h3>📊 自动评分结果</h3><table class="t"><tr><th>项</th><th>内容</th><th>原始分</th><th>状态</th></tr>';
+  rows.forEach(function(r){
+    var d = !!cfg.done[r[0]];
+    if (d) total += r[2];
+    if (["B1","B2","B3","B4","B5","B11"].indexOf(r[0]) >= 0 && d) bRaw += r[2];
+    html += '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+(d?'<span class="ok">✔ 完成</span>':'<span class="bad">✘ 未完成</span>')+'</td></tr>';
+  });
+  html += '</table><p style="margin-top:12px;font-size:14.5px">' +
+    '模块A（A1+A2+A3）：' + (moduleA_ok ? '<span class="ok">100 原始分 ✔ = 30 比赛分</span>' : '<span class="bad">还没全对（官方按项折算：A1=6、A2=15、A3=9 分，要拿满 30 分三项都得对）。当前累计 ' + (cfg.done.A1?20:0)+(cfg.done.A2?50:0)+(cfg.done.A3?30:0) + ' 原始分</span>') +
+    '<br>模块B PVE侧：' + bRaw + ' / 45 原始分' +
+    '<br><span style="color:#9aa7b8;font-size:13px">剩余 B6-B10、B12 在比赛虚拟机里练，进入虚拟机后运行 /root/grade.sh 自动评分。</span></p></div>';
+  document.getElementById("content").innerHTML = html;
+}
+
+/* ================= 工具 ================= */
+function v(id){ var e = document.getElementById(id); return e ? e.value : ""; }
+function radioVal(n){ var r = document.querySelector('input[name="'+n+'"]:checked'); return r ? r.value : null; }
+function ok(m){ return '<span class="ok">'+m+'</span>'; }
+function bad(m){ return '<span class="bad">'+m+'</span>'; }
+function setShot(id, done, msg){ var s = document.getElementById(id); s.className = "shot"+(done?" taken":""); s.innerHTML = msg; }
+function renderTask(task){
+  var c = document.getElementById("content");
+  if (task==="A1") return renderA1(c);
+  if (task==="A2") return renderA2(c);
+  if (task==="A3") return renderA3(c);
+  if (task==="B1") return renderB1(c);
+  if (task==="VM") return renderVM(c);
+  if (task==="B11") return renderB11(c);
+}
+</script>
+</body>
+</html>

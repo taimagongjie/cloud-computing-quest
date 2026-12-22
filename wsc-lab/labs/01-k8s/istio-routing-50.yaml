@@ -1,0 +1,26 @@
+# Istio 灰度 · 50/50 版本（用于验证"改权重后流量比例真的会变"）
+# 用法：kubectl apply -f istio-routing-50.yaml
+# 恢复 90/10：kubectl apply -f istio-routing.yaml
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: app
+  namespace: wsc
+spec:
+  hosts:
+  - app
+  http:
+  - name: canary
+    route:
+    - destination:
+        host: app
+        subset: v1
+      weight: 50
+    - destination:
+        host: app
+        subset: v2
+      weight: 50
+    timeout: 5s
+    retries:
+      attempts: 2
+      perTryTimeout: 2s

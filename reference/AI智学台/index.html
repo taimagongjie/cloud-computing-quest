@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>本地 AI 智学台 · Linux / Docker / AWS / SQL</title>
+<style>
+:root{--bg:#0f1115;--s:#171a21;--s2:#1e222b;--s3:#262b36;--b:#2a2f3a;--t:#e8e5de;--m:#8b93a1;--a:#e8a33d;--a2:#4fb0a5;--g:#62b47a;--r:#e0574f;--p:#7c9cf5}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--t);font:15px/1.7 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+button,input,select{font:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 80px}
+h1{font-size:24px;margin:0 0 2px;letter-spacing:.5px}
+h2{font-size:19px;margin:26px 0 10px;color:var(--a)}
+h3{font-size:15.5px;margin:18px 0 6px}
+.sub{color:var(--m);font-size:13px;margin:0 0 12px}
+code{background:var(--s2);padding:1px 6px;border-radius:4px;color:var(--a2);font-family:Consolas,"Cascadia Mono",monospace;font-size:13px}
+pre{background:#0a0c10;border:1px solid var(--b);border-radius:9px;padding:12px 14px;overflow:auto;color:#cfe8d8;font:13px/1.65 Consolas,"Cascadia Mono",monospace;margin:8px 0;white-space:pre-wrap;word-break:break-all}
+
+/* 顶部状态 */
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.pill{font-size:12px;border:1px solid var(--b);border-radius:999px;padding:3px 10px;color:var(--m);background:var(--s);white-space:nowrap}
+.pill.ok{color:var(--g);border-color:#33543d}
+.pill.bad{color:var(--r);border-color:#5a3330}
+.pill.ai{color:var(--p);border-color:#33405e}
+
+/* 页签 */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:20;border-bottom:1px solid var(--b)}
+.tabs button{background:var(--s);color:var(--t);border:1px solid var(--b);border-radius:9px;padding:7px 14px;cursor:pointer;font-size:14px}
+.tabs button:hover{border-color:var(--a)}
+.tabs button.on{background:var(--a);color:#16110a;border-color:var(--a);font-weight:700}
+.view{display:none}.view.on{display:block}
+
+/* 学科筛选 */
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.chips button{background:transparent;color:var(--m);border:1px solid var(--b);border-radius:8px;padding:4px 11px;cursor:pointer;font-size:13px}
+.chips button.on{background:var(--a);color:#16110a;border-color:var(--a);font-weight:700}
+
+/* 通用组件 */
+.card{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:14px 16px;margin:10px 0}
+.btn{background:var(--s2);color:var(--t);border:1px solid var(--b);border-radius:9px;padding:8px 15px;cursor:pointer;font-size:14px}
+.btn:hover{border-color:var(--a)}
+.btn.pri{background:var(--a);border-color:var(--a);color:#16110a;font-weight:700}
+.btn.ok{border-color:var(--g);color:var(--g)}
+.btn.no{border-color:var(--r);color:var(--r)}
+.btn.sm{padding:4px 10px;font-size:12.5px}
+.btnbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.mut{color:var(--m);font-size:13px}
+.bar{height:8px;background:var(--s2);border-radius:99px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--g));transition:.25s}
+.note{border-left:3px solid var(--a);background:rgba(232,163,61,.07);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:13.5px}
+.note b{color:var(--a)}
+.note.good{border-color:var(--g);background:rgba(98,180,122,.09)}
+.note.bad{border-color:var(--r);background:rgba(224,87,79,.09)}
+.note.info{border-color:var(--p);background:rgba(124,156,245,.08)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin:10px 0}
+th,td{border:1px solid var(--b);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--s2);font-size:13px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+
+/* 命令库 */
+input[type=text],input[type=search]{width:100%;background:var(--s2);border:1px solid var(--b);border-radius:9px;color:var(--t);padding:10px 13px;outline:none}
+input:focus{border-color:var(--a)}
+.grp{margin:20px 0 8px;font-size:13.5px;color:var(--a);font-weight:700;border-left:3px solid var(--a);padding-left:9px}
+.row{display:grid;grid-template-columns:minmax(140px,.8fr) 1.6fr;gap:3px 14px;background:var(--s);border:1px solid var(--b);border-radius:9px;padding:9px 13px;margin:6px 0;cursor:pointer}
+.row:hover{border-color:#3d4554}
+.row .c{font-family:Consolas,"Cascadia Mono",monospace;font-size:13.5px;color:var(--a2);word-break:break-all}
+.row .d{font-size:13.5px}
+.row .e{grid-column:1/-1;font-family:Consolas,monospace;font-size:12.5px;color:var(--m);word-break:break-all}
+.row .e::before{content:"例 ";color:#5b6472}
+.star{font-size:11px;color:var(--a);letter-spacing:1px}
+.hl{outline:1px solid var(--a);background:rgba(232,163,61,.08)}
+
+/* 概念课 */
+.lay{display:grid;grid-template-columns:250px 1fr;gap:16px;align-items:start}
+.lmenu{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:8px;max-height:70vh;overflow:auto}
+.lmenu .sg{font-size:12px;color:var(--m);padding:8px 8px 4px;letter-spacing:1px}
+.lmenu button{display:block;width:100%;text-align:left;background:transparent;border:0;color:var(--t);padding:7px 9px;border-radius:8px;cursor:pointer;font-size:13.5px}
+.lmenu button:hover{background:var(--s2)}
+.lmenu button.on{background:var(--s3);color:var(--a);font-weight:700}
+.lmenu button.done::after{content:" ✓";color:var(--g)}
+.lbody{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:18px 20px}
+.lbody h2{margin-top:0}
+.analogy{background:rgba(79,176,165,.1);border-left:3px solid var(--a2);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:14px}
+.analogy b{color:var(--a2)}
+ul.pts{margin:8px 0;padding-left:20px}
+ul.pts li{margin:5px 0}
+.qz{background:var(--s2);border:1px solid var(--b);border-radius:10px;padding:12px 14px;margin:10px 0}
+.qz .q{font-weight:700;margin-bottom:8px}
+.qz .opt{display:block;width:100%;text-align:left;background:var(--s);border:1px solid var(--b);color:var(--t);border-radius:8px;padding:8px 11px;margin:5px 0;cursor:pointer;font-size:13.5px}
+.qz .opt:hover{border-color:var(--a)}
+.qz .opt.right{border-color:var(--g);color:var(--g);background:rgba(98,180,122,.1)}
+.qz .opt.wrong{border-color:var(--r);color:var(--r);background:rgba(224,87,79,.1)}
+.qz .why{margin-top:8px;font-size:13px;color:var(--m)}
+
+/* 实操 */
+.lab{display:grid;grid-template-columns:290px 1fr;gap:16px;align-items:start}
+.tmenu{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:8px;max-height:74vh;overflow:auto}
+.tmenu .sg{font-size:12px;color:var(--m);padding:8px 8px 4px;letter-spacing:1px}
+.tmenu button{display:flex;gap:6px;width:100%;text-align:left;background:transparent;border:0;color:var(--t);padding:7px 9px;border-radius:8px;cursor:pointer;font-size:13.5px}
+.tmenu button:hover{background:var(--s2)}
+.tmenu button.on{background:var(--s3);color:var(--a);font-weight:700}
+.tmenu button.done .tid{color:var(--g)}
+.tid{font-family:Consolas,monospace;font-size:12px;color:var(--m);flex:0 0 auto}
+.tpanel{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:16px 18px}
+.term{background:#0a0c10;border:1px solid var(--b);border-radius:10px;overflow:hidden;margin-top:10px}
+.term .head{display:flex;gap:6px;align-items:center;padding:8px 10px;background:var(--s2);border-bottom:1px solid var(--b);flex-wrap:wrap}
+.term .head .env{font-size:12.5px;padding:3px 10px;border-radius:7px;background:transparent;border:1px solid var(--b);color:var(--m);cursor:pointer}
+.term .head .env.on{background:var(--a2);color:#0b1513;border-color:var(--a2);font-weight:700}
+.term .out{padding:11px 13px;font:13px/1.6 Consolas,"Cascadia Mono",monospace;white-space:pre-wrap;word-break:break-all;max-height:330px;overflow:auto;min-height:70px}
+.term .out .cmd{color:var(--a)}
+.term .out .err{color:var(--r)}
+.term .out .meta{color:#5b6472;font-size:12px}
+.term .inp{display:flex;gap:8px;padding:9px 10px;border-top:1px solid var(--b)}
+.term .inp input{flex:1;background:#12151b;border:1px solid var(--b);border-radius:8px;color:var(--t);padding:8px 11px;font-family:Consolas,monospace;font-size:13.5px;outline:none}
+.term .inp input:focus{border-color:var(--a)}
+
+/* 闪卡 */
+.flash{background:linear-gradient(160deg,var(--s2),var(--s));border:1px solid var(--b);border-radius:16px;padding:24px 22px;min-height:190px;display:flex;flex-direction:column;justify-content:center;gap:11px;cursor:pointer}
+.flash .q{font-size:18px;line-height:1.6}
+.flash .a{font-family:Consolas,monospace;font-size:17px;color:var(--a2);word-break:break-all;display:none}
+.flash .ae{font-family:Consolas,monospace;font-size:12.5px;color:var(--m);display:none;word-break:break-all}
+.flash.flip .a,.flash.flip .ae{display:block}
+.meta{display:flex;justify-content:space-between;font-size:12.5px;color:var(--m);margin:8px 0 4px;gap:10px;flex-wrap:wrap}
+
+/* AI */
+.chat{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:14px;height:52vh;overflow:auto;margin-bottom:10px}
+.msg{margin:10px 0;display:flex;gap:9px}
+.msg .who{flex:0 0 auto;width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.msg.u .who{background:var(--s3);color:var(--t)}
+.msg.a .who{background:var(--p);color:#10131c}
+.msg .bd{flex:1;background:var(--s2);border:1px solid var(--b);border-radius:10px;padding:9px 13px;font-size:14px;overflow-x:auto}
+.msg.u .bd{background:var(--s3)}
+.msg .bd p{margin:6px 0}
+.msg .bd pre{margin:6px 0;font-size:12.5px}
+.typing{color:var(--m);font-size:13px}
+
+@media(max-width:860px){
+  .lay,.lab{grid-template-columns:1fr}
+  .lmenu,.tmenu{max-height:230px}
+  .row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="top">
+  <h1>本地 AI 智学台</h1>
+  <span class="pill ai" id="pAI">AI 检测中…</span>
+  <span class="pill" id="pLinux">Linux</span>
+  <span class="pill" id="pDocker">Docker</span>
+  <span class="pill" id="pSQL">SQL</span>
+  <span class="pill" id="pAWS">AWS</span>
+</div>
+<p class="sub" id="banner">四科命令 + 概念课 + 48 关真实实操 + 本地大模型教练。进度存在本机浏览器。</p>
+
+<div class="tabs" id="tabs">
+  <button data-v="road" class="on">今天怎么学</button>
+  <button data-v="lesson">概念课</button>
+  <button data-v="kb">命令库</button>
+  <button data-v="drill">背命令</button>
+  <button data-v="lab">实操闯关</button>
+  <button data-v="ai">AI 教练</button>
+  <button data-v="wrong">错题本</button>
+</div>
+
+<!-- ================= 今天怎么学 ================= -->
+<section class="view on" id="v-road">
+  <div class="note info" id="serverNote" style="display:none"></div>
+  <h2>你的进度</h2>
+  <div class="grid4" id="progCards"></div>
+
+  <h2>一天计划</h2>
+  <div class="note"><b>先说清楚：</b>「一天背会所有命令」做不到，但一天可以做到<b>核心命令能默写、其余看到能认、遇到问题知道去哪查</b>。下面这张表就是按这个目标排的。</div>
+  <table>
+    <tr><th style="width:110px">时间</th><th>做什么</th><th style="width:170px">怎么算过关</th></tr>
+    <tr><td>08:00–08:40</td><td><b>概念课</b>：Linux 6 节 + Docker 6 节，每节读完做自测</td><td>12 道自测全对</td></tr>
+    <tr><td>08:40–10:10</td><td><b>Linux 实操</b> 12 关 + 闪卡刷 Linux ★★★</td><td>12 关全绿</td></tr>
+    <tr><td>10:10–11:30</td><td><b>Docker 概念课 + 实操</b> 10 关</td><td>10 关全绿</td></tr>
+    <tr><td>13:30–15:00</td><td><b>SQL 概念课 6 节 + 实操 14 关</b></td><td>14 关全绿</td></tr>
+    <tr><td>15:00–16:30</td><td><b>AWS 概念课 7 节 + 实操 12 关</b></td><td>12 关全绿</td></tr>
+    <tr><td>16:30–17:30</td><td><b>背命令</b>：四科 ★★★ 闪卡过一遍</td><td>四科进度 ≥ 85%</td></tr>
+    <tr><td>19:30–20:30</td><td><b>默写</b>：只刷 ★★★，错题抄 3 遍</td><td>正确率 ≥ 90%</td></tr>
+    <tr><td>20:30–21:30</td><td><b>AI 教练</b>：让它出题考你，专挑错的问</td><td>能答对 15 题</td></tr>
+    <tr><td>睡前 15 分钟</td><td>错题本过一遍，只看 ★★★</td><td>第二天还记得七成</td></tr>
+  </table>
+
+  <h2>练习环境</h2>
+  <div class="card">
+    <p class="mut" style="margin-top:0">实操台里的命令是<b>真的在跑</b>，不是模拟：Linux 在 WSL2 Ubuntu，Docker 在本机 Docker Desktop，SQL 在 MySQL 8.0 容器，AWS 在 LocalStack 本地模拟。</p>
+    <p class="mut">整套东西<b>全部在本机</b>：网页和题库是本地文件，AI 模型跑在你自己的显卡上，Docker 镜像已缓存，AWS 是本地模拟。<b>拔掉网线也能完整练</b>，只有 <code>docker pull</code> 这类本来就该联网的命令除外。</p>
+    <div class="btnbar">
+      <button class="btn" onclick="resetEnv('all')">一键重置全部练习环境</button>
+      <button class="btn" onclick="resetEnv('linux')">只重置 Linux 目录</button>
+      <button class="btn" onclick="resetEnv('mysql')">只重置 SQL 库</button>
+      <button class="btn" onclick="resetEnv('aws')">只重置 AWS 资源</button>
+      <button class="btn pri" onclick="offlineCheck()">离线自检</button>
+    </div>
+    <p class="mut" style="margin-bottom:0">重置会把你练习时改乱的东西恢复原样，随时可以点。离线自检会逐项确认断网可用。</p>
+    <div id="offlineBox"></div>
+  </div>
+</section>
+
+<!-- ================= 概念课 ================= -->
+<section class="view" id="v-lesson">
+  <div class="lay">
+    <div class="lmenu" id="lmenu"></div>
+    <div class="lbody" id="lbody"><p class="mut">左边选一课开始。</p></div>
+  </div>
+</section>
+
+<!-- ================= 命令库 ================= -->
+<section class="view" id="v-kb">
+  <p class="mut"><span class="star">★★★</span> 必须能默写　<span class="star">★★</span> 看到认得会用　<span class="star">★</span> 知道有这么个东西　·　点任意一行复制命令</p>
+  <div class="chips" id="kbChips"></div>
+  <input type="search" id="kbQ" placeholder="搜索命令或作用，例如 inspect / 端口 / 索引 / group by">
+  <p class="meta"><span id="kbCount"></span><span id="kbMastered"></span></p>
+  <div id="kbBody"></div>
+</section>
+
+<!-- ================= 背命令 ================= -->
+<section class="view" id="v-drill">
+  <div class="chips" id="drChips"></div>
+  <div class="chips" id="drMode">
+    <button data-m="card" class="on">闪卡（看中文想命令）</button>
+    <button data-m="write">默写（手打命令）</button>
+  </div>
+
+  <div id="drCard">
+    <p class="mut">先看中文作用，心里想出命令，再点卡片翻面对答案。</p>
+    <p class="meta"><span id="cPos"></span><span id="cScore"></span></p>
+    <div class="bar"><i id="cBar"></i></div>
+    <div class="flash" id="cBox">
+      <div class="q" id="cQ">点下面「开始」</div>
+      <div class="a" id="cA"></div>
+      <div class="ae" id="cE"></div>
+    </div>
+    <div class="btnbar">
+      <button class="btn pri" id="cStart">开始 / 重开</button>
+      <button class="btn no" id="cForget">忘了，再出现</button>
+      <button class="btn ok" id="cKnow">记住了</button>
+    </div>
+  </div>
+
+  <div id="drWrite" style="display:none">
+    <p class="mut">看中文作用，手打命令，Enter 提交。答对自动记进进度。</p>
+    <p class="meta"><span id="wPos"></span><span id="wScore"></span></p>
+    <div class="bar"><i id="wBar"></i></div>
+    <div class="flash" id="wBox" style="cursor:default">
+      <div class="q" id="wQ">点下面「开始」</div>
+      <input type="text" id="wIn" placeholder="在这里输入命令，Enter 提交" style="display:none;font-family:Consolas,monospace" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="note" id="wFb" style="display:none"></div>
+    <div class="btnbar">
+      <button class="btn pri" id="wStart">开始 / 重开</button>
+      <button class="btn" id="wSkip">不会，看答案</button>
+      <button class="btn" id="wNext" style="display:none">下一题 →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 实操闯关 ================= -->
+<section class="view" id="v-lab">
+  <div class="lab">
+    <div class="tmenu" id="tmenu"></div>
+    <div>
+      <div class="tpanel" id="tpanel"><p class="mut">左边选一关开始。</p></div>
+      <div class="term">
+        <div class="head">
+          <span class="mut" style="font-size:12px">环境</span>
+          <button class="env" data-e="linux">Linux</button>
+          <button class="env" data-e="docker">Docker</button>
+          <button class="env" data-e="sql">SQL</button>
+          <button class="env" data-e="aws">AWS</button>
+          <span style="flex:1"></span>
+          <button class="btn sm" id="tExplain">让教练解释</button>
+          <button class="btn sm" id="tClear">清屏</button>
+        </div>
+        <div class="out" id="tOut"><span class="meta">在上面选环境，在下面输入命令，Enter 执行。↑↓ 可以翻历史命令。</span></div>
+        <div class="inp">
+          <input type="text" id="tIn" placeholder="输入命令后按 Enter" autocomplete="off" spellcheck="false">
+          <button class="btn pri" id="tRun">运行</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= AI 教练 ================= -->
+<section class="view" id="v-ai">
+  <div class="chips" id="aiQuick">
+    <button data-q="给我出 3 道 Linux 题，只考命令用法，不要答案">出 3 道 Linux 题</button>
+    <button data-q="给我出 3 道 Docker 题，只考命令用法，不要答案">出 3 道 Docker 题</button>
+    <button data-q="给我出 3 道 SQL 题，只考写法，不要答案">出 3 道 SQL 题</button>
+    <button data-q="给我出 3 道 AWS CLI 题，只考命令用法，不要答案">出 3 道 AWS 题</button>
+    <button data-q="我零基础，请用最简单的话讲一遍：什么是容器、什么是镜像、什么是数据卷">讲一遍容器基础</button>
+    <button data-q="SQL 里 WHERE 和 HAVING 到底有什么区别，各举一个例子">WHERE vs HAVING</button>
+  </div>
+  <div class="chat" id="chat"></div>
+  <div style="display:flex;gap:8px">
+    <input type="text" id="aiIn" placeholder="问教练任何问题，例如：docker run 的 -p 写反了会怎样" autocomplete="off">
+    <button class="btn pri" id="aiSend">发送</button>
+  </div>
+  <p class="mut" id="aiTip">模型跑在你自己的显卡上，不联网、不花钱。首次提问要等模型载入，约 30 秒。</p>
+</section>
+
+<!-- ================= 错题本 ================= -->
+<section class="view" id="v-wrong">
+  <h2>错题本</h2>
+  <p class="mut">默写答错、闪卡点「忘了」的命令都会进这里。背熟了就点「移出错题本」。</p>
+  <div id="wrongBody"></div>
+  <h2>全部进度</h2>
+  <div id="allProg"></div>
+  <div class="btnbar"><button class="btn no" id="resetAll">清空所有进度</button></div>
+</section>
+
+</div>
+
+<script src="data/kb.js"></script>
+<script src="data/kb_sql.js"></script>
+<script src="data/lessons.js"></script>
+<script src="data/tasks.js"></script>
+<script>
+"use strict";
+/* ============================================================
+   基础
+============================================================ */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const SUBJ_ORDER = ["linux","docker","aws","sql","python"];
+const SUBJ_ENV = {linux:"linux",docker:"docker",aws:"aws",sql:"sql",python:"linux"};
+const ENVS = ["linux","docker","sql","aws"];
+
+const SUBJ = {};
+window.KB.forEach(s => { SUBJ[s.key] = s; });
+const ordered = SUBJ_ORDER.map(k => SUBJ[k]).filter(Boolean);
+const ALL = [];
+ordered.forEach(s => s.groups.forEach(g => g.items.forEach(it => {
+  it.subj = s; it.grp = g.g; it.k = s.key + "|" + it.c; ALL.push(it);
+})));
+const LV3 = ALL.filter(x => x.lv === 3);
+
+/* ---------- 本地存储 ---------- */
+const LS = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem("sd_" + k)) ?? d; } catch(e) { return d; } },
+  set(k, v) { try { localStorage.setItem("sd_" + k, JSON.stringify(v)); } catch(e) {} }
+};
+let mastered = LS.get("mastered", {});
+let wrongBook = LS.get("wrong", []);
+let doneTasks = LS.get("tasks", {});
+let doneLessons = LS.get("lessons", {});
+let quizState = LS.get("quiz", {});
+
+/* ---------- 接口 ---------- */
+let serverOK = false;
+async function api(path, body) {
+  const r = await fetch(path, body ? {
+    method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)
+  } : undefined);
+  return await r.json();
+}
+async function offlineCheck() {
+  const box = $("offlineBox");
+  box.innerHTML = '<p class="mut">正在逐项自检…</p>';
+  try {
+    const r = await api("/api/offline");
+    let h = '<div class="note ' + (r.ok ? "good" : "bad") + '"><b>' +
+      (r.ok ? "全部就绪，拔掉网线也能完整练。" : "有项目没就绪，见下表。") + '</b></div>';
+    h += '<table><tr><th>项目</th><th>状态</th><th>说明</th></tr>';
+    r.items.forEach(i => {
+      h += '<tr><td><b>' + esc(i.name) + '</b></td><td>' + (i.ok ? "通过" : "未通过") +
+           '</td><td>' + esc(i.detail) + '</td></tr>';
+    });
+    h += '</table>';
+    box.innerHTML = h;
+  } catch (e) {
+    box.innerHTML = '<div class="note bad">自检失败：' + esc(e.message) + '</div>';
+  }
+}
+async function checkServer() {
+  try {
+    const h = await api("/api/health");
+    serverOK = true;
+    $("pAI").textContent = h.model ? ("AI · " + h.model) : "AI 未就绪";
+    $("pAI").className = "pill " + (h.model ? "ai" : "bad");
+    const map = {linux:"pLinux", docker:"pDocker", sql:"pSQL", aws:"pAWS"};
+    Object.keys(map).forEach(k => {
+      const e = $(map[k]); const v = h.envs[k];
+      e.textContent = k.toUpperCase() + (v && v.ok ? " ✓" : " ✗");
+      e.className = "pill " + (v && v.ok ? "ok" : "bad");
+      e.title = v ? v.where : "";
+    });
+    $("serverNote").style.display = "none";
+  } catch (e) {
+    serverOK = false;
+    $("pAI").textContent = "服务未启动";
+    $("pAI").className = "pill bad";
+    ["pLinux","pDocker","pSQL","pAWS"].forEach(i => { $(i).className = "pill bad"; });
+    $("serverNote").style.display = "block";
+    $("serverNote").innerHTML = "<b>实操台和 AI 教练需要先启动服务：</b>双击文件夹里的 <code>启动学习台.bat</code>（或运行 <code>D:\\python310\\python.exe server.py</code>），然后刷新本页。概念课、命令库、背命令不依赖服务，可以直接用。";
+  }
+}
+
+/* ============================================================
+   页签
+============================================================ */
+function showTab(v, noHash) {
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
+  if (v === "road") renderRoad();
+  if (v === "wrong") renderWrong();
+  window.scrollTo({top:0, behavior:"smooth"});
+  if (!noHash) history.replaceState(null, "", "#" + v);
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => showTab(b.dataset.v));
+window.addEventListener("hashchange", () => {
+  const v = location.hash.slice(1);
+  if (v) showTab(v, true);
+});
+
+/* ============================================================
+   今天怎么学 / 进度
+============================================================ */
+function subjStats(key) {
+  const items = ALL.filter(x => x.subj.key === key);
+  const l3 = items.filter(x => x.lv === 3);
+  const m3 = l3.filter(x => mastered[x.k]).length;
+  const lessons = (window.LESSONS.find(s => s.subj === key) || {items:[]}).items;
+  const dl = lessons.filter(l => doneLessons[l.id]).length;
+  const tasks = (window.TASKS.find(s => s.subj === key) || {items:[]}).items;
+  const dt = tasks.filter(t => doneTasks[t.id]).length;
+  return {total: items.length, l3: l3.length, m3, lessons: lessons.length, dl, tasks: tasks.length, dt};
+}
+function renderRoad() {
+  const box = $("progCards");
+  box.innerHTML = ordered.map(s => {
+    const st = subjStats(s.key);
+    const p3 = st.l3 ? Math.round(st.m3 / st.l3 * 100) : 0;
+    const pl = st.lessons ? Math.round(st.dl / st.lessons * 100) : 0;
+    const pt = st.tasks ? Math.round(st.dt / st.tasks * 100) : 0;
+    const extra = s.key === "python" ? "（选学）" : "";
+    return '<div class="card" style="margin:0"><div style="display:flex;justify-content:space-between;align-items:baseline">' +
+      '<b style="color:' + s.color + '">' + esc(s.name) + extra + '</b>' +
+      '<span class="mut">' + st.total + ' 条命令</span></div>' +
+      '<div class="mut" style="margin-top:8px">必背 ★★★　' + st.m3 + ' / ' + st.l3 + '</div><div class="bar"><i style="width:' + p3 + '%"></i></div>' +
+      (st.lessons ? '<div class="mut">概念课　' + st.dl + ' / ' + st.lessons + '</div><div class="bar"><i style="width:' + pl + '%"></i></div>' : '') +
+      (st.tasks ? '<div class="mut">实操关　' + st.dt + ' / ' + st.tasks + '</div><div class="bar"><i style="width:' + pt + '%"></i></div>' : '') +
+      '</div>';
+  }).join("");
+}
+
+/* ============================================================
+   概念课
+============================================================ */
+let curLesson = null;
+function renderLessonMenu() {
+  const m = $("lmenu"); let h = "";
+  window.LESSONS.forEach(s => {
+    h += '<div class="sg">' + esc(s.name) + '</div>';
+    s.items.forEach(l => {
+      h += '<button data-id="' + l.id + '" class="' + (curLesson && curLesson.id === l.id ? "on " : "") +
+           (doneLessons[l.id] ? "done" : "") + '">' + esc(l.t) + '</button>';
+    });
+  });
+  m.innerHTML = h;
+  m.querySelectorAll("button").forEach(b => b.onclick = () => openLesson(b.dataset.id));
+}
+function openLesson(id) {
+  let found = null;
+  window.LESSONS.forEach(s => s.items.forEach(l => { if (l.id === id) found = l; }));
+  if (!found) return;
+  curLesson = found;
+  renderLessonMenu();
+  const env = SUBJ_ENV[found.subj] || "linux";
+  let h = '<h2>' + esc(found.t) + '</h2>';
+  h += '<p>' + esc(found.what) + '</p>';
+  h += '<div class="analogy"><b>打个比方：</b>' + esc(found.analogy) + '</div>';
+  h += '<h3>关键点</h3><ul class="pts">' + found.points.map(p => "<li>" + esc(p) + "</li>").join("") + '</ul>';
+  if (found.cmds && found.cmds.length) {
+    h += '<h3>这节课的命令</h3><div>' + found.cmds.map(c =>
+      '<button class="btn sm cmdchip" data-c="' + esc(c) + '" style="margin:3px 4px 3px 0;font-family:Consolas,monospace">' + esc(c) + '</button>').join("") + '</div>';
+  }
+  if (found.try) {
+    h += '<h3>动手试一下</h3><pre>' + esc(found.try) + '</pre>' +
+         '<div class="btnbar"><button class="btn pri" id="lTry">去终端里跑这条</button></div>';
+  }
+  h += '<h3>自测</h3>';
+  found.quiz.forEach((q, qi) => {
+    const key = found.id + "_" + qi;
+    const picked = quizState[key];
+    h += '<div class="qz"><div class="q">' + (qi + 1) + '. ' + esc(q.q) + '</div>';
+    q.opts.forEach((o, oi) => {
+      let cls = "";
+      if (picked !== undefined) {
+        if (oi === q.a) cls = "right";
+        else if (oi === picked) cls = "wrong";
+      }
+      h += '<button class="opt ' + cls + '" data-q="' + key + '" data-o="' + oi + '">' + esc(o) + '</button>';
+    });
+    if (picked !== undefined) h += '<div class="why">' + (picked === q.a ? "✅ " : "❌ ") + esc(q.why) + '</div>';
+    h += '</div>';
+  });
+  const allRight = found.quiz.every((q, qi) => quizState[found.id + "_" + qi] === q.a);
+  h += '<div class="btnbar"><button class="btn ' + (allRight ? "ok" : "") + '" id="lDone">' +
+       (doneLessons[found.id] ? "✓ 已完成" : "标记这节已完成") + '</button></div>';
+  $("lbody").innerHTML = h;
+
+  $("lbody").querySelectorAll(".cmdchip").forEach(b => b.onclick = () => {
+    navigator.clipboard && navigator.clipboard.writeText(b.dataset.c);
+    const o = b.textContent; b.textContent = "已复制 ✓"; setTimeout(() => b.textContent = o, 700);
+  });
+  if ($("lTry")) $("lTry").onclick = () => gotoTerm(env, found.try);
+  $("lbody").querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    quizState[b.dataset.q] = parseInt(b.dataset.o, 10);
+    LS.set("quiz", quizState);
+    openLesson(found.id);
+  });
+  $("lDone").onclick = () => {
+    if (doneLessons[found.id]) delete doneLessons[found.id]; else doneLessons[found.id] = 1;
+    LS.set("lessons", doneLessons);
+    openLesson(found.id);
+  };
+}
+function gotoTerm(env, cmd) {
+  setEnv(env);
+  showTab("lab");
+  $("tIn").value = cmd;
+  $("tIn").focus();
+}
+
+/* ============================================================
+   命令库
+============================================================ */
+let kbSubj = "all", kbQ = "";
+function buildChips(el, list, cur, onPick) {
+  el.innerHTML = "";
+  list.forEach(s => {
+    const b = document.createElement("button");
+    b.textContent = s.name;
+    if (s.key === cur) b.classList.add("on");
+    b.onclick = () => {
+      el.querySelectorAll("button").forEach(x => x.classList.remove("on"));
+      b.classList.add("on");
+      onPick(s.key);
+    };
+    el.appendChild(b);
+  });
+}
+const chipList = [{key:"all", name:"全部"}].concat(ordered.map(s => ({key:s.key, name:s.name})));
+function renderKb() {
+  const q = kbQ.trim().toLowerCase();
+  let h = "", n = 0;
+  ordered.filter(s => kbSubj === "all" || s.key === kbSubj).forEach(s => {
+    s.groups.forEach(g => {
+      const hit = g.items.filter(it => !q || (it.c + " " + it.d + " " + (it.e || "")).toLowerCase().includes(q));
+      if (!hit.length) return;
+      h += '<div class="grp">' + esc(s.name) + " · " + esc(g.g) + "（" + hit.length + "）</div>";
+      hit.forEach(it => {
+        n++;
+        const done = mastered[it.k] ? " ✓" : "";
+        h += '<div class="row" data-c="' + esc(it.c) + '"><div class="c">' + esc(it.c) + '</div>' +
+             '<div class="d">' + esc(it.d) + ' <span class="star">' + (it.lv === 3 ? "★★★" : it.lv === 2 ? "★★" : "★") + '</span>' +
+             (done ? '<span style="color:var(--g)">' + done + '</span>' : '') + '</div>' +
+             (it.e ? '<div class="e">' + esc(it.e) + '</div>' : '') + '</div>';
+      });
+    });
+  });
+  $("kbBody").innerHTML = h || '<p class="mut">没搜到，换个词试试。</p>';
+  $("kbCount").textContent = "共 " + n + " 条";
+  $("kbMastered").textContent = "已记住 " + Object.keys(mastered).length + " / " + ALL.length;
+  $("kbBody").querySelectorAll(".row").forEach(r => r.onclick = () => {
+    navigator.clipboard && navigator.clipboard.writeText(r.dataset.c);
+    const c = r.querySelector(".c"); const o = c.textContent;
+    c.textContent = "已复制 ✓"; setTimeout(() => c.textContent = o, 700);
+  });
+}
+buildChips($("kbChips"), chipList, kbSubj, k => { kbSubj = k; renderKb(); });
+$("kbQ").oninput = e => { kbQ = e.target.value; renderKb(); };
+
+/* ============================================================
+   背命令：闪卡 + 默写
+============================================================ */
+let drSubj = "lv3", drMode = "card";
+let cQ = [], cI = 0, cOK = 0;
+let wQ = [], wI = 0, wOK = 0, wAns = false;
+const drList = [{key:"lv3", name:"只刷 ★★★"}].concat(chipList);
+function pool(k) {
+  if (k === "lv3") return LV3.slice();
+  if (k === "all") return ALL.slice();
+  return ALL.filter(x => x.subj.key === k);
+}
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function addWrong(it) {
+  if (!wrongBook.find(w => w.k === it.k)) {
+    wrongBook.push({k: it.k, c: it.c, d: it.d, subj: it.subj.name, t: Date.now()});
+    LS.set("wrong", wrongBook);
+  }
+}
+function delWrong(k) { wrongBook = wrongBook.filter(w => w.k !== k); LS.set("wrong", wrongBook); }
+
+buildChips($("drChips"), drList, drSubj, k => { drSubj = k; startDrill(); });
+$("drMode").querySelectorAll("button").forEach(b => b.onclick = () => {
+  drMode = b.dataset.m;
+  $("drMode").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  $("drCard").style.display = drMode === "card" ? "block" : "none";
+  $("drWrite").style.display = drMode === "write" ? "block" : "none";
+  startDrill();
+});
+function startDrill() { if (drMode === "card") startCard(); else startWrite(); }
+
+function startCard() { cQ = shuffle(pool(drSubj)); cI = 0; cOK = 0; showCard(); }
+function showCard() {
+  $("cBox").classList.remove("flip");
+  if (cI >= cQ.length) {
+    $("cQ").textContent = "这一轮走完了 🎉";
+    $("cA").textContent = ""; $("cE").textContent = "";
+    $("cPos").textContent = "完成 " + cQ.length + " 张";
+    $("cScore").textContent = "记住 " + cOK + " 张";
+    $("cBar").style.width = "100%";
+    return;
+  }
+  const it = cQ[cI];
+  $("cQ").textContent = it.d;
+  $("cA").textContent = it.c;
+  $("cE").textContent = (it.e ? "例：" + it.e : "") + "　[" + it.subj.name + " · " + it.grp + " · " + (it.lv === 3 ? "★★★" : it.lv === 2 ? "★★" : "★") + "]";
+  $("cPos").textContent = "第 " + (cI + 1) + " / " + cQ.length + " 张";
+  $("cBar").style.width = Math.round(cI / cQ.length * 100) + "%";
+  $("cScore").textContent = "本轮记住 " + cOK + " 张";
+}
+$("cBox").onclick = () => $("cBox").classList.toggle("flip");
+$("cStart").onclick = startCard;
+$("cKnow").onclick = () => { if (cI >= cQ.length) return; const it = cQ[cI]; mastered[it.k] = 1; LS.set("mastered", mastered); delWrong(it.k); cOK++; cI++; showCard(); };
+$("cForget").onclick = () => { if (cI >= cQ.length) return; const it = cQ[cI]; delete mastered[it.k]; LS.set("mastered", mastered); addWrong(it); cQ.push(it); cI++; showCard(); };
+
+function norm(s) { return String(s).trim().replace(/\s+/g, " ").replace(/[“”]/g, '"'); }
+function startWrite() {
+  wQ = shuffle(pool(drSubj)); wI = 0; wOK = 0; wAns = false;
+  $("wIn").style.display = "block"; $("wIn").disabled = false; $("wIn").value = "";
+  $("wFb").style.display = "none"; $("wNext").style.display = "none";
+  showWrite();
+}
+function showWrite() {
+  wAns = false; $("wFb").style.display = "none"; $("wNext").style.display = "none";
+  if (wI >= wQ.length) {
+    $("wQ").textContent = "默写完成 🎉 正确 " + wOK + " / " + wQ.length;
+    $("wIn").style.display = "none";
+    $("wBar").style.width = "100%";
+    $("wScore").textContent = "正确率 " + (wQ.length ? Math.round(wOK / wQ.length * 100) : 0) + "%";
+    return;
+  }
+  const it = wQ[wI];
+  $("wQ").innerHTML = esc(it.d) + ' <span class="star">' + (it.lv === 3 ? "★★★" : it.lv === 2 ? "★★" : "★") + '</span>' +
+    '<br><span class="mut" style="font-size:12.5px">' + esc(it.subj.name + " · " + it.grp) + '</span>';
+  $("wIn").value = ""; $("wIn").disabled = false; $("wIn").focus();
+  $("wPos").textContent = "第 " + (wI + 1) + " / " + wQ.length + " 题";
+  $("wBar").style.width = Math.round(wI / wQ.length * 100) + "%";
+  $("wScore").textContent = "答对 " + wOK + " 题";
+}
+function judge() {
+  if (wAns || wI >= wQ.length) return;
+  const it = wQ[wI], u = norm($("wIn").value), a = norm(it.c);
+  if (!u) return;
+  wAns = true;
+  const core = a.split(" ")[0];
+  let cls = "bad", txt = "❌ 再来一次，正确写法看下面";
+  if (u.toLowerCase() === a.toLowerCase()) { cls = "good"; txt = "✅ 完全正确"; mastered[it.k] = 1; LS.set("mastered", mastered); delWrong(it.k); wOK++; }
+  else if (a.toLowerCase().startsWith(u.toLowerCase()) && u.length >= core.length) { cls = ""; txt = "⚠️ 方向对，参数少写了"; }
+  else if (u.toLowerCase().includes(core.toLowerCase()) && core.length >= 2) { cls = ""; txt = "⚠️ 命令对了，参数或写法有出入"; }
+  else { delete mastered[it.k]; LS.set("mastered", mastered); addWrong(it); }
+  const fb = $("wFb");
+  fb.className = "note " + (cls === "good" ? "good" : cls === "bad" ? "bad" : "");
+  fb.style.display = "block";
+  fb.innerHTML = "<b>" + txt + "</b><br>标准答案：<code>" + esc(it.c) + "</code>" + (it.e ? "<br>例：<code>" + esc(it.e) + "</code>" : "");
+  $("wIn").value = it.c; $("wIn").disabled = true;
+  $("wNext").style.display = "inline-block";
+  $("wBar").style.width = Math.round((wI + 1) / wQ.length * 100) + "%";
+  $("wScore").textContent = "答对 " + wOK + " 题";
+}
+function nextWrite() { $("wIn").disabled = false; wI++; showWrite(); }
+$("wIn").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); wAns ? nextWrite() : judge(); } });
+$("wStart").onclick = startWrite;
+$("wSkip").onclick = () => { if (wI >= wQ.length) return; if (!wAns) { $("wIn").value = wQ[wI].c; judge(); } else nextWrite(); };
+$("wNext").onclick = nextWrite;
+
+/* ============================================================
+   实操闯关 + 终端
+============================================================ */
+let curTask = null, curEnv = "linux";
+const lastRun = {};          // 每个环境最近一次执行记录
+const hist = {linux:[], docker:[], sql:[], aws:[]};
+let histIdx = -1;
+
+function setEnv(e) {
+  curEnv = e;
+  document.querySelectorAll(".term .env").forEach(b => b.classList.toggle("on", b.dataset.e === e));
+  const ph = {linux:"Linux 命令，例如 ls -l ~/lab", docker:"Docker 命令，例如 docker ps",
+              sql:"SQL 语句，例如 SELECT * FROM students;", aws:"AWS 命令，例如 aws s3 ls"}[e];
+  $("tIn").placeholder = ph;
+}
+document.querySelectorAll(".term .env").forEach(b => b.onclick = () => setEnv(b.dataset.e));
+
+function renderTaskMenu() {
+  let h = "";
+  window.TASKS.forEach(s => {
+    h += '<div class="sg">' + esc(s.name) + '</div>';
+    s.items.forEach(t => {
+      h += '<button data-id="' + t.id + '" class="' + (curTask && curTask.id === t.id ? "on " : "") +
+           (doneTasks[t.id] ? "done" : "") + '"><span class="tid">' + t.id + '</span><span>' + esc(t.t) + '</span></button>';
+    });
+  });
+  $("tmenu").innerHTML = h;
+  $("tmenu").querySelectorAll("button").forEach(b => b.onclick = () => openTask(b.dataset.id));
+}
+function openTask(id) {
+  let found = null;
+  window.TASKS.forEach(s => s.items.forEach(t => { if (t.id === id) found = t; }));
+  if (!found) return;
+  curTask = found;
+  renderTaskMenu();
+  const sub = window.TASKS.find(s => s.items.some(t => t.id === id));
+  setEnv(sub.env);
+  const ok = doneTasks[id];
+  const need = found.need
+    ? '<div class="note bad"><b>前置：</b>这一关要用到前面做出来的东西，先完成 <code>' + esc(found.need) +
+      '</code>，否则会一直验证不过。</div>'
+    : "";
+  $("tpanel").innerHTML =
+    '<div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap">' +
+    '<h3 style="margin:0">' + esc(found.id + "　" + found.t) + '</h3>' +
+    '<span class="pill ' + (ok ? "ok" : "") + '">' + (ok ? "已通过" : "未通过") + '</span></div>' +
+    need +
+    '<p><b>任务：</b>' + esc(found.goal) + '</p>' +
+    '<div class="note"><b>提示：</b><code>' + esc(found.hint) + '</code>' +
+    '<button class="btn sm" id="tFill" style="margin-left:8px">填进终端</button></div>' +
+    '<div class="btnbar"><button class="btn pri" id="tCheck">验证这一关</button>' +
+    '<button class="btn" id="tAsk">让教练讲这关</button></div>' +
+    '<div id="tResult"></div>';
+  $("tFill").onclick = () => { $("tIn").value = found.hint; $("tIn").focus(); };
+  $("tCheck").onclick = () => verifyTask(found, sub.env);
+  $("tAsk").onclick = () => {
+    askAI("我在做实操题：「" + found.t + "」。任务要求：" + found.goal +
+          "。请不要直接给答案，先告诉我思路和该用哪条命令，再给一个验证方法。");
+  };
+}
+async function verifyTask(t, env) {
+  const box = $("tResult");
+  box.innerHTML = '<p class="mut">验证中…</p>';
+  if (!serverOK) { box.innerHTML = '<div class="note bad">服务没启动，无法验证。先双击 <code>启动学习台.bat</code>。</div>'; return; }
+  const ck = t.check;
+  try {
+    if (ck.mode === "output") {
+      const last = lastRun[env];
+      if (!last) {
+        box.innerHTML = '<div class="note bad">这一关要看你的查询结果，先在下面终端里把你的语句跑一遍，再点验证。</div>';
+        return;
+      }
+      const text = (last.out + last.err);
+      const miss = ck.contains.filter(s => !text.includes(s));
+      if (!miss.length) {
+        pass(t, box, "你的输出里已经包含：" + ck.contains.join("、") + "。<br>参考答案：<code>" + esc(ck.ref) + "</code>");
+      } else {
+        box.innerHTML = '<div class="note bad"><b>还差一点。</b>你的输出里缺少：<code>' + esc(miss.join("、")) +
+          '</code><br>你跑的是：<code>' + esc(last.cmd) + '</code><br>再看看提示里的写法。</div>';
+      }
+      return;
+    }
+    const r = await api("/api/run", {env: env, cmd: ck.cmd});
+    const text = (r.out || "") + (r.err || "");
+    const re = new RegExp(ck.match);
+    if (r.ok && re.test(text.trim())) {
+      pass(t, box, esc(t.pass) + '<br><span class="mut">验证命令：<code>' + esc(ck.cmd) + '</code></span>');
+    } else {
+      box.innerHTML = '<div class="note bad"><b>还没过。</b><br>验证命令：<code>' + esc(ck.cmd) + '</code><br>实际输出：<pre style="margin:6px 0">' +
+        esc(text.trim().slice(0, 600) || "（空）") + '</pre>对照任务要求再试一次。</div>';
+    }
+  } catch (e) {
+    box.innerHTML = '<div class="note bad">验证出错：' + esc(e.message) + '</div>';
+  }
+}
+function pass(t, box, msg) {
+  doneTasks[t.id] = 1; LS.set("tasks", doneTasks);
+  box.innerHTML = '<div class="note good"><b>✅ 通过！</b>　' + msg + '</div>';
+  renderTaskMenu();
+  const b = $("tmenu").querySelector('[data-id="' + t.id + '"]');
+  if (b) b.classList.add("on");
+}
+
+/* ---------- 终端 ---------- */
+function termPrint(html) {
+  const o = $("tOut");
+  o.insertAdjacentHTML("beforeend", html);
+  o.scrollTop = o.scrollHeight;
+}
+async function runTerm() {
+  const cmd = $("tIn").value.trim();
+  if (!cmd) return;
+  if (!serverOK) { termPrint('<div class="err">服务没启动，无法执行命令。</div>'); return; }
+  hist[curEnv].push(cmd); histIdx = hist[curEnv].length;
+  $("tIn").value = "";
+  termPrint('<div><span class="cmd">' + esc(curEnv === "sql" ? "mysql> " + cmd : "$ " + cmd) + '</span></div>');
+  try {
+    const r = await api("/api/run", {env: curEnv, cmd: cmd});
+    lastRun[curEnv] = {cmd: cmd, out: r.out || "", err: r.err || "", code: r.code};
+    if (r.blocked) {
+      termPrint('<div class="err">⛔ ' + esc(r.error) + '</div>');
+    } else {
+      if (r.out && r.out.trim()) termPrint("<div>" + esc(r.out.replace(/\n$/, "")) + "</div>");
+      if (r.err && r.err.trim()) termPrint('<div class="err">' + esc(r.err.replace(/\n$/, "")) + "</div>");
+      if (!(r.out || "").trim() && !(r.err || "").trim()) termPrint('<div class="meta">（没有输出）</div>');
+      termPrint('<div class="meta">退出码 ' + r.code + ' · ' + r.ms + 'ms' + (r.note ? " · " + esc(r.note) : "") + '</div>');
+    }
+  } catch (e) {
+    termPrint('<div class="err">请求失败：' + esc(e.message) + '</div>');
+  }
+}
+$("tRun").onclick = runTerm;
+$("tIn").addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); runTerm(); return; }
+  const h = hist[curEnv];
+  if (e.key === "ArrowUp" && h.length) { e.preventDefault(); histIdx = Math.max(0, histIdx - 1); $("tIn").value = h[histIdx]; }
+  if (e.key === "ArrowDown" && h.length) { e.preventDefault(); histIdx = Math.min(h.length, histIdx + 1); $("tIn").value = h[histIdx] || ""; }
+});
+$("tClear").onclick = () => { $("tOut").innerHTML = ""; };
+$("tExplain").onclick = () => {
+  const l = lastRun[curEnv];
+  if (!l) { alert("先在终端里跑一条命令。"); return; }
+  askAI("我在 " + curEnv + " 环境执行了这条命令：\n```\n" + l.cmd + "\n```\n输出如下：\n```\n" +
+        (l.out + l.err).slice(0, 1200) + "\n```\n请解释这条命令做了什么、输出每一部分是什么意思，如果有问题请指出。");
+};
+
+/* ============================================================
+   AI 教练
+============================================================ */
+function chatAdd(who, html) {
+  const c = $("chat");
+  c.insertAdjacentHTML("beforeend",
+    '<div class="msg ' + (who === "u" ? "u" : "a") + '"><div class="who">' + (who === "u" ? "我" : "教") +
+    '</div><div class="bd">' + html + '</div></div>');
+  c.scrollTop = c.scrollHeight;
+}
+function md(s) {
+  let h = esc(s);
+  h = h.replace(/```(\w*)\n([\s\S]*?)```/g, (m, lang, code) => "<pre>" + code.replace(/\n$/, "") + "</pre>");
+  h = h.replace(/`([^`\n]+)`/g, "<code>$1</code>");
+  h = h.replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>");
+  h = h.split(/\n{2,}/).map(p => p.startsWith("<pre>") ? p : "<p>" + p.replace(/\n/g, "<br>") + "</p>").join("");
+  return h;
+}
+function kbContext(q) {
+  const s = q.toLowerCase();
+  const hit = ALL.filter(it => {
+    const c = it.c.toLowerCase();
+    return s.includes(c.split(" ")[0]) || c.split(" ").some(w => w.length > 3 && s.includes(w));
+  }).slice(0, 8);
+  if (!hit.length) return "";
+  return "\n\n【本机命令库参考，请以此为准】\n" + hit.map(it => "- " + it.c + " —— " + it.d + (it.e ? "（例：" + it.e + "）" : "")).join("\n");
+}
+async function askAI(text) {
+  showTab("ai");
+  chatAdd("u", md(text));
+  const wait = document.createElement("div");
+  wait.className = "msg a"; wait.id = "aiWait";
+  wait.innerHTML = '<div class="who">教</div><div class="bd"><span class="typing">教练正在想…</span></div>';
+  $("chat").appendChild(wait); $("chat").scrollTop = $("chat").scrollHeight;
+  try {
+    const r = await api("/api/ask", {prompt: text + kbContext(text)});
+    wait.remove();
+    if (r.ok) chatAdd("a", md(r.text) + '<p class="mut" style="margin:6px 0 0;font-size:12px">' + esc(r.model) + " · " + r.ms + "ms</p>");
+    else chatAdd("a", '<p class="err" style="color:var(--r)">' + esc(r.error || "调用失败") + '</p>');
+  } catch (e) {
+    wait.remove();
+    chatAdd("a", '<p style="color:var(--r)">连不上本地服务。请先双击 <code>启动学习台.bat</code>。</p>');
+  }
+}
+$("aiSend").onclick = () => { const t = $("aiIn").value.trim(); if (!t) return; $("aiIn").value = ""; askAI(t); };
+$("aiIn").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("aiSend").click(); } });
+$("aiQuick").querySelectorAll("button").forEach(b => b.onclick = () => askAI(b.dataset.q));
+
+/* ============================================================
+   错题本
+============================================================ */
+function renderWrong() {
+  const b = $("wrongBody");
+  if (!wrongBook.length) { b.innerHTML = '<div class="card"><p class="mut" style="margin:0">错题本是空的。去「背命令」里刷一轮，答错的会自动进来。</p></div>'; }
+  else {
+    b.innerHTML = wrongBook.map(w =>
+      '<div class="row" style="cursor:default"><div class="c">' + esc(w.c) + '</div><div class="d">' + esc(w.d) +
+      ' <span class="mut">· ' + esc(w.subj) + '</span></div><div class="e">' +
+      '<button class="btn sm" data-k="' + esc(w.k) + '" onclick="delWrongBtn(this)">移出错题本</button></div></div>').join("");
+  }
+  let h = '<table><tr><th>科目</th><th>命令总数</th><th>必背 ★★★</th><th>已记住</th><th>概念课</th><th>实操关</th></tr>';
+  ordered.forEach(s => {
+    const st = subjStats(s.key);
+    h += "<tr><td>" + esc(s.name) + "</td><td>" + st.total + "</td><td>" + st.l3 + "</td><td>" + st.m3 +
+         "</td><td>" + (st.lessons ? st.dl + " / " + st.lessons : "—") + "</td><td>" +
+         (st.tasks ? st.dt + " / " + st.tasks : "—") + "</td></tr>";
+  });
+  h += "</table>";
+  $("allProg").innerHTML = h;
+}
+window.delWrongBtn = function (btn) { delWrong(btn.dataset.k); renderWrong(); };
+
+/* ============================================================
+   环境重置
+============================================================ */
+async function resetEnv(target) {
+  if (!serverOK) { alert("服务没启动，无法重置。"); return; }
+  if (!confirm("重置会把这一科练习时改的东西恢复原样，确定吗？")) return;
+  try {
+    const r = await api("/api/reset", {target: target});
+    alert(r.ok ? r.logs.join("\n") : ("失败：" + r.error));
+  } catch (e) { alert("重置失败：" + e.message); }
+}
+$("resetAll").onclick = () => {
+  if (!confirm("清空所有背诵进度、错题本和闯关记录？")) return;
+  ["mastered","wrong","tasks","lessons","quiz"].forEach(k => localStorage.removeItem("sd_" + k));
+  mastered = {}; wrongBook = []; doneTasks = {}; doneLessons = {}; quizState = {};
+  renderWrong(); renderRoad();
+  alert("已清空。");
+};
+
+/* ============================================================
+   启动
+============================================================ */
+setEnv("linux");
+renderLessonMenu();
+renderTaskMenu();
+renderKb();
+renderRoad();
+startCard();
+checkServer();
+setInterval(checkServer, 60000);
+(function () {
+  const h = location.hash.slice(1);
+  if (!h) return;
+  const p = h.split("-");
+  if (p[0] === "lab" && p[1]) { showTab("lab", true); openTask(p[1]); return; }
+  if (document.getElementById("v-" + p[0])) showTab(p[0], true);
+})();
+</script>
+</body>
+</html>

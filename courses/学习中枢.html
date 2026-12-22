@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学习中枢 · 云计算赛项 · 双击这里开始学</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:"Amazon Ember","Segoe UI","Microsoft YaHei",Arial,sans-serif;background:#f2f3f3;color:#16191f}
+  .top{background:#232f3e;border-bottom:4px solid #ff9900;padding:14px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .top .logo{font-weight:800;color:#ff9900;font-size:20px;letter-spacing:.5px}
+  .top .sub{color:#d5dbdb;font-size:13px}
+  .seat{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:13.5px;color:#d5dbdb}
+  .seat input{background:#fff;border:1px solid #6c7778;color:#16191f;border-radius:4px;padding:6px 9px;width:64px;font-size:13.5px}
+  .seat input:focus{outline:none;border-color:#ff9900;box-shadow:0 0 0 2px rgba(255,153,0,.3)}
+  .seatHint{color:#7aa116;font-size:12px;font-weight:600}
+  .tabs{display:flex;gap:4px;padding:8px 24px 0;background:#232f3e;flex-wrap:wrap}
+  .tab{padding:10px 20px;cursor:pointer;font-size:14px;color:#d5dbdb;border:none;border-bottom:3px solid transparent;border-radius:4px 4px 0 0}
+  .tab:hover{background:#37475a;color:#fff}
+  .tab.on{background:#f2f3f3;color:#16191f;font-weight:700;border-bottom:3px solid #ff9900}
+  .content{max-width:1150px;margin:0 auto;padding:22px 24px 60px}
+  .panel{background:#fff;border:1px solid #eaeded;border-radius:8px;padding:20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(22,25,31,.08)}
+  .panel h3{color:#16191f;font-size:17px;margin-bottom:12px;font-weight:700}
+  .panel h4{color:#16191f;font-size:14px;margin:14px 0 8px;font-weight:700}
+  .muted{color:#545b64;font-size:13px;line-height:1.8}
+  .green{color:#1d8102}
+  .red{color:#d13212}
+  .orange{color:#e88a00}
+  .btn{background:#fff;border:1px solid #6c7778;color:#16191f;border-radius:4px;padding:8px 18px;cursor:pointer;font-size:13.5px;text-decoration:none;display:inline-block;font-weight:600}
+  .btn:hover{background:#f7fafa;border-color:#0073bb;color:#0073bb}
+  .btn.primary{background:#ff9900;border-color:#ff9900;color:#16191f}
+  .btn.primary:hover{background:#e88a00;border-color:#e88a00;color:#16191f}
+  .btn.small{padding:5px 12px;font-size:12.5px}
+  /* 打卡 */
+  .day{border-left:5px solid #ff9900}
+  .check{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-radius:6px;cursor:pointer;font-size:13.5px;line-height:1.6}
+  .check:hover{background:#f7fafa}
+  .check input{margin-top:3px;transform:scale(1.25);accent-color:#ff9900;flex:none}
+  .check.done span{color:#1d8102;text-decoration:line-through}
+  .check .open{margin-left:auto;color:#0073bb;font-size:12px;flex:none;align-self:center}
+  .bar{background:#eaeded;border-radius:8px;height:14px;overflow:hidden;margin:6px 0 16px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff9900,#e88a00);width:0;transition:.4s}
+  /* 视频 */
+  video{width:100%;max-width:880px;border-radius:8px;background:#000;outline:none}
+  /* 命令卡（AWS CloudShell 风格深色终端） */
+  .cmd{background:#16191f;border:1px solid #3a4a63;border-left:4px solid #7aa116;border-radius:6px;color:#e9ebed;
+       padding:10px 14px;margin:8px 0;font-family:Consolas,"Courier New",monospace;font-size:13.5px;
+       white-space:pre-wrap;word-break:break-all;cursor:pointer;position:relative}
+  .cmd:hover{border-color:#ff9900;border-left-color:#ff9900}
+  .cmd::after{content:"点击复制";position:absolute;right:8px;top:6px;font-size:11px;color:#8c9196;font-family:"Segoe UI","Microsoft YaHei"}
+  .step{border-left:5px solid #1d8102}
+  .step .tag{display:inline-block;background:#1d8102;color:#fff;border-radius:3px;font-size:12px;padding:1px 8px;margin-left:8px;vertical-align:2px;font-weight:600}
+  .why{background:#f7fafa;border:1px solid #eaeded;border-radius:6px;padding:10px 14px;margin:8px 0;font-size:13px;color:#545b64;line-height:1.8}
+  /* 表格 */
+  table.t{border-collapse:collapse;font-size:13.5px;width:100%}
+  table.t th{background:#232f3e;color:#fff;padding:8px 12px;text-align:left;border:1px solid #232f3e;font-weight:600}
+  table.t td{padding:8px 12px;border:1px solid #eaeded;color:#16191f;background:#fff}
+  table.t tr:nth-child(even) td{background:#f9fafb}
+  table.t td.num{font-family:Consolas,monospace;color:#b35c00;font-weight:700;cursor:pointer}
+  table.t td.num.hid{color:transparent;filter:blur(5px);cursor:pointer}
+  .tip{color:#545b64;font-size:12px;margin-top:6px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#1d8102;color:#fff;
+         padding:8px 22px;border-radius:6px;font-size:13px;display:none;z-index:9;box-shadow:0 2px 8px rgba(22,25,31,.3)}
+  ul.tight{margin:6px 0 0 20px;font-size:13.5px;line-height:2}
+  a{color:#0073bb}
+  a:hover{color:#e88a00}
+  code{background:#f7fafa;border:1px solid #eaeded;border-radius:3px;padding:1px 5px;font-family:Consolas,monospace;font-size:12.5px;color:#b35c00}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <span class="logo">aws ▸ 云计算赛项学习中枢</span>
+  <span class="sub">三天背会练熟 A/B 卷 · 全部本地离线</span>
+  <span class="seat">我的座位号：<input id="seat" type="number" min="1" max="99" onchange="saveSeat()">
+    <span class="seatHint" id="seatHint"></span></span>
+</div>
+
+<div class="tabs">
+  <div class="tab on" onclick="tab(this,'plan')">📅 三天计划</div>
+  <div class="tab" onclick="tab(this,'video')">🎬 视频教学</div>
+  <div class="tab" onclick="tab(this,'cmd')">⌨️ 六步命令教学</div>
+  <div class="tab" onclick="tab(this,'num')">🔢 数字速记自测</div>
+  <div class="tab" onclick="tab(this,'tools')">🧰 工具箱</div>
+</div>
+
+<div class="content">
+
+<!-- ============ 三天计划 ============ -->
+<div id="plan">
+  <div class="panel">
+    <h3>总进度 <span class="green" id="pct"></span></h3>
+    <div class="bar"><i id="barFill"></i></div>
+    <p class="muted">勾一项存一项（自动保存，下次打开还在）。每天结束对照验收线，不达标不要往下走。</p>
+  </div>
+
+  <div class="panel day">
+    <h3>第 0 天晚上 · 30 分钟准备</h3>
+    <label class="check"><input type="checkbox" data-k="p01" onchange="chk(this)"><span>双击 <b>⑤ 上机练习-双击一键开始\【一键开始】.bat</b>，一路自动进到 <code class="green">[root@cloudlab ~]#</code> 提示符</span></label>
+    <label class="check"><input type="checkbox" data-k="p02" onchange="chk(this)"><span>在虚拟机里敲热身三连：<code>whoami</code> / <code>ip addr</code> / <code>cat /root/README-PRACTICE.txt</code></span></label>
+    <label class="check"><input type="checkbox" data-k="p03" onchange="chk(this)"><span>打开理论刷题台做一次「官方题库模考」，记下起点分数</span></label>
+    <label class="check"><input type="checkbox" data-k="p04" onchange="chk(this)"><span>打开「数字速记自测」页，把 A 卷数字表从头到尾读一遍</span></label>
+  </div>
+
+  <div class="panel day">
+    <h3>第 1 天 · 理论拿满 + 模块B 手感　<span class="muted">验收：模考 ≥ 80 分</span></h3>
+    <label class="check"><input type="checkbox" data-k="p11" onchange="chk(this)"><span>上午：背【背诵宝典】第一部分 30 条铁律 + 第二部分刷题法</span></label>
+    <label class="check"><input type="checkbox" data-k="p12" onchange="chk(this)"><span>上午：刷题台只刷单选 154 题 → 错题重练 → 官方模考 <b class="green">≥80 分</b></span></label>
+    <label class="check"><input type="checkbox" data-k="p13" onchange="chk(this)"><span>下午：看「视频教学」模块B全流程视频 1 遍</span></label>
+    <label class="check"><input type="checkbox" data-k="p14" onchange="chk(this)"><span>下午：虚拟机里 B6→B10 五连照手册做 <b>3 遍</b>（看敲→看名→默写），每遍 <code>bash /root/grade.sh A 座位号</code></span></label>
+    <label class="check"><input type="checkbox" data-k="p15" onchange="chk(this)"><span>晚上：默写宝典数字总表（A 卷）自检</span></label>
+  </div>
+
+  <div class="panel day">
+    <h3>第 2 天 · 模块A + A 卷全真模考　<span class="muted">验收：PVE 两卷全对</span></h3>
+    <label class="check"><input type="checkbox" data-k="p21" onchange="chk(this)"><span>上午：PVE 模拟考场选 <b>A 卷</b>，A1→A2→A3→B1→B2-B5→B11 全对</span></label>
+    <label class="check"><input type="checkbox" data-k="p22" onchange="chk(this)"><span>上午：换 <b>B 卷</b>再做一遍（全部数值都变了，错一个=没背熟数字表）</span></label>
+    <label class="check"><input type="checkbox" data-k="p23" onchange="chk(this)"><span>下午：A 卷全真模考严格计时（理论40分 + 模块A 60分 + 模块B 60分）</span></label>
+    <label class="check"><input type="checkbox" data-k="p24" onchange="chk(this)"><span>下午：对照《A卷-答案与解析》逐题讲评，错题记入错题本</span></label>
+    <label class="check"><input type="checkbox" data-k="p25" onchange="chk(this)"><span>晚上：刷题台过多选 34 + 判断 38 题</span></label>
+  </div>
+
+  <div class="panel day">
+    <h3>第 3 天 · B 卷模考 + 排错 + 交付　<span class="muted">验收：B 卷 ≥36/40，排错 15 分钟内 PASS</span></h3>
+    <label class="check"><input type="checkbox" data-k="p31" onchange="chk(this)"><span>上午：B 卷全真模考（理论 + 模块A + 模块B 完整 12 项）</span></label>
+    <label class="check"><input type="checkbox" data-k="p32" onchange="chk(this)"><span>上午：第5步故障演练（8 种故障随机埋 2 处）→ 排查口诀 → <b class="green">15 分钟内修到 PASS</b></span></label>
+    <label class="check"><input type="checkbox" data-k="p33" onchange="chk(this)"><span>下午：截图交付规范练习（只截命令+结果、做一步截一步、PDF 命名）</span></label>
+    <label class="check"><input type="checkbox" data-k="p34" onchange="chk(this)"><span>晚上：背熟宝典 B 卷数字表 + 陷阱清单，全篇默写验收</span></label>
+    <label class="check"><input type="checkbox" data-k="p35" onchange="chk(this)"><span>通关！三天全部达标，赛后到「06-素材库（大件）\赛后进阶」继续学 AWS</span></label>
+  </div>
+</div>
+
+<!-- ============ 视频教学 ============ -->
+<div id="video" style="display:none">
+  <div class="panel">
+    <h3>🎬 模块B 全流程实战（真机实录）</h3>
+    <video controls preload="metadata" src="实战演示视频/云计算比赛-模块B全流程实战.mp4"></video>
+    <p class="muted" style="margin-top:10px">看视频时对照下面的 8 步清单，每一步都问自己：命令是什么？验证用什么？截图截哪张？</p>
+  </div>
+  <div class="panel">
+    <h3>对照清单 · 视频里的 8 步</h3>
+    <ul class="tight">
+      <li><b>① 配静态 IP</b> → vi ifcfg-eth1 → systemctl restart network → ip addr 验证 → 截图</li>
+      <li><b>② 挂光盘建本地源</b> → mount /dev/cdrom → local.repo → yum repolist 验证 → 截图</li>
+      <li><b>③ 装 httpd 启动</b> → yum install -y httpd → enable --now → status 验证 → 截图</li>
+      <li><b>④ 防火墙放行</b> → --permanent --add-service=http → --reload → --list-all 验证 → 截图</li>
+      <li><b>⑤ 部署网页</b> → echo 首页 → curl -I 自测 200 → 本机浏览器截图</li>
+      <li><b>⑥ FTP 附加</b> → vsftpd 安装启动放行 → status 截图</li>
+      <li><b>⑦ 自动评分</b> → bash /root/grade.sh A 座位号 → 全 PASS</li>
+      <li><b>⑧ 排错演练</b> → 第5步注入故障 → 五步口诀修复 → 浏览器可访问</li>
+    </ul>
+  </div>
+  <div class="panel">
+    <h3>🎓 赛后进阶 · AWS 视频课（16 集完整课）</h3>
+    <p class="muted">比赛内容学完后，进入省赛/世赛方向的 AWS 公有云体系，16 集全部本地可看，边看边练：</p>
+    <div style="margin-top:10px">
+      <a class="btn primary" target="_blank" href="09-赛后进阶/AWS方向/视频课程中心（本地版）.html">打开 AWS 16 集课程中心 →</a>
+      <a class="btn" target="_blank" href="09-赛后进阶/AWS方向/2天极限速成包-AWS.md">2 天极限速成包</a>
+      <a class="btn" target="_blank" href="09-赛后进阶/容器与私有云/14天比赛冲刺计划.md">容器/K8s 14 天冲刺</a>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 六步命令教学 ============ -->
+<div id="cmd" style="display:none">
+  <div class="panel">
+    <h3>⌨️ 模块B 六步 · 逐字教学（点击命令卡复制）</h3>
+    <p class="muted">在比赛机（CentOS 7.7）里做。网卡名以 <code>ip addr</code> 实际为准，练习机是 eth1。
+    每步 = 命令 → 验证 → 截图。座位号填顶部输入框后，命令里的 <span class="green">12</span> 会自动换成你的座位号。</p>
+  </div>
+
+  <div class="panel step">
+    <h3>第 1 步 · 配静态 IP <span class="tag">10分</span></h3>
+    <div class="cmd" onclick="cp(this)">vi /etc/sysconfig/network-scripts/ifcfg-eth1</div>
+    <div class="why">改/确认这 8 行：<code>TYPE=Ethernet / BOOTPROTO=static / NAME=eth1 / DEVICE=eth1 / ONBOOT=yes /
+    IPADDR=10.23.15.6X(A卷) 或 10.23.16.9X(B卷) / PREFIX=24 / GATEWAY=10.23.15.1 或 10.23.16.1</code></div>
+    <div class="cmd" onclick="cp(this)">systemctl restart network</div>
+    <div class="cmd" onclick="cp(this)">ip addr show eth1</div>
+    <div class="why"><b class="green">验证</b>：看到目标 IP → 截图。<b class="red">翻车点</b>：BOOTPROTO 拼错、ONBOOT=no、网段抄成另一卷的。</div>
+  </div>
+
+  <div class="panel step">
+    <h3>第 2 步 · 挂光盘 + 本地 yum 源 <span class="tag">10分</span></h3>
+    <div class="cmd" onclick="cp(this)">mkdir -p /mnt/cdrom</div>
+    <div class="cmd" onclick="cp(this)">mount /dev/cdrom /mnt/cdrom</div>
+    <div class="cmd" onclick="cp(this)">ls /mnt/cdrom</div>
+    <div class="cmd" onclick="cp(this)">cat > /etc/yum.repos.d/local.repo <<'EOF'
+[local]
+name=local
+baseurl=file:///mnt/cdrom
+enabled=1
+gpgcheck=0
+EOF</div>
+    <div class="cmd" onclick="cp(this)">yum clean all && yum makecache && yum repolist</div>
+    <div class="why"><b class="green">验证</b>：ls 看到 Packages/ 和 repodata/；repolist 里有 local → 截图。
+    <b class="red">翻车点</b>：不挂载就 yum install（考场无外网，必报错）。</div>
+  </div>
+
+  <div class="panel step">
+    <h3>第 3 步 · 装 Web 并启动 <span class="tag">10分</span></h3>
+    <div class="cmd" onclick="cp(this)">yum install -y httpd</div>
+    <div class="cmd" onclick="cp(this)">systemctl enable --now httpd</div>
+    <div class="cmd" onclick="cp(this)">systemctl status httpd</div>
+    <div class="why"><b class="green">验证</b>：active (running) → 截图。<b class="red">翻车点</b>：CentOS 叫 <b>httpd</b> 不是 apache2；enable 和 start 都要做（enable --now 一步到位）。</div>
+  </div>
+
+  <div class="panel step">
+    <h3>第 4 步 · 防火墙放行 <span class="tag">10分</span></h3>
+    <div class="cmd" onclick="cp(this)">firewall-cmd --permanent --add-service=http</div>
+    <div class="cmd" onclick="cp(this)">firewall-cmd --reload</div>
+    <div class="cmd" onclick="cp(this)">firewall-cmd --list-all</div>
+    <div class="why"><b class="green">验证</b>：services 行含 http → 截图。<b class="red">翻车点</b>：--permanent 和 --reload 少一个 = 规则不生效 = 白做；另外注意默认 zone 被改成 block 时，放行了也白搭（见排错专项）。</div>
+  </div>
+
+  <div class="panel step">
+    <h3>第 5 步 · 部署首页 + 浏览器访问 <span class="tag">10分</span></h3>
+    <div class="cmd" onclick="cp(this)">echo '<h1>Welcome to WebServer</h1>' > /var/www/html/index.html</div>
+    <div class="cmd" onclick="cp(this)">curl -I http://127.0.0.1/</div>
+    <div class="cmd" onclick="cp(this)">curl -I http://10.23.15.72/</div>
+    <div class="why"><b class="green">验证</b>：curl 返回 <b>200</b>；最后用<b>本机浏览器</b>开 http://网站IP/ 截图（10 分的关键证据）。
+    <b class="red">翻车点</b>：B 卷首页必须写 <b>Welcome to WebServerB</b>；返回 403 = 目录权限被动过。</div>
+  </div>
+
+  <div class="panel step">
+    <h3>第 6 步 · FTP 附加 + 维护两项 <span class="tag">B11/B12</span></h3>
+    <div class="cmd" onclick="cp(this)">yum install -y vsftpd</div>
+    <div class="cmd" onclick="cp(this)">systemctl enable --now vsftpd</div>
+    <div class="cmd" onclick="cp(this)">systemctl status vsftpd</div>
+    <div class="cmd" onclick="cp(this)">firewall-cmd --permanent --add-service=ftp && firewall-cmd --reload</div>
+    <div class="cmd" onclick="cp(this)">cat /var/log/httpd/access_log</div>
+    <div class="why"><b>B11 资源利用率</b>：PVE 概要页截图，或 top / free -h / df -h。
+    <b>B12 日志</b>：先让浏览器访问一次，日志里有记录再截图。</div>
+  </div>
+
+  <div class="panel step">
+    <h3>🩹 排错专项（B 卷 10 分）· 五步口诀 <span class="tag">IP→服务→防火墙→首页→端口/权限</span></h3>
+    <div class="cmd" onclick="cp(this)">ip addr</div>
+    <div class="cmd" onclick="cp(this)">systemctl status httpd</div>
+    <div class="cmd" onclick="cp(this)">firewall-cmd --list-all && firewall-cmd --get-default-zone</div>
+    <div class="cmd" onclick="cp(this)">cat /var/www/html/index.html</div>
+    <div class="cmd" onclick="cp(this)">ss -ltn | grep -E ':80|:8080'</div>
+    <div class="cmd" onclick="cp(this)">ls -ld /var/www/html</div>
+    <div class="why">裁判从 <b>8 种故障</b>里随机埋 2 处，修好一处别停手。验收：curl 返回 <b>200</b> 或本机浏览器能打开。<br>
+    <b class="orange">三种隐形坑</b>（服务活着、防火墙也放行了，页面就是打不开——按这个查）：<br>
+    ① <b>端口被改 8080</b>：<code>ss -ltn</code> 看到 8080 → 改回 httpd.conf 的 Listen 80 → restart httpd<br>
+    ② <b>防火墙 zone=block</b>：<code>--get-default-zone</code> 显示 block → <code>--set-default-zone=public</code><br>
+    ③ <b>目录权限 403</b>：curl 返回 403 → <code>chmod 755 /var/www/html</code><br>
+    全部 8 种故障对照修法见【背诵宝典】第六部分。</div>
+  </div>
+
+  <div class="panel">
+    <h3>📋 评分与还原</h3>
+    <div class="cmd" onclick="cp(this)">bash /root/grade.sh A 12</div>
+    <div class="cmd" onclick="cp(this)">bash /root/reset_env.sh</div>
+    <div class="cmd" onclick="cp(this)">bash /root/fault_lib.sh list</div>
+    <p class="muted">做完必跑评分；重练前先还原（第4步会同时清故障痕迹）。B 卷：grade.sh B 座位号。查看故障库清单：fault_lib.sh list。</p>
+  </div>
+</div>
+
+<!-- ============ 数字速记自测 ============ -->
+<div id="num" style="display:none">
+  <div class="panel">
+    <h3>🔢 数字总表 · 点击格子隐藏/显示 = 自测背诵</h3>
+    <p class="muted">先全部点一遍把数字藏起来（变模糊），然后凭记忆背出来，背完再点开对答案。全部能背 = 数字关通过。</p>
+  </div>
+  <div class="grid">
+    <div class="panel">
+      <h3>A 卷（练习卷）</h3>
+      <table class="t">
+        <tr><th>项目</th><th>数值（点击隐藏）</th></tr>
+        <tr><td>PVE 密码</td><td class="num" onclick="flip(this)">SkillCmpe@2025</td></tr>
+        <tr><td>PVE IP</td><td class="num" onclick="flip(this)">10.23.15.(50+座位号)</td></tr>
+        <tr><td>网站 IP</td><td class="num" onclick="flip(this)">10.23.15.(60+座位号)</td></tr>
+        <tr><td>网关</td><td class="num" onclick="flip(this)">10.23.15.1</td></tr>
+        <tr><td>VM ID / 名称</td><td class="num" onclick="flip(this)">1001 / WebServer</td></tr>
+        <tr><td>CPU</td><td class="num" onclick="flip(this)">4颗2核 (sockets4×cores2)</td></tr>
+        <tr><td>内存</td><td class="num" onclick="flip(this)">8GB / 最小1GB(balloon)</td></tr>
+        <tr><td>磁盘</td><td class="num" onclick="flip(this)">120GB</td></tr>
+        <tr><td>首页标题</td><td class="num" onclick="flip(this)">Welcome to WebServer</td></tr>
+        <tr><td>主机名 / 邮箱</td><td class="num" onclick="flip(this)">pve-号.skillcmpe / 号@SkillCmpe.local</td></tr>
+        <tr><td>网络名</td><td class="num" onclick="flip(this)">PrivateNet</td></tr>
+      </table>
+    </div>
+    <div class="panel">
+      <h3>B 卷（正式比赛卷）</h3>
+      <table class="t">
+        <tr><th>项目</th><th>数值（点击隐藏）</th></tr>
+        <tr><td>PVE 密码</td><td class="num" onclick="flip(this)">CloudComp@2026</td></tr>
+        <tr><td>PVE IP</td><td class="num" onclick="flip(this)">10.23.16.(80+座位号)</td></tr>
+        <tr><td>网站 IP</td><td class="num" onclick="flip(this)">10.23.16.(90+座位号)</td></tr>
+        <tr><td>网关</td><td class="num" onclick="flip(this)">10.23.16.1</td></tr>
+        <tr><td>VM ID / 名称</td><td class="num" onclick="flip(this)">2002 / WebServerB</td></tr>
+        <tr><td>CPU</td><td class="num" onclick="flip(this)">2颗4核 (sockets2×cores4)</td></tr>
+        <tr><td>内存</td><td class="num" onclick="flip(this)">4GB / 最小1GB(balloon)</td></tr>
+        <tr><td>磁盘</td><td class="num" onclick="flip(this)">100GB</td></tr>
+        <tr><td>首页标题</td><td class="num" onclick="flip(this)">Welcome to WebServerB</td></tr>
+        <tr><td>主机名 / 邮箱</td><td class="num" onclick="flip(this)">pveb-号.cloudcomp / 号@CloudComp.local</td></tr>
+        <tr><td>网络名</td><td class="num" onclick="flip(this)">CloudNet</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>两卷相同 · 永不变</h3>
+    <table class="t">
+      <tr><th>项目</th><th>数值（点击隐藏）</th></tr>
+      <tr><td>安装 Country / 时区 / 键盘</td><td class="num" onclick="flip(this)">China / Asia/Shanghai / U.S. English</td></tr>
+      <tr><td>DNS</td><td class="num" onclick="flip(this)">114.114.114.114</td></tr>
+      <tr><td>PVE 管理入口</td><td class="num" onclick="flip(this)">https://IP:8006 (root)</td></tr>
+      <tr><td>PVE ISO / 系统镜像</td><td class="num" onclick="flip(this)">proxmox-ve_6.xx.iso / CentOS-7-x86_64-DVD-1908</td></tr>
+      <tr><td>端口全家桶</td><td class="num" onclick="flip(this)">HTTP80 HTTPS443 SSH22 FTP21/20 MySQL3306 PVE8006</td></tr>
+      <tr><td>RAID 最少盘数</td><td class="num" onclick="flip(this)">RAID1=2 RAID5=3 (RAID0无冗余)</td></tr>
+      <tr><td>/24 可用主机数</td><td class="num" onclick="flip(this)">254 (256−网络−广播)</td></tr>
+      <tr><td>报告命名</td><td class="num" onclick="flip(this)">任务交付报告-{工位号}.pdf → D:\提交\</td></tr>
+    </table>
+    <p class="tip">口诀：A卷=15网段 50/60 · 1001 · 4×2 · 8G · 120G ｜ B卷=16网段 80/90 · 2002 · 2×4 · 4G · 100G</p>
+  </div>
+</div>
+
+<!-- ============ 工具箱 ============ -->
+<div id="tools" style="display:none">
+  <div class="panel">
+    <h3>🧰 全部工具入口</h3>
+    <ul class="tight">
+      <li><b>启动比赛环境</b> → 打开文件夹 <code>⑤ 上机练习-双击一键开始</code>，双击 <b class="green">【一键开始】.bat</b>（自动装 VirtualBox → 启动 → 进入，一个文件搞定）。拷到别的电脑：整个 <code>比赛环境-便携版</code> 文件夹复制走，同样双击一键开始。</li>
+      <li><b>理论刷题</b> → <a href="03-刷题台/理论刷题台.html" target="_blank">理论刷题台（226 题 + A/B 卷模考 + 错题本）</a> ⚠️含答案，勿外发</li>
+      <li><b>PVE 模拟考场（模块A + B1-B5/B11）</b> → <a href="03-刷题台/PVE模拟考场.html" target="_blank">PVE模拟考场.html</a>（A/B 卷参数自动切换，145 原始分自动判）</li>
+      <li><b>背诵宝典（背会就拿分）</b> → 文件 <code>【背诵宝典】AB卷全覆盖-背会就拿分.md</code>（记事本/VSCode 打开，或双击）</li>
+      <li><b>答案与解析（出题人自用·勿外发）</b> → <code>② 出题保密区-含答案和陷阱勿外发\A卷\A卷-答案与解析.pdf</code>、<code>② 出题保密区-含答案和陷阱勿外发\B卷\B卷-答案与解析.pdf</code></li>
+      <li><b>陷阱军火库（出题人专属）</b> → <code>② 出题保密区-含答案和陷阱勿外发\陷阱军火库-出题人专用.md</code>（8 种故障全部修法 + 加坑手册）</li>
+      <li><b>AWS 16 集视频课（赛后进阶）</b> → <a href="09-赛后进阶/AWS方向/视频课程中心（本地版）.html" target="_blank">视频课程中心</a></li>
+    </ul>
+  </div>
+  <div class="panel">
+    <h3>📌 比赛铁律（每天看一遍）</h3>
+    <ul class="tight">
+      <li>比赛按截图给分：<b>做一步截一步</b>，只截命令+返回结果，错误结果不算分</li>
+      <li>报告另存 PDF：<code>任务交付报告-{工位号}.pdf</code>，存 <code>D:\提交\</code></li>
+      <li>PVE 管理永远是 <b class="green">https://IP:8006</b>；B 卷所有数字与 A 卷不同，别照抄</li>
+      <li>卡住就查【背诵宝典】的陷阱清单（20 条）；排错永远五步口诀</li>
+    </ul>
+  </div>
+</div>
+
+</div>
+<div class="toast" id="toast">已复制</div>
+
+<script>
+const LS='cc_hub_';
+/* Tab */
+function tab(el,id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  ['plan','video','cmd','num','tools'].forEach(x=>document.getElementById(x).style.display=(x===id?'':'none'));
+}
+/* 座位号 */
+function saveSeat(){
+  const v=document.getElementById('seat').value;
+  localStorage.setItem(LS+'seat',v);
+  const s=parseInt(v)||12;
+  document.getElementById('seatHint').textContent=
+    '网站IP: 10.23.15.'+(60+s)+' (A) / 10.23.16.'+(90+s)+' (B)';
+}
+/* 打卡 */
+function chk(el){
+  localStorage.setItem(LS+el.dataset.k, el.checked?'1':'');
+  progress();
+}
+function progress(){
+  const boxes=[...document.querySelectorAll('.check input')];
+  const done=boxes.filter(b=>localStorage.getItem(LS+b.dataset.k)==='1').length;
+  const pct=Math.round(done/boxes.length*100);
+  document.getElementById('pct').textContent=done+' / '+boxes.length+' 项（'+pct+'%）';
+  document.getElementById('barFill').style.width=pct+'%';
+  boxes.forEach(b=>{
+    const on=localStorage.getItem(LS+b.dataset.k)==='1';
+    b.checked=on;
+    b.closest('.check').classList.toggle('done',on);
+  });
+}
+/* 数字翻转 */
+function flip(el){ el.classList.toggle('hid'); }
+/* 复制命令（含座位号替换） */
+function cp(el){
+  let txt=el.textContent.trim();
+  const s=parseInt(localStorage.getItem(LS+'seat'))||12;
+  if(/10\.23\.15\.72/.test(txt)) txt=txt.replace('10.23.15.72','10.23.15.'+(60+s));
+  const ta=document.createElement('textarea');
+  ta.value=txt; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); toast('已复制（座位号已替换为 '+s+'）'); }
+  catch(e){ toast('复制失败，请手动选中复制'); }
+  document.body.removeChild(ta);
+}
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.style.display='block';
+  clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',1800);
+}
+/* 初始化 */
+(function(){
+  const s=localStorage.getItem(LS+'seat')||'12';
+  document.getElementById('seat').value=s;
+  saveSeat(); progress();
+})();
+</script>
+</body>
+</html>

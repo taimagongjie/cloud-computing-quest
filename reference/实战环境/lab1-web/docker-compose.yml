@@ -1,0 +1,52 @@
+version: "3.8"
+# Lab 1: Web 栈 —— nginx + mysql + redis + phpmyadmin
+# 启动: docker compose up -d
+# 销毁: docker compose down -v
+services:
+  web:
+    image: nginx:alpine
+    container_name: lab1-nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - ./html:/usr/share/nginx/html:ro
+    networks: [labnet]
+
+  db:
+    image: mysql:8
+    container_name: lab1-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: Skills39
+      MYSQL_DATABASE: wscdb
+      MYSQL_USER: wsc
+      MYSQL_PASSWORD: Skills39
+    ports:
+      - "3306:3306"
+    volumes:
+      - dbdata:/var/lib/mysql
+    networks: [labnet]
+
+  cache:
+    image: redis:alpine
+    container_name: lab1-redis
+    ports:
+      - "6379:6379"
+    networks: [labnet]
+
+  pma:
+    image: phpmyadmin
+    container_name: lab1-phpmyadmin
+    environment:
+      PMA_HOST: db
+      PMA_USER: wsc
+      PMA_PASSWORD: Skills39
+    ports:
+      - "8081:80"
+    depends_on: [db]
+    networks: [labnet]
+
+volumes:
+  dbdata:
+
+networks:
+  labnet:

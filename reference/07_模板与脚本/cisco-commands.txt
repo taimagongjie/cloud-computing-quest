@@ -1,0 +1,48 @@
+﻿! === HQSW1 HSRP VLAN10 ===
+interface Vlan10
+ ip address 192.168.10.1 255.255.255.0
+ standby 10 ip 192.168.10.254
+ standby 10 priority 110
+ standby 10 preempt
+
+! === HQSW2 HSRP VLAN20 ===
+interface Vlan20
+ ip address 192.168.20.2 255.255.255.0
+ standby 20 ip 192.168.20.254
+ standby 20 priority 110
+ standby 20 preempt
+
+! === RIP v2 (HQRT) ===
+router rip
+ version 2
+ network 10.0.0.0
+ network 20.0.0.0
+ network 192.168.10.0
+ network 192.168.20.0
+ no auto-summary
+
+! === EtherChannel SW1-SW2 ===
+interface range f0/23-24
+ channel-group 1 mode active
+
+! === Port Security ===
+interface f0/1
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security violation shutdown
+
+! === ASA ===
+interface GigabitEthernet1/1
+ nameif outside
+ security-level 0
+ ip address 1.1.1.2 255.255.255.252
+interface GigabitEthernet1/2
+ nameif inside
+ security-level 100
+ ip address 172.16.1.1 255.255.255.0
+route outside 0.0.0.0 0.0.0.0 1.1.1.1
+access-list OUTSIDE_IN extended deny icmp any any
+access-list OUTSIDE_IN extended deny tcp any any eq 80
+access-list OUTSIDE_IN extended deny tcp any any eq 443
+access-group OUTSIDE_IN in interface outside

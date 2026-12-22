@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>云计算赛项 · 满分操作手册（B 卷 · 工位 1）</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --ink:#1b2330; --ink2:#5b6779; --dim:#8d99aa;
+    --bg:#f4f6fa; --card:#fff; --line:#e2e8f1;
+    --brand:#2b5cff; --brand-soft:#e9efff;
+    --ok:#0f8a4c; --ok-soft:#e3f6ec;
+    --bad:#c8342f; --bad-soft:#fdeceb;
+    --warn:#a86a08; --warn-soft:#fdf3e0;
+    --code:#1d2430; --code-ink:#ffd98a;
+  }
+  body{
+    font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.85; font-size:15px;
+  }
+  .wrap{max-width:940px;margin:0 auto;padding:0 20px 120px}
+
+  /* ---------- 顶部 ---------- */
+  header.top{
+    position:sticky; top:0; z-index:30; background:rgba(244,246,250,.94);
+    backdrop-filter:blur(8px); border-bottom:1px solid var(--line);
+    margin:0 -20px 22px; padding:12px 20px;
+  }
+  .top-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .top-row h1{font-size:19px;letter-spacing:.3px}
+  .top-row .sub{font-size:12.5px;color:var(--dim)}
+  .grow{flex:1}
+  .btn{
+    display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+    border:1px solid var(--line); background:#fff; color:var(--ink);
+    border-radius:9px; padding:6px 12px; font-size:13px; font-weight:600;
+    font-family:inherit;
+  }
+  .btn:hover{background:#f7f9fd}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{filter:brightness(1.06)}
+  .bar{height:7px;background:#e4e9f2;border-radius:99px;overflow:hidden;margin-top:10px}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2b5cff,#5b8bff);transition:width .3s}
+  .bar-txt{font-size:12px;color:var(--ink2);margin-top:5px}
+
+  /* ---------- 提示条 ---------- */
+  .tabhint{
+    display:flex;gap:12px;align-items:center;flex-wrap:wrap;
+    background:linear-gradient(135deg,#eef3ff,#f7f9ff);
+    border:1px solid #cfe0ff;border-radius:14px;padding:14px 18px;margin-bottom:22px;
+  }
+  .tabhint b{color:var(--brand)}
+  kbd{
+    display:inline-block;font-family:Consolas,monospace;font-size:12.5px;font-weight:700;
+    background:#fff;border:1px solid #c3d2ef;border-bottom-width:2px;border-radius:6px;
+    padding:1px 8px;color:var(--brand);box-shadow:0 1px 0 #dde6f7;
+  }
+
+  /* ---------- 步骤卡 ---------- */
+  .step{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:18px 20px; margin-bottom:14px; box-shadow:0 1px 2px rgba(20,30,50,.04);
+    transition:border-color .2s, box-shadow .2s;
+  }
+  .step.active{border-color:#b9cdff;box-shadow:0 0 0 3px #eaf0ff}
+  .step.done{border-color:#bfe6cf;background:#fbfefc}
+  .step-hd{display:flex;align-items:flex-start;gap:12px}
+  .num{
+    flex:none;width:30px;height:30px;border-radius:9px;background:var(--brand-soft);
+    color:var(--brand);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;
+  }
+  .step.done .num{background:var(--ok-soft);color:var(--ok)}
+  .step-hd h2{font-size:16.5px;line-height:1.5}
+  .pts{
+    display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 7px;
+    background:var(--warn-soft);color:var(--warn);margin-left:8px;vertical-align:2px;
+  }
+  .chk{
+    flex:none;margin-left:auto;display:flex;align-items:center;gap:6px;
+    font-size:12.5px;color:var(--dim);cursor:pointer;user-select:none;
+  }
+  .chk input{width:16px;height:16px;cursor:pointer;accent-color:var(--ok)}
+  .what{margin:10px 0 4px;color:var(--ink2);font-size:14.5px}
+  .what b{color:var(--ink)}
+  ol.how,ul.how{margin:8px 0 4px 22px}
+  ol.how li,ul.how li{margin:5px 0}
+  .tip{
+    margin-top:10px;padding:10px 14px;border-radius:10px;font-size:13.5px;
+    background:var(--bad-soft);border:1px solid #f2c4c1;color:#8f2c28;
+  }
+  .tip b{color:var(--bad)}
+  .note{
+    margin-top:10px;padding:10px 14px;border-radius:10px;font-size:13.5px;
+    background:var(--brand-soft);border:1px solid #cfdcff;color:#22407f;
+  }
+
+  /* ---------- 代码块（默认收起，点开才看） ---------- */
+  .codewrap{margin-top:12px}
+  .codewrap.hidden .codebox{display:none}
+  .reveal{
+    display:inline-flex;align-items:center;gap:8px;cursor:pointer;
+    background:var(--code);color:#e8eef8;border:0;border-radius:9px;
+    padding:8px 14px;font-size:13px;font-weight:600;font-family:inherit;
+  }
+  .reveal:hover{filter:brightness(1.12)}
+  .reveal .k{font-family:Consolas,monospace;font-size:11.5px;opacity:.75;border:1px solid currentColor;border-radius:5px;padding:0 5px}
+  .codebox{margin-top:10px;position:relative}
+  .codebox pre{
+    background:var(--code);color:var(--code-ink);border-radius:11px;
+    padding:14px 16px;padding-right:76px;overflow-x:auto;
+    font-family:Consolas,"Courier New",monospace;font-size:13.5px;line-height:1.75;
+    white-space:pre-wrap;word-break:break-all;
+  }
+  .codebox pre .c{color:#8fa3bf}
+  .copy{
+    position:absolute;top:9px;right:9px;background:#334054;color:#dfe8f6;
+    border:0;border-radius:7px;padding:5px 10px;font-size:12px;cursor:pointer;font-family:inherit;
+  }
+  .copy:hover{background:#41506a}
+  .codecap{font-size:12.5px;color:var(--dim);margin:8px 0 0}
+
+  /* ---------- 表格 ---------- */
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13.5px;background:#fff}
+  th{background:#eef2fa;color:#33415c;text-align:left;padding:8px 10px;border:1px solid var(--line);font-weight:700}
+  td{padding:8px 10px;border:1px solid var(--line);vertical-align:top}
+  td b{color:#b03a2e}
+  .mono{font-family:Consolas,monospace;font-size:13px}
+
+  footer{margin-top:30px;color:var(--dim);font-size:12.5px;text-align:center}
+
+  @media print{
+    header.top{position:static;background:none}
+    .reveal,.copy,.chk,.tabhint{display:none}
+    .codewrap.hidden .codebox{display:block}
+    .step{break-inside:avoid;box-shadow:none}
+    body{background:#fff;font-size:12px}
+    .codebox pre{background:#f3f5f9;color:#111;border:1px solid #ddd}
+  }
+  @media (max-width:640px){
+    .wrap{padding:0 12px 80px}
+    .step{padding:14px}
+    .step-hd h2{font-size:15px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="top-row">
+    <div>
+      <h1>满分操作手册</h1>
+      <div class="sub">B 卷 · 工位 1 · 理论 40 + 模块A 30 + 模块B 30 = 100</div>
+    </div>
+    <div class="grow"></div>
+    <button class="btn" id="btn-all">全部展开代码</button>
+    <button class="btn" id="btn-reset">清空进度</button>
+  </div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="bar-txt" id="bar-txt">0 / 0 步完成</div>
+</header>
+
+<div class="tabhint">
+  <span style="font-size:22px">📌</span>
+  <div>
+    <b>这是考前的学习材料，不是考场里的工具。</b>考场（比赛机）里没有任何提示，全部靠你自己敲。<br>
+    所以：把下面的命令<b>先在这里练熟</b>，练到不看也能敲出来，再去考试模式计时。每一块都有「复制」，可以贴到自己电脑上练。
+  </div>
+</div>
+
+<div class="card" style="background:linear-gradient(135deg,#effaf5,#f4f8ff);border:1px solid #b9e5d0;border-radius:14px;padding:18px 20px;margin-bottom:18px">
+  <h2 style="font-size:17px;margin-bottom:6px;color:#087447">✓ 本手册已在真实环境实测：100.0 / 100</h2>
+  <p style="color:var(--ink2);font-size:14px;margin-bottom:10px">2026-11-30 使用 SkillExam 2.3.5、B 卷、工位 1、考试模式完成实测：理论 40/40，模块A 30/30，模块B 30/30（含故障排除 10/10）。</p>
+  <p style="font-size:14px;margin-bottom:12px">
+    <a href="教程视频/云计算赛项-B卷满分分步教程.mp4" style="color:var(--brand);font-weight:700">▶ 打开分步教程（8分钟·中文配音+同步字幕，跟着一步步做）</a>
+    　·　<a href="教程视频/云计算赛项-B卷满分真实录屏.mp4" style="color:var(--brand)">快剪实录版（考前复盘）</a>
+    　·　<a href="满分实测证明/满分成绩单.txt" style="color:var(--brand)">查看真实成绩单</a>
+    　·　<a href="满分实测证明/01-成绩单-100分.png" style="color:var(--brand)">查看 100 分截图</a>
+  </p>
+  <a href="满分实测证明/01-成绩单-100分.png"><img src="满分实测证明/01-成绩单-100分.png" alt="真实考试环境100分成绩单" style="display:block;width:100%;max-width:760px;border:1px solid var(--line);border-radius:10px"></a>
+</div>
+
+<div class="card" style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:18px">
+  <h2 style="font-size:16px;margin-bottom:6px">先把这几个词搞明白（人话版）</h2>
+  <p style="color:var(--ink2);font-size:13.5px;margin-bottom:12px">不懂名词先别往下看。下面每一条都只用一句话说清楚，看完再动手。</p>
+  <table>
+    <tr><th style="width:150px">词</th><th>人话解释（为什么要它）</th></tr>
+    <tr><td><b>虚拟机</b></td><td>电脑里的电脑。整场考试都在一台虚拟机里做，弄坏了重置一下就行，不心疼。</td></tr>
+    <tr><td><b>PVE</b></td><td>一套“管虚拟机”的软件（私有云的底座）。模块A 就是把它装起来，模块B 是用它造一台网站服务器。</td></tr>
+    <tr><td><b>ISO</b></td><td>系统安装盘的镜像文件，相当于一张光盘。装系统前得先把它“插”进去。</td></tr>
+    <tr><td><b>挂载</b></td><td>把光盘/镜像“插进”某个目录，让系统能读到里面的东西。<code>mount</code> 就是干这个。</td></tr>
+    <tr><td><b>网卡 eth1</b></td><td>这台服务器的第二块网卡，考试要配的就是它。（<b>eth0 是裁判通道，绝对别动</b>）</td></tr>
+    <tr><td><b>网段 / 掩码</b></td><td>网段=号码开头的固定部分（如 10.23.16）；/24 掩码=最后一段是主机号。合起来决定这台机器在哪个“小区”。</td></tr>
+    <tr><td><b>网关</b></td><td>出小区的大门，固定是网段的 .1。</td></tr>
+    <tr><td><b>DNS</b></td><td>查号台：把域名翻译成 IP。考场里统一写 114.114.114.114。</td></tr>
+    <tr><td><b>httpd</b></td><td>Linux 上的网站服务软件（Apache 的另一个名字）。装它、启动它，才叫“网站服务器”。</td></tr>
+    <tr><td><b>yum / 软件源</b></td><td>装软件的工具 / 它去哪找软件。考场没网，所以要把“源”指到光盘上。</td></tr>
+    <tr><td><b>防火墙 / 放行</b></td><td>保安。默认把 80 端口挡着，要明确告诉它“放 http 进来”，否则外面打不开你的网站。</td></tr>
+    <tr><td><b>端口 80</b></td><td>网站的“门牌号”。http 默认 80，https 是 443。</td></tr>
+    <tr><td><b>服务 / 开机自启</b></td><td>服务=后台一直在跑的程序；开机自启=重启后自己起来。<code>enable --now</code> 一次搞定两样。</td></tr>
+    <tr><td><b>终端</b></td><td>黑窗口，打字给电脑下命令的地方。模块B 的 65 分都在这拿。</td></tr>
+    <tr><td><b>vi</b></td><td>命令行里的记事本。只用三招：<kbd>i</kbd> 开始打字 → <kbd>Esc</kbd> 停止 → <code>:wq</code> 保存退出。</td></tr>
+    <tr><td><b>客户端访问</b></td><td>系统会“假装是另一台电脑”去访问你的网站。只有这样能打开，才算真的部署成功。</td></tr>
+  </table>
+</div>
+
+<div id="steps">
+
+<!-- ============ 0 ============ -->
+<section class="step" data-n="0">
+  <div class="step-hd">
+    <div class="num">0</div>
+    <div><h2>开机进考场</h2></div>
+    <label class="chk"><input type="checkbox">做完</label>
+  </div>
+  <p class="what">双击 <b>【双击打开比赛机】.bat</b>，等 20 秒左右会自动全屏进入考场页面。</p>
+  <ol class="how">
+    <li>鼠标被“吃”进虚拟机了出不来 → 按 <kbd>Ctrl</kbd>+<kbd>Alt</kbd></li>
+    <li>想退出/进入全屏 → <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Enter</kbd></li>
+    <li>弹出「已移动或已复制该虚拟机」→ 选 <b>我已移动该虚拟机</b></li>
+  </ol>
+  <div class="note">考场是<b>全离线</b>的，不会联网。所有工具和镜像都在比赛机里面。</div>
+</section>
+
+<!-- ============ 1 ============ -->
+<section class="step" data-n="1">
+  <div class="step-hd">
+    <div class="num">1</div>
+    <div><h2>在总览页开考：B 卷 · 考试模式</h2></div>
+    <label class="chk"><input type="checkbox">做完</label>
+  </div>
+  <p class="what">总览页最上面那张卡叫「开始考试 / 重新开考」。<b>试卷选 B 卷</b>，然后点「开始考试」→ 确认。开考后<b>计时就开始了</b>。</p>
+  <ol class="how">
+    <li><b>考试模式</b>：计时，交卷才出分 —— 和真考场一模一样。</li>
+    <li><b>练习的办法</b>：做完就交卷，看成绩单哪一项红了，重置再重做那一项。分数只在自己机器上，随便练。</li>
+    <li>想重来：回总览 → 重新开考（会还原机器、清空本轮记录）。</li>
+  </ol>
+  <div class="note"><b>开考会先把比赛机还原到干净状态</b>（已装的服务、改过的配置都会清空），上一轮的作答记录也会清。所以别在还有东西要留的时候点。</div>
+  <div class="tip"><b>注意</b>：考场里<b>没有任何提示按钮</b>，也没有参考答案。计时是倒着走的，所以先把手册练熟再上计时。</div>
+  <div class="tip"><b>参数要自己算</b>：卷面表格只给公式，例如 <span class="mono">IP = 10.23.16.【80+座位号】</span>。<b>考场里没有「帮你算好的参数」那一页</b>，系统只判你填进去的值对不对。工位 1 就是：PVE <b>10.23.16.81</b>、网站 <b>10.23.16.91</b>、邮箱 <b>1@CloudComp.local</b>、主机名 <b>pveb-1.cloudcomp</b>。开考之前先把这四个数算出来抄到纸上。</div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="step" data-n="2">
+  <div class="step-hd">
+    <div class="num">2</div>
+    <div><h2>理论测试 20 题 · 40 分</h2><span class="pts">每题 2 分</span></div>
+    <label class="chk"><input type="checkbox">做完</label>
+  </div>
+  <p class="what">左边点「<b>理论测试</b>」。20 道单选，<b>点一下选项就保存</b>，上面的答题卡会变蓝。点完 20 题，点下面的「进入模块A」。</p>
+  <table>
+    <tr><th style="width:100px">题号</th><th>1 - 10</th><th>11 - 20</th></tr>
+    <tr><td><b>答案</b></td><td class="mono">C A B B A A B C B B</td><td class="mono">B A D C A B B A C D</td></tr>
+  </table>
+  <p class="codecap">一行 10 个，从左往右点：第 1 题选 C，第 2 题选 A……</p>
+  <div class="codewrap hidden">
+    <button class="reveal">看这 20 题的答案和理由</button>
+    <div class="codebox">
+<pre>1  C 固定配置（云计算五大特征里没有“固定配置”）
+2  A 租用云主机自行安装系统（IaaS = 给基础设施）
+3  B 专供一个组织内部使用（公有云才是多租户）
+4  B 把单台服务器虚拟成多台
+5  A root 的 UID 是 0
+6  A FTP 控制端口 21（数据端口 20）
+7  B ls -l（-a 只显示隐藏文件）
+8  C chmod 600 文件
+9  B HTTPS 默认 443
+10 B PVE Web 管理端口 8006（走 https）
+11 B 192.168.5.0 是网络号（主机位全 0）
+12 A RAID1 至少 2 块（RAID5 才要 3 块）
+13 D timedatectl
+14 C ss -ltn（l=监听 t=tcp n=数字端口）
+15 A 租约到期可能换地址
+16 B 指向挂载目录 file:///mnt/cdrom
+17 B 部署模式不含“单机云”
+18 A Dockerfile
+19 C journalctl
+20 D 解析域名（分配 IP 是 DHCP）</pre>
+    </div>
+  </div>
+  <div class="tip"><b>坑</b>：理论 40 分钟是倒计时的，答完就往下走，别干等。 交卷后每题都能看到解析。</div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="step" data-n="3">
+  <div class="step-hd">
+    <div class="num">3</div>
+    <div><h2>模块A · A1 挂载安装光盘</h2><span class="pts">20 分</span></div>
+    <label class="chk"><input type="checkbox">做完</label>
+  </div>
+  <p class="what">左边点「<b>模块A · PVE</b>」。右边是 PVE 模拟器，先在左侧树里点「<b>模拟服务器 · 安装介质 (A1)</b>」，然后：</p>
+  <ol class="how">
+    <li>ISO 镜像下拉选 <b class="mono">proxmox-ve_6.4.iso</b></li>
+    <li>挂载方式选 <b>虚拟光驱（推荐）</b></li>
+    <li>点 <b>挂载</b></li>
+  </ol>
+  <div class="tip"><b>坑</b>：<b>千万别选 CentOS</b>！CentOS 是后面 B1 上传到私有云用的，选错这项直接 0 分。</div>
+  <div class="codewrap hidden">
+    <button class="reveal">看这一步要选什么</button>
+    <div class="codebox">
+<pre>ISO 镜像    proxmox-ve_6.4.iso
+挂载方式    虚拟光驱（推荐）
+
+<span class="c"># 选完点「挂载」。模拟器右边会显示：
+#   当前：已挂载 proxmox-ve_6.4.iso（虚拟光驱）
+# 下方「模拟器评分」里 A1 变成 20 / 20 就对了</span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="step" data-n="4">
+  <div class="step-hd">
+    <div class="num">4</div>
+    <div><h2>模块A · A2 安装 PVE：7 步向导逐格填</h2><span class="pts">30 分</span></div>
+    <label class="chk"><input type="checkbox">做完</label>
+  </div>
+  <p class="what">左侧树点「<b>PVE 安装程序 (A2)</b>」。一共 7 步：欢迎 → 许可协议 → 目标磁盘 → 国家与时区 → 密码与邮箱 → 网络 → 摘要。</p>
+  <ol class="how">
+    <li>欢迎 → 点「下一步」</li>
+    <li>许可协议 → <b>勾上「我同意许可协议」</b> → 下一步</li>
+    <li>目标磁盘 → 只有一块盘，默认就行 → 下一步</li>
+    <li>国家与时区 → 三个下拉框各选一个（选错了会红字提醒）</li>
+    <li>密码与邮箱 → 两格都要手打</li>
+    <li>网络 → 6 格全要填，<b>最后两格在「高级」里，最容易漏</b></li>
+    <li>摘要 → 逐行核对一遍，全部变成正常颜色才点「安装」</li>
+  </ol>
+  <div class="note"><b>灰字不算填过。</b>灰色的 <span class="mono">China</span> 只是格式提示；考场上的灰字只是格式提示，你必须亲手打字/选择。空着点「下一步」现在会被红字拦住 —— 老版本是直接放过、然后悄悄扣分。</div>
+  <div class="codewrap hidden">
+    <button class="reveal">看这 7 步该填什么（B 卷工位 1）</button>
+    <div class="codebox">
+<pre>第 4 步 国家与时区（下拉框）
+  Country          China
+  Time Zone        Asia/Shanghai
+  Keyboard Layout  U.S. English
+
+第 5 步 密码与邮箱
+  密码             CloudComp@2026
+  电子邮件         1@CloudComp.local
+
+第 6 步 网络
+  Hostname (FQDN)  pveb-1.cloudcomp
+  IP 地址           10.23.16.81/24      <span class="c"># 80 + 工位1</span>
+  网关             10.23.16.1
+  DNS 服务器        114.114.114.114
+  ── 高级 ──────────────────────────
+  网络名称          CloudNet
+  桥接端口          Null</pre>
+    </div>
+  </div>
+  <div class="tip"><b>坑（原来就丢在这）</b>：<b>网络名称、桥接端口</b>以前藏在折叠的「高级」按钮里，看不见 ⇒ 空着 ⇒ 11 格错 2 格，扣 5.5 分。现在这两格<b>直接显示在页面上</b>，并且红字会点名它们。看到「还差 N 格没填」就回去补。</div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="step" data-n="5">
+  <div class="step-hd">
+    <div class="num">5</div>
+    <div><h2>模块A · A2.2 用浏览器访问管理界面</h2><span class="pts">20 分</span></div>
+    <label class="chk"><input type="checkbox">做完</label>
+  </div>
+  <p class="what">装完后，模拟器顶部的地址栏里<b>亲手打字</b>输入下面这个地址，再点「打开」，然后用用户名 <b class="mono">root</b> + 刚才设的密码登录。</p>
+  <div class="codewrap hidden">
+    <button class="reveal">看地址和账号密码</button>
+    <div class="codebox">
+<pre>https://10.23.16.81:8006
+
+用户名   root
+密码     CloudComp@2026</pre>
+    </div>
+  </div>
+  <div class="tip"><b>坑</b>：<b>必须 https</b>（不是 http），<b>必须带 :8006</b>。地址栏里的灰字只是占位符，不算你输入过。密码错了真进不去 —— 系统会校验。</div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section class="step" data-n="6">
+  <div class="step-hd">
+    <div class="num">6</div>
+    <div><h2>模块A · A3 关闭 PVE 防火墙</h2><span class="pts">30 分</span></div>
+    <label class="chk"><input type="checkbox">做完</label>
+  </div>
+  <p class="what">左侧树点「<b>🔥 防火墙 (A3)</b>」→ 「输入防火墙」选 <b>否（关闭）</b>。</p>
+  <div class="note">也可以用命令行：左侧树点「<b>Shell</b>」，敲下面两条。两种方法都算分。</div>
+  <div class="codewrap hidden">
+    <button class="reveal">看命令行做法</button>
+    <div class="codebox">
+<pre>systemctl stop pve-firewall
+systemctl disable pve-firewall</pre>
+    </div>
+  </div>
+  <div class="tip"><b>提示</b>：命令行敲完 PVE 界面会立刻变成「防火墙已关闭」—— 以前敲了界面不变，会让你以为没生效。</div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section class="step" data-n="7">
+  <div class="step-hd">
+    <div class="num">7</div>
+    <div><h2>模块B · B1 上传 CentOS 镜像到私有云</h2><span class="pts">5 分</span></div>
+    <label class="chk"><input type="checkbox">做完</label>
+  </div>
+  <p class="what">左边点「<b>模块B</b>」，下面同样有 PVE 模拟器。左侧树点「<b>💽 local (存储)</b>」→ ISO 镜像下拉选 <b class="mono">CentOS-7-x86_64-DVD-1908.iso</b> → 点「上传到 local」。</p>
+  <div class="codewrap hidden">
+    <button class="reveal">看要传哪个镜像</button>
+    <div class="codebox">
+<pre>CentOS-7-x86_64-DVD-1908.iso
+
+<span class="c"># 传完 local 列表里能看到它，B1 变成 5 / 5</span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section class="step" data-n="8">
+  <div class="step-hd">
+    <div class="num">8</div>
+    <div><h2>模块B · B2-B5 创建虚拟机（7 页向导）</h2><span class="pts">35 分</span></div>
+    <label class="chk"><input type="checkbox">做完</label>
+  </div>
+  <p class="what">左侧树点「<b>🖧 pveb-1</b>」→ 右边点「<b>创建虚拟机（Create VM）</b>」，然后走 7 页：常规 → 操作系统 → 磁盘 → CPU → 内存 → 网络 → 确认。</p>
+  <ol class="how">
+    <li>常规：VM ID、名称、<b>开机自启动打勾</b></li>
+    <li>操作系统：客户机 ISO 选刚上传的 CentOS</li>
+    <li>磁盘：填 100</li>
+    <li>CPU：处理器数 2、每颗核数 4</li>
+    <li>内存：4096、最小内存 1024</li>
+    <li>网络：默认 vmbr0</li>
+    <li>确认：核对 → 点「创建」</li>
+  </ol>
+  <div class="codewrap hidden">
+    <button class="reveal">看这 7 页该填什么</button>
+    <div class="codebox">
+<pre>VM ID            2002
+名称             WebServerB          <span class="c"># 带 B！这是卷名</span>
+开机自启动       勾上
+客户机 ISO       CentOS-7-x86_64-DVD-1908.iso
+磁盘 (GiB)       100
+处理器数          2                   <span class="c"># “2 颗”</span>
+每颗核数          4                   <span class="c"># “4 核”</span>
+内存 (MiB)       4096                <span class="c"># 4GB</span>
+最小内存          1024                <span class="c"># 1GB</span>
+网络             vmbr0 · VirtIO</pre>
+    </div>
+  </div>
+  <div class="tip"><b>坑</b>：「2 颗 4 核」= 处理器 <b>2</b> × 每颗核 <b>4</b>，<b>不是填 8</b>。最小内存就是 PVE 里的 Ballooning，填 1024。<br>灰字同样不算填过 —— 现在空着不让建，会红字告诉你差哪格。</div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section class="step" data-n="9">
+  <div class="step-hd">
+    <div class="num">9</div>
+    <div><h2>模块B · B3 开 Qemu 代理，最后再看 B11 概要</h2><span class="pts">10 + 5 分</span></div>
+    <label class="chk"><input type="checkbox">做完</label>
+  </div>
+  <p class="what"><b>先</b>点左侧「<b>⚙ 选项 (Qemu 代理)</b>」→ 勾上「<b>使用 QEMU Guest Agent</b>」。<b>再</b>点左侧「<b>📈 概要 (B11)</b>」看一眼 CPU/内存曲线。</p>
+  <div class="tip"><b>顺序坑</b>：B11 必须<b>建好虚拟机之后</b>再看概要页，顺序反了不给那 5 分。</div>
+  <div class="codewrap hidden">
+    <button class="reveal">看这一步的顺序</button>
+    <div class="codebox">
+<pre>1. 虚拟机 2002 → ⚙ 选项 → 勾「使用 QEMU Guest Agent」   <span class="c"># B3 10 分</span>
+2. 节点 → 📈 概要 → 看 CPU / 内存曲线                  <span class="c"># B11 5 分</span>
+
+<span class="c"># 顺序不能反：概要页要在虚拟机建好之后再看</span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section class="step" data-n="10">
+  <div class="step-hd">
+    <div class="num">10</div>
+    <div><h2>开终端，配静态 IP（B6）</h2><span class="pts">10 分</span></div>
+    <label class="chk"><input type="checkbox">做完</label>
+  </div>
+  <p class="what">后面 65 分都在<b>比赛机的终端</b>里做。点考试页面右上角「<b>终端</b>」按钮（或 <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd>），出现黑窗口就是连上了。</p>
+  <p class="what">任务：把网卡 <span class="mono">eth1</span> 从自动获取改成固定地址 <b class="mono">10.23.16.91</b>。</p>
+  <ol class="how">
+    <li>用 <span class="mono">vi</span> 打开网卡配置文件</li>
+    <li>按 <kbd>i</kbd> 进打字模式，把内容改成下面 9 行</li>
+    <li>按 <kbd>Esc</kbd>，输 <span class="mono">:wq</span> 回车（保存退出）</li>
+    <li>重启网络，再看一眼地址</li>
+  </ol>
+  <div class="codewrap hidden">
+    <button class="reveal">看完整命令（可直接复制）</button>
+    <div class="codebox">
+<pre>vi /etc/sysconfig/network-scripts/ifcfg-eth1</pre>
+      <button class="copy" data-code="vi /etc/sysconfig/network-scripts/ifcfg-eth1">复制</button>
+    </div>
+    <p class="codecap">按 <b>i</b> 键进编辑模式，把文件内容弄成这样（多余的旧行删掉）：</p>
+    <div class="codebox">
+<pre>TYPE=Ethernet
+BOOTPROTO=static
+NAME=eth1
+DEVICE=eth1
+ONBOOT=yes
+IPADDR=10.23.16.91
+PREFIX=24
+GATEWAY=10.23.16.1
+DNS1=114.114.114.114</pre>
+      <button class="copy" data-code="TYPE=Ethernet
+BOOTPROTO=static
+NAME=eth1
+DEVICE=eth1
+ONBOOT=yes
+IPADDR=10.23.16.91
+PREFIX=24
+GATEWAY=10.23.16.1
+DNS1=114.114.114.114">复制</button>
+    </div>
+    <p class="codecap">按 <b>Esc</b>，输 <b>:wq</b> 回车保存。然后让配置生效：</p>
+    <div class="codebox">
+<pre>systemctl restart network
+ip addr show eth1</pre>
+      <button class="copy" data-code="systemctl restart network
+ip addr show eth1">复制</button>
+    </div>
+    <p class="codecap">看到 <span class="mono">inet 10.23.16.91/24</span> 就对了。</p>
+    <div class="note"><b>不想碰 vi？</b>下面这一整段复制粘贴回车，一步到位（内容完全一样）：</div>
+    <div class="codebox">
+<pre>printf 'TYPE=Ethernet\nBOOTPROTO=static\nNAME=eth1\nDEVICE=eth1\nONBOOT=yes\nIPADDR=10.23.16.91\nPREFIX=24\nGATEWAY=10.23.16.1\nDNS1=114.114.114.114\n' &gt; /etc/sysconfig/network-scripts/ifcfg-eth1 &amp;&amp; systemctl restart network &amp;&amp; ip addr show eth1</pre>
+      <button class="copy" data-code="printf 'TYPE=Ethernet\nBOOTPROTO=static\nNAME=eth1\nDEVICE=eth1\nONBOOT=yes\nIPADDR=10.23.16.91\nPREFIX=24\nGATEWAY=10.23.16.1\nDNS1=114.114.114.114\n' > /etc/sysconfig/network-scripts/ifcfg-eth1 && systemctl restart network && ip addr show eth1">复制</button>
+    </div>
+  </div>
+  <div class="tip"><b>坑</b>：地址是 <b>90 + 工位号</b>。工位 1 → 91。别抄成 A 卷的 10.23.15 网段。</div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section class="step" data-n="11">
+  <div class="step-hd">
+    <div class="num">11</div>
+    <div><h2>挂载光盘 + 配本地 yum 源（B7）</h2><span class="pts">10 分</span></div>
+    <label class="chk"><input type="checkbox">做完</label>
+  </div>
+  <p class="what">考场没有网，装软件只能从光盘装。所以要先把光盘“插进”一个目录，再告诉 yum 去那个目录找。</p>
+  <div class="codewrap hidden">
+    <button class="reveal">看完整命令</button>
+    <div class="codebox">
+<pre>mkdir -p /mnt/cdrom
+mount /dev/cdrom /mnt/cdrom
+vi /etc/yum.repos.d/local.repo</pre>
+      <button class="copy" data-code="mkdir -p /mnt/cdrom
+mount /dev/cdrom /mnt/cdrom
+vi /etc/yum.repos.d/local.repo">复制</button>
+    </div>
+    <p class="codecap">按 <b>i</b>，写入这 5 行：</p>
+    <div class="codebox">
+<pre>[local]
+name=local
+baseurl=file:///mnt/cdrom
+enabled=1
+gpgcheck=0</pre>
+      <button class="copy" data-code="[local]
+name=local
+baseurl=file:///mnt/cdrom
+enabled=1
+gpgcheck=0">复制</button>
+    </div>
+    <p class="codecap">Esc → :wq 保存。验证：</p>
+    <div class="codebox">
+<pre>yum clean all
+yum repolist</pre>
+      <button class="copy" data-code="yum clean all
+yum repolist">复制</button>
+    </div>
+    <p class="codecap">能列出 <span class="mono">local</span> 这个源就成功了。</p>
+    <div class="note"><b>不想碰 vi？</b>一段搞定：</div>
+    <div class="codebox">
+<pre>printf '[local]\nname=local\nbaseurl=file:///mnt/cdrom\nenabled=1\ngpgcheck=0\n' &gt; /etc/yum.repos.d/local.repo &amp;&amp; yum clean all &amp;&amp; yum repolist</pre>
+      <button class="copy" data-code="printf '[local]\nname=local\nbaseurl=file:///mnt/cdrom\nenabled=1\ngpgcheck=0\n' > /etc/yum.repos.d/local.repo && yum clean all && yum repolist">复制</button>
+    </div>
+  </div>
+  <div class="tip"><b>坑</b>：<span class="mono">file:</span> 后面是<b>三个斜杠</b> <span class="mono">file:///mnt/cdrom</span>。少了斜杠 repolist 会报错。</div>
+</section>
+
+<!-- ============ 12 ============ -->
+<section class="step" data-n="12">
+  <div class="step-hd">
+    <div class="num">12</div>
+    <div><h2>装 Web 服务并设开机自启（B8）</h2><span class="pts">10 分</span></div>
+    <label class="chk"><input type="checkbox">做完</label>
+  </div>
+  <p class="what">CentOS 里的网站服务器软件叫 <b class="mono">httpd</b>（Ubuntu 才叫 apache2）。装上、启动、设成开机自启。</p>
+  <div class="codewrap hidden">
+    <button class="reveal">看完整命令</button>
+    <div class="codebox">
+<pre>yum install -y httpd
+systemctl enable --now httpd
+systemctl status httpd</pre>
+      <button class="copy" data-code="yum install -y httpd
+systemctl enable --now httpd
+systemctl status httpd">复制</button>
+    </div>
+    <p class="codecap">status 里看到绿色的 <span class="mono">active (running)</span> 就好。按 <b>q</b> 退出状态页。</p>
+  </div>
+  <div class="tip"><b>坑</b>：<span class="mono">enable --now</span> 一条命令等于「设开机自启 + 立刻启动」。<b>只 start 不 enable 会扣 3 分</b>。</div>
+</section>
+
+<!-- ============ 13 ============ -->
+<section class="step" data-n="13">
+  <div class="step-hd">
+    <div class="num">13</div>
+    <div><h2>防火墙放行 Web（B9）</h2><span class="pts">10 分</span></div>
+    <label class="chk"><input type="checkbox">做完</label>
+  </div>
+  <p class="what">防火墙默认把 80 端口挡着。要永久放行 http，然后让规则生效。</p>
+  <div class="codewrap hidden">
+    <button class="reveal">看完整命令</button>
+    <div class="codebox">
+<pre>firewall-cmd --permanent --add-service=http
+firewall-cmd --reload
+firewall-cmd --list-all</pre>
+      <button class="copy" data-code="firewall-cmd --permanent --add-service=http
+firewall-cmd --reload
+firewall-cmd --list-all">复制</button>
+    </div>
+    <p class="codecap"><span class="mono">services</span> 那一行里出现 <b>http</b> 就成。</p>
+  </div>
+  <div class="tip"><b>坑</b>：<span class="mono">--permanent</span> 是「写进门牌」，<span class="mono">--reload</span> 是「让保安重新看门牌」。<b>两个必须成对</b>，只做一个各扣 4 分。</div>
+</section>
+
+<!-- ============ 14 ============ -->
+<section class="step" data-n="14">
+  <div class="step-hd">
+    <div class="num">14</div>
+    <div><h2>部署首页，用竞赛地址验收（B10）</h2><span class="pts">10 分</span></div>
+    <label class="chk"><input type="checkbox">做完</label>
+  </div>
+  <p class="what">写一个首页文件，然后用<b>竞赛地址</b>（不是 localhost）访问，返回 200 就算成。</p>
+  <div class="codewrap hidden">
+    <button class="reveal">看完整命令</button>
+    <div class="codebox">
+<pre>echo '&lt;h1&gt;Welcome to WebServerB&lt;/h1&gt;' &gt; /var/www/html/index.html
+chmod 755 /var/www/html
+curl -I http://10.23.16.91/</pre>
+      <button class="copy" data-code="echo '<h1>Welcome to WebServerB</h1>' > /var/www/html/index.html
+chmod 755 /var/www/html
+curl -I http://10.23.16.91/">复制</button>
+    </div>
+    <p class="codecap">返回第一行是 <span class="mono">HTTP/1.1 200 OK</span> 就对了。</p>
+  </div>
+  <div class="tip"><b>坑</b>：标题<b>一字不差</b> —— <span class="mono">Welcome to WebServerB</span>，末尾那个 <b>B</b> 是卷名，漏了 0 分。</div>
+</section>
+
+<!-- ============ 15 ============ -->
+<section class="step" data-n="15">
+  <div class="step-hd">
+    <div class="num">15</div>
+    <div><h2>看访问日志（B12）</h2><span class="pts">5 分</span></div>
+    <label class="chk"><input type="checkbox">做完</label>
+  </div>
+  <p class="what">日志里要有一条<b>不是 127.0.0.1</b> 的访问记录，所以要用竞赛地址访问一次。</p>
+  <div class="codewrap hidden">
+    <button class="reveal">看完整命令</button>
+    <div class="codebox">
+<pre>curl -I http://10.23.16.91/
+tail /var/log/httpd/access_log</pre>
+      <button class="copy" data-code="curl -I http://10.23.16.91/
+tail /var/log/httpd/access_log">复制</button>
+    </div>
+    <p class="codecap">最后一行开头是 <span class="mono">10.23.16.91</span> 之类，不是 <span class="mono">127.0.0.1</span>，就对了。</p>
+  </div>
+  <div class="note">卷面还要求「搭建 FTP 服务器」—— 这项<b>不计分</b>，前面都做完、还有时间再做。命令在下面。</div>
+  <div class="codewrap hidden">
+    <button class="reveal">看 FTP 附加任务命令</button>
+    <div class="codebox">
+<pre>yum install -y vsftpd
+systemctl enable --now vsftpd
+firewall-cmd --permanent --add-service=ftp
+firewall-cmd --reload
+systemctl status vsftpd</pre>
+      <button class="copy" data-code="yum install -y vsftpd
+systemctl enable --now vsftpd
+firewall-cmd --permanent --add-service=ftp
+firewall-cmd --reload
+systemctl status vsftpd">复制</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 16 ============ -->
+<section class="step" data-n="16">
+  <div class="step-hd">
+    <div class="num">16</div>
+    <div><h2>B13 故障排除（最刺激的 10 分）</h2><span class="pts">10 分</span></div>
+    <label class="chk"><input type="checkbox">做完</label>
+  </div>
+  <p class="what">回到考试网页，模块B 里点「<b>开始故障排除（设置 2 处故障）</b>」。网站会被弄坏，你要照着口诀一个个开关查过去，把它修好。</p>
+  <p class="what"><b>口诀：IP → 服务 → 防火墙 → 首页 → 端口 / 权限</b>（从上往下摸水管）</p>
+  <div class="codewrap hidden">
+    <button class="reveal">看 6 个检查命令 + 对应修法</button>
+    <div class="codebox">
+<pre>ip addr show eth1                 <span class="c"># ① 地址还在 10.23.16.91 吗</span>
+systemctl status httpd            <span class="c"># ② 服务 active 吗</span>
+firewall-cmd --list-all           <span class="c"># ③ services 里有 http 吗</span>
+firewall-cmd --get-default-zone   <span class="c"># ④ 是 public 吗（block 就错）</span>
+ss -ltn | grep :80                <span class="c"># ⑤ 监听的是 80 吗（8080 就错）</span>
+ls -ld /var/www/html              <span class="c"># ⑥ 权限是 755 吗（700 就错）</span>
+curl -I http://10.23.16.91/       <span class="c"># 最终验收：要 200</span></pre>
+    </div>
+    <p class="codecap">哪个不对就按下面这张表修：</p>
+    <table>
+      <tr><th style="width:130px">症状</th><th>修法</th></tr>
+      <tr><td>② 服务没起 / 没自启</td><td><span class="mono">systemctl enable --now httpd</span></td></tr>
+      <tr><td>③ 没有 http</td><td><span class="mono">firewall-cmd --permanent --add-service=http &amp;&amp; firewall-cmd --reload</span></td></tr>
+      <tr><td>① IP 变了</td><td>把 ifcfg-eth1 的 <span class="mono">IPADDR</span> 改回 <b>10.23.16.91</b>，再 <span class="mono">systemctl restart network</span></td></tr>
+      <tr><td>④ 默认区域是 block</td><td><span class="mono">firewall-cmd --set-default-zone=public</span></td></tr>
+      <tr><td>⑤ 监听 8080</td><td><span class="mono">sed -i 's/^Listen .*/Listen 80/' /etc/httpd/conf/httpd.conf</span> 再 <span class="mono">systemctl restart httpd</span></td></tr>
+      <tr><td>⑥ 权限 700</td><td><span class="mono">chmod 755 /var/www/html</span></td></tr>
+      <tr><td>首页文件没了</td><td>重做第 14 步那条 echo</td></tr>
+    </table>
+    <p class="codecap">一条龙兜底（六项全修一遍，最保险）：</p>
+    <div class="codebox">
+<pre>systemctl enable --now httpd
+sed -i 's/^Listen .*/Listen 80/' /etc/httpd/conf/httpd.conf
+systemctl restart httpd
+firewall-cmd --set-default-zone=public
+firewall-cmd --permanent --add-service=http
+firewall-cmd --reload
+chmod 755 /var/www/html
+echo '&lt;h1&gt;Welcome to WebServerB&lt;/h1&gt;' &gt; /var/www/html/index.html
+curl -I http://10.23.16.91/</pre>
+      <button class="copy" data-code="systemctl enable --now httpd
+sed -i 's/^Listen .*/Listen 80/' /etc/httpd/conf/httpd.conf
+systemctl restart httpd
+firewall-cmd --set-default-zone=public
+firewall-cmd --permanent --add-service=http
+firewall-cmd --reload
+chmod 755 /var/www/html
+echo '<h1>Welcome to WebServerB</h1>' > /var/www/html/index.html
+curl -I http://10.23.16.91/">复制</button>
+    </div>
+    <p class="codecap">修到 <b>curl 返回 200</b>，回网页点「<b>我修好了，检查一下</b>」。</p>
+  </div>
+  <div class="tip"><b>三条红线</b>：① 别点「重置比赛机」（哨兵文件没了 = B13 直接 0 分）② 别重装软件 ③ 别动 eth0（那是裁判通道）。</div>
+</section>
+
+<!-- ============ 17 ============ -->
+<section class="step" data-n="17">
+  <div class="step-hd">
+    <div class="num">17</div>
+    <div><h2>交卷 + 出成绩单</h2></div>
+    <label class="chk"><input type="checkbox">做完</label>
+  </div>
+  <p class="what">全部做完，回模块B 页面点「<b>交卷</b>」。成绩单会立刻出来：理论 + 模块A + 模块B 三块分数。</p>
+  <ol class="how">
+    <li>红色行就是没拿到的分，下面小字写原因 —— 照着它回去补。</li>
+    <li>点「<b>导出复核报告</b>」存成网页，能看到每一步判据的实际值。</li>
+  </ol>
+  <div class="note"><b>还要交《任务交付报告》</b>：做一步截一步图（只截命令 + 结果，别截全屏），贴进报告，另存 PDF 命名 <span class="mono">任务交付报告-1.pdf</span> 放到 <span class="mono">D:\提交\</span>。</div>
+</section>
+
+<!-- ============ 考前检查表 ============ -->
+<div class="card" style="background:#f7fbff;border:1px solid #cfe0ff;border-radius:14px;padding:18px 20px;margin:6px 0 18px">
+  <h2 style="font-size:16px;margin-bottom:10px">开考前 10 分钟，最后过一遍这张表</h2>
+  <table>
+    <tr><th style="width:60px">✓</th><th>要确认的事</th></tr>
+    <tr><td>☐</td><td><b>四个参数先算好抄在纸上</b>：PVE 地址 10.23.16.81、网站地址 10.23.16.91、邮箱 1@CloudComp.local、主机名 pveb-1.cloudcomp</td></tr>
+    <tr><td>☐</td><td>理论 20 题答案背下来：<b>C A B B A A B C B B / B A D C A B B A C D</b></td></tr>
+    <tr><td>☐</td><td>A1 记得挂 <b>proxmox-ve_6.4.iso</b> + <b>虚拟光驱</b>，别选 CentOS</td></tr>
+    <tr><td>☐</td><td>A2 十一格全填，<b>最后两格「网络名称 CloudNet / 桥接端口 Null」在高级里</b></td></tr>
+    <tr><td>☐</td><td>A2.2 地址要手打 <b>https://10.23.16.81:8006</b>，密码 CloudComp@2026</td></tr>
+    <tr><td>☐</td><td>建虚拟机：<b>2002 / WebServerB / 自启 / 100G / 2 颗 4 核 / 4096 / 最小 1024</b></td></tr>
+    <tr><td>☐</td><td>B6 静态 IP：<b>10.23.16.91，掩码 /24，网关 10.23.16.1</b></td></tr>
+    <tr><td>☐</td><td>B7 源地址是 <b>file:///mnt/cdrom</b>（三个斜杠）</td></tr>
+    <tr><td>☐</td><td>B8 用 <b>systemctl enable --now httpd</b>（自启 + 启动一步到位）</td></tr>
+    <tr><td>☐</td><td>B9 <b>--permanent</b> 和 <b>--reload</b> 两个都要敲</td></tr>
+    <tr><td>☐</td><td>B10 标题一字不差：<b>Welcome to WebServerB</b></td></tr>
+    <tr><td>☐</td><td>B12 用竞赛地址访问一次，日志里要有一条不是 127.0.0.1</td></tr>
+    <tr><td>☐</td><td>B13 点「开始故障排除」→ 修到 <b>curl 返回 200</b> → 点「我修好了」</td></tr>
+    <tr><td>☐</td><td>三条红线：<b>不重置机器、不重装、不碰 eth0</b></td></tr>
+  </table>
+  <p style="color:#5b6779;font-size:13px;margin-top:8px">这张表是给你考前看的，考场里没有。</p>
+</div>
+
+<!-- ============ 18 ============ -->
+<section class="step" data-n="18">
+  <div class="step-hd">
+    <div class="num">18</div>
+    <div><h2>卡住了看这里（急救箱）</h2></div>
+    <label class="chk"><input type="checkbox">看完</label>
+  </div>
+  <table>
+    <tr><th style="width:220px">症状</th><th>怎么办</th></tr>
+    <tr><td>报 <span class="mono">command not found</span></td><td>打错字了。别手打，回上面点「复制」，到终端右键粘贴</td></tr>
+    <tr><td>vi 里乱套了</td><td>按 <kbd>Esc</kbd>，输 <span class="mono">:q!</span> 回车（不保存退出），重开一次</td></tr>
+    <tr><td>yum 很慢</td><td>正常，它正在光盘里找包，等它</td></tr>
+    <tr><td><span class="mono">curl</span> 连接被拒</td><td>服务没起（第 12 步）或端口不对（B13 第 ⑤ 项）</td></tr>
+    <tr><td><span class="mono">curl</span> 返回 403</td><td>目录权限 700 → <span class="mono">chmod 755 /var/www/html</span></td></tr>
+    <tr><td><span class="mono">curl</span> 返回 404</td><td>首页文件没了 → 重做第 14 步</td></tr>
+    <tr><td>全都对但打不开</td><td>多半是默认区域变成 block → <span class="mono">firewall-cmd --set-default-zone=public</span></td></tr>
+    <tr><td>真搞砸了</td><td>回总览点「重新开考」，机器还原、清空重来（正式比赛没有这个按钮，所以练习时尽管折腾）</td></tr>
+    <tr><td>终端的字太小/看不清</td><td>考试页右上角有「终端」按钮，可以重新开一个窗口</td></tr>
+  </table>
+  <div class="note"><b>核心心法</b>：这场考试不考你聪不聪明，只考<b>参数填对 + 命令敲对</b>。所有命令这个手册里都有。练到<b>不看手册也能敲出来</b>，你就稳了。</div>
+</section>
+
+</div>
+
+<footer>
+  B 卷 · 工位 1 · 满分 100（理论 40 + 模块A 30 + 模块B 30）<br>
+  与比赛机 SkillExam 2.3.5 的判分逻辑逐条核对过 · 配套分步教程：教程视频\云计算赛项-B卷满分分步教程.mp4（约 8 分钟，中文配音+同步字幕）
+</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var steps = Array.prototype.slice.call(document.querySelectorAll('.step'));
+  var KEY = 'skx-manual-progress';
+
+  /* ---------- 进度：勾选 + 记住 ---------- */
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { saved = {}; }
+
+  function paintBar() {
+    var done = steps.filter(function (s) { return s.classList.contains('done'); }).length;
+    var pct = steps.length ? Math.round(done * 100 / steps.length) : 0;
+    document.getElementById('bar').style.width = pct + '%';
+    document.getElementById('bar-txt').textContent = done + ' / ' + steps.length + ' 步完成' + (pct === 100 ? '  🎉 全做完了' : '');
+  }
+  function saveStep(s) {
+    saved[s.dataset.n] = s.classList.contains('done') ? 1 : 0;
+    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { }
+  }
+
+  steps.forEach(function (s) {
+    var box = s.querySelector('.chk input');
+    if (saved[s.dataset.n]) { box.checked = true; s.classList.add('done'); }
+    box.addEventListener('change', function () {
+      s.classList.toggle('done', box.checked);
+      saveStep(s);
+      paintBar();
+    });
+    // 点标题也能把它设成“当前步骤”
+    s.addEventListener('click', function (e) {
+      if (e.target.closest('button') || e.target.tagName === 'INPUT' || e.target.tagName === 'A') return;
+      setActive(s);
+    });
+  });
+
+  var active = null;
+  function setActive(s) {
+    steps.forEach(function (x) { x.classList.remove('active'); });
+    s.classList.add('active');
+    active = s;
+  }
+
+  function reveal(s, open) {
+    var wrap = s.querySelector('.codewrap');
+    if (!wrap) return false;
+    wrap.classList.toggle('hidden', open === false);
+    return true;
+  }
+
+
+  function pickVisible() {
+    var best = null, bestD = 1e9, mid = window.innerHeight * 0.45;
+    steps.forEach(function (s) {
+      var r = s.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight) return;
+      var d = Math.abs(r.top - mid);
+      if (d < bestD) { bestD = d; best = s; }
+    });
+    return best;
+  }
+
+  /* ---------- 按钮：全部展开 / 清空进度 ---------- */
+  document.getElementById('btn-all').addEventListener('click', function () {
+    var anyHidden = steps.some(function (s) { return s.querySelector('.codewrap.hidden'); });
+    steps.forEach(function (s) { if (s.querySelector('.codewrap')) reveal(s, anyHidden); });
+    this.textContent = anyHidden ? '收起全部代码' : '全部展开代码';
+  });
+  document.getElementById('btn-reset').addEventListener('click', function () {
+    if (!confirm('清空所有勾选进度？（不影响比赛机里的东西）')) return;
+    saved = {};
+    try { localStorage.removeItem(KEY); } catch (e) { }
+    steps.forEach(function (s) { s.classList.remove('done'); var b = s.querySelector('.chk input'); if (b) b.checked = false; });
+    paintBar();
+  });
+
+  /* ---------- 复制 ---------- */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.copy') : null;
+    if (!b) return;
+    e.stopPropagation();
+    copy(b.dataset.code || b.parentNode.querySelector('pre').textContent);
+  });
+  function copy(text) {
+    var ok = function () { flash('已复制，去终端里右键粘贴'); };
+    var bad = function () { flash('复制不了，手动选中那段文字再复制'); };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(ok, bad); return; }
+    } catch (e) { }
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var r = document.execCommand('copy'); ta.remove();
+      r ? ok() : bad();
+    } catch (e) { bad(); }
+  }
+
+  /* ---------- 小提示条 ---------- */
+  var toastEl = null, toastTimer = null;
+  function flash(msg) {
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.style.cssText = 'position:fixed;left:50%;bottom:26px;transform:translateX(-50%);' +
+        'background:#1b2330;color:#fff;padding:10px 18px;border-radius:10px;font-size:13.5px;' +
+        'z-index:99;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:90vw';
+      document.body.appendChild(toastEl);
+      toastEl.style.display = 'none';
+    }
+    toastEl.textContent = msg;
+    toastEl.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.style.display = 'none'; }, 2200);
+  }
+
+  paintBar();
+  // 打开时把第一屏的步骤点亮
+  setActive(pickVisible() || steps[0]);
+})();
+</script>
+</body>
+</html>

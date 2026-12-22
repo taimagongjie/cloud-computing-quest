@@ -1,0 +1,8 @@
+﻿# DATA1 /etc/fstab
+/dev/sdb1   /share   ext4   defaults   0 2
+
+# APP1 /etc/fstab (NFS auto-mount)
+172.16.1.100:/share   /htdocs/www   nfs   defaults,_netdev   0 0
+
+# /etc/exports (DATA1)
+/share 10.10.10.0/24(rw,sync,no_subtree_check)

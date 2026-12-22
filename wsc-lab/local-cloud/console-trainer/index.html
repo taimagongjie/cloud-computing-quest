@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AWS 控制台训练器 · 本地离线</title>
+<style>
+  :root{
+    --navy:#232f3e; --blue:#0972d3; --blue-d:#065299;
+    --bg:#f2f3f3; --line:#d5dbdb; --text:#16191f; --muted:#5f6b7a;
+    --ok:#037f0c; --bad:#d91515; --warn:#ff9900;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font:14px/1.5 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--text);background:var(--bg)}
+  button{font:inherit;cursor:pointer}
+
+  header{display:flex;align-items:center;gap:0;height:48px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+  .logo{background:var(--navy);color:#fff;height:48px;padding:0 16px;display:flex;align-items:center;font-weight:700;letter-spacing:.5px;font-size:15px}
+  .search{flex:1;padding:0 16px}
+  .search input{width:100%;max-width:420px;height:30px;border:1px solid var(--line);border-radius:6px;padding:0 10px;background:#fff}
+  .hstats{display:flex;align-items:center;gap:18px;padding:0 18px;font-size:13px;color:var(--muted)}
+  .hstats b{color:var(--text);font-variant-numeric:tabular-nums}
+
+  .layout{display:grid;grid-template-columns:230px 1fr 300px;height:calc(100vh - 48px)}
+  @media(max-width:1100px){.layout{grid-template-columns:200px 1fr}.task{display:none}}
+
+  nav{background:#fff;border-right:1px solid var(--line);overflow:auto;padding:10px 0}
+  nav .grp{padding:10px 16px 4px;font-size:11px;letter-spacing:.6px;color:var(--muted);text-transform:uppercase}
+  nav a{display:block;padding:8px 16px;color:var(--text);text-decoration:none;border-left:3px solid transparent}
+  nav a:hover{background:#f2f8fd}
+  nav a.on{background:#e9f3fc;border-left-color:var(--blue);font-weight:600;color:var(--blue-d)}
+
+  main{overflow:auto;padding:18px 24px 60px}
+  .crumb{font-size:12px;color:var(--muted);margin-bottom:6px}
+  h1{font-size:22px;font-weight:700;margin-bottom:4px}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:16px}
+  .bar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+  .btn{background:#fff;border:1px solid #8d99a8;border-radius:8px;padding:5px 14px;color:var(--text)}
+  .btn:hover{background:#f2f8fd}
+  .btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+  .btn.pri:hover{background:var(--blue-d)}
+  .btn.ghost{border-style:dashed;color:var(--muted)}
+
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line);background:#fafafa}
+  td{padding:10px 12px;border-bottom:1px solid #eef1f2;font-size:13px}
+
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+  .field .desc{font-size:12px;color:var(--muted);margin-bottom:6px}
+  .field input,.field select{width:100%;max-width:460px;height:32px;border:1px solid #8d99a8;border-radius:6px;padding:0 8px;background:#fff}
+
+  aside.task{background:#fff;border-left:1px solid var(--line);overflow:auto;padding:16px}
+  .ttl{font-size:12px;letter-spacing:.6px;color:var(--muted);text-transform:uppercase;margin-bottom:10px}
+  .flowname{font-weight:700;margin-bottom:2px}
+  .prog{font-size:12px;color:var(--muted);margin-bottom:12px}
+  ol.steps{list-style:none;counter-reset:s}
+  ol.steps li{counter-increment:s;position:relative;padding:7px 0 7px 26px;font-size:13px;color:var(--muted);border-bottom:1px dashed #eef1f2}
+  ol.steps li::before{content:counter(s);position:absolute;left:0;top:7px;width:18px;height:18px;border-radius:50%;background:#eef1f2;color:var(--muted);font-size:11px;display:flex;align-items:center;justify-content:center}
+  ol.steps li.done{color:var(--ok)}
+  ol.steps li.done::before{content:"✓";background:#e6f6e7;color:var(--ok)}
+  ol.steps li.cur{color:var(--text);font-weight:600}
+  ol.steps li.cur::before{background:var(--blue);color:#fff}
+
+  .hintbox{background:#f2f8fd;border:1px solid #cfe3f5;border-left:4px solid var(--blue);border-radius:6px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+  .hintbox b{display:block;margin-bottom:3px}
+  .tipbox{background:#fffbe6;border:1px solid #f3e3a6;border-left:4px solid var(--warn);border-radius:6px;padding:10px 12px;font-size:12.5px;color:#4b3d00;margin-bottom:12px}
+
+  .target{animation:pulse 1.2s infinite;outline:2px dashed var(--warn);outline-offset:3px;border-radius:6px}
+  @keyframes pulse{0%,100%{outline-color:rgba(255,153,0,.35)}50%{outline-color:rgba(255,153,0,1)}}
+
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#16191f;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.bad{background:var(--bad)}
+  .toast.ok{background:var(--ok)}
+
+  .done-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px;text-align:center}
+  .done-card h2{font-size:20px;margin-bottom:8px}
+  .done-card .big{font-size:40px;font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums}
+  .modal{position:fixed;inset:0;background:rgba(22,25,31,.45);display:none;align-items:center;justify-content:center;z-index:60}
+  .modal.on{display:flex}
+  .modal .box{background:#fff;border-radius:12px;width:min(560px,92vw);max-height:86vh;overflow:auto;padding:22px}
+  .modal h3{font-size:17px;margin-bottom:10px}
+  .modal p{font-size:13px;color:var(--muted);margin-bottom:10px}
+  .modal ul{margin:0 0 12px 18px;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">aws</div>
+  <div class="search"><input placeholder="搜索服务、功能、文档  [Alt+S]"></div>
+  <div class="hstats">
+    <span>区域 <b id="region">美国东部（弗吉尼亚北部）us-east-1</b></span>
+    <span>用时 <b id="timer">00:00</b></span>
+    <span>得分 <b id="score">100</b></span>
+    <button class="btn" id="btn-hint">显示提示</button>
+    <button class="btn" id="btn-help">说明</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+  <aside class="task" id="task"></aside>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <h3>怎么用这个训练器</h3>
+    <p>这不是真的 AWS 控制台，是一个<strong>操作路径训练器</strong>。真实的 AWS 控制台有几千个页面，本地无法完整还原；但比赛要用的那几条路径是固定的，可以练到条件反射。</p>
+    <p><strong>规则</strong></p>
+    <ul>
+      <li>右侧任务栏给出当前步骤，主区域点对位置就进下一步</li>
+      <li>点错扣 5 分并弹提示，连错会很明显</li>
+      <li>拿不准时点「显示提示」，目标元素会闪橙色虚线框</li>
+      <li>全部做完看用时和得分，60 分以下重做</li>
+    </ul>
+    <p><strong>三条流程</strong>：创建 VPC、启动 EC2、配置 Auto Scaling。比赛里 60 分就在这三条路径上。</p>
+    <p style="color:#8b95a1">真环境对接：LocalStack 起来后，S3 / DynamoDB / SQS 可以用 aws cli 真实调用，配置见同目录 README。</p>
+    <button class="btn pri" onclick="document.getElementById('modal').classList.remove('on')">开始</button>
+  </div>
+</div>
+
+<script>
+/* ============ 基础状态 ============ */
+const S = {
+  flow: null, step: 0, score: 100, t0: 0, timer: null,
+  wrong: 0, hintOn: false, view: 'home', free: false
+};
+
+const $ = s => document.querySelector(s);
+const toast = (msg, kind='') => {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.className = 'toast on ' + kind;
+  clearTimeout(el._t);
+  el._t = setTimeout(()=>el.className='toast '+kind, 1900);
+};
+
+/* ============ 视图 ============ */
+const VIEWS = {
+
+  home: () => ({
+    crumb: '控制台',
+    title: 'AWS 控制台训练器',
+    sub: '选择一条流程开始。点错会扣分，计时从第一次点击开始。',
+    html: `
+      <div class="bar">
+        <button class="btn pri" data-id="start-vpc">流程一：创建 VPC 与网络</button>
+        <button class="btn pri" data-id="start-ec2">流程二：启动 EC2 实例</button>
+        <button class="btn pri" data-id="start-asg">流程三：配置 Auto Scaling</button>
+        <button class="btn pri" data-id="start-alb">流程四：目标组与健康检查</button>
+        <button class="btn ghost" data-id="start-free">自由浏览（不计分）</button>
+      </div>
+      <table>
+        <tr><th style="width:34%">流程</th><th>覆盖的步骤</th><th style="width:90px">步数</th></tr>
+        <tr><td>创建 VPC 与网络</td><td>VPC → 子网 → 互联网网关 → NAT 网关 → 路由表</td><td>10</td></tr>
+        <tr><td>启动 EC2 实例</td><td>AMI → 实例类型 → 密钥对 → 安全组 → 用户数据 → 启动</td><td>8</td></tr>
+        <tr><td>配置 Auto Scaling</td><td>启动模板 → 目标组 → 伸缩组 → 容量与策略</td><td>8</td></tr>
+        <tr><td>目标组与健康检查</td><td>目标组 → 协议端口 → 健康路径 → 注册目标</td><td>7</td></tr>
+      </table>`
+  }),
+
+  vpc: () => ({
+    crumb: 'VPC › 您的 VPC',
+    title: 'VPC',
+    sub: '隔离的云网络。比赛第一步永远是先把网络画出来。',
+    html: `
+      <div class="bar">
+        <button class="btn pri" data-id="create-vpc">创建 VPC</button>
+        <button class="btn" data-id="actions">操作 ▾</button>
+      </div>
+      <table>
+        <tr><th>名称</th><th>状态</th><th>IPv4 CIDR</th><th>默认 VPC</th></tr>
+        <tr><td>—</td><td>可用</td><td>172.31.0.0/16</td><td>是</td></tr>
+      </table>`
+  }),
+
+  vpcwiz: () => ({
+    crumb: 'VPC › 创建 VPC',
+    title: '创建 VPC',
+    sub: '一次把 VPC、子网、网关、路由都建出来，这是最快也最不容易错的方式。',
+    html: `
+      <div class="field">
+        <label>名称标签</label>
+        <div class="desc">仅用于识别，建议 lab-vpc</div>
+        <input data-id="f-name" placeholder="例如 lab-vpc">
+      </div>
+      <div class="field">
+        <label>IPv4 CIDR 块</label>
+        <div class="desc">地址不够会限制子网数量，太大不好管。比赛常用 /16</div>
+        <input data-id="f-cidr" placeholder="例如 10.0.0.0/16">
+      </div>
+      <div class="field">
+        <label>可用区数量</label>
+        <div class="desc">高可用的最低要求是 2 个</div>
+        <select data-id="f-az">
+          <option value="">请选择</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>公有子网数量</label>
+        <div class="desc">能直接连外网的子网，放负载均衡和跳板机</div>
+        <select data-id="f-pub"><option value="">请选择</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
+      </div>
+      <div class="field">
+        <label>私有子网数量</label>
+        <div class="desc">放数据库和应用服务器，不直接暴露</div>
+        <select data-id="f-priv"><option value="">请选择</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
+      </div>
+      <div class="field">
+        <label>NAT 网关</label>
+        <div class="desc">私有子网出网用。注意：它按小时计费，是账单杀手</div>
+        <select data-id="f-nat">
+          <option value="">请选择</option>
+          <option value="none">无</option>
+          <option value="1">每个可用区 1 个（推荐）</option>
+        </select>
+      </div>
+      <div class="bar">
+        <button class="btn" data-id="cancel-vpc">取消</button>
+        <button class="btn pri" data-id="submit-vpc">创建 VPC</button>
+      </div>`
+  }),
+
+  ec2: () => ({
+    crumb: 'EC2 › 实例',
+    title: '实例',
+    sub: '云上的虚拟机。比赛里的 Server 二进制就跑在这上面。',
+    html: `
+      <div class="bar">
+        <button class="btn pri" data-id="launch-instance">启动实例</button>
+        <button class="btn" data-id="tab-asg">Auto Scaling 组</button>
+        <button class="btn" data-id="tab-tg">目标组</button>
+      </div>
+      <table>
+        <tr><th>实例 ID</th><th>状态</th><th>类型</th><th>可用区</th></tr>
+        <tr><td>—</td><td>已停止</td><td>t3.micro</td><td>us-east-1a</td></tr>
+      </table>`
+  }),
+
+  ec2wiz: () => ({
+    crumb: 'EC2 › 实例 › 启动实例',
+    title: '启动实例',
+    sub: '赛题里的二进制 Server 必须用 Amazon Linux 启动，别选别的镜像。',
+    html: `
+      <div class="field">
+        <label>名称</label>
+        <input data-id="f-ec2name" placeholder="例如 web-server">
+      </div>
+      <div class="field">
+        <label>应用程序和操作系统映像（AMI）</label>
+        <div class="desc">赛题统一使用 Amazon Linux</div>
+        <select data-id="f-ami">
+          <option value="">请选择</option>
+          <option value="al2023">Amazon Linux 2023</option>
+          <option value="ubuntu">Ubuntu Server 24.04</option>
+          <option value="win">Microsoft Windows Server 2022</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>实例类型</label>
+        <div class="desc">练习用 t3.micro 就够，开大了容易超支</div>
+        <select data-id="f-type">
+          <option value="">请选择</option>
+          <option value="t3.micro">t3.micro</option>
+          <option value="m5.large">m5.large</option>
+          <option value="c5.xlarge">c5.xlarge</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>密钥对（登录）</label>
+        <div class="desc">丢了就再也连不上，只能重建</div>
+        <select data-id="f-key"><option value="">请选择</option><option value="lab-key">新建：lab-key</option><option value="none">继续，不使用密钥对</option></select>
+      </div>
+      <div class="field">
+        <label>网络设置 › 安全组</label>
+        <div class="desc">要放行 80，否则浏览器打不开</div>
+        <select data-id="f-sg"><option value="">请选择</option><option value="web">新建安全组：允许 HTTP 与 SSH</option><option value="none">不关联安全组</option></select>
+      </div>
+      <div class="field">
+        <label>高级详细信息 › 用户数据</label>
+        <div class="desc">开机自动执行的脚本，赛题里靠它拉起 Server</div>
+        <select data-id="f-ud"><option value="">请选择</option><option value="yes">粘贴启动脚本</option><option value="no">不填</option></select>
+      </div>
+      <div class="bar">
+        <button class="btn" data-id="cancel-ec2">取消</button>
+        <button class="btn pri" data-id="launch-go">启动实例</button>
+      </div>`
+  }),
+
+  asg: () => ({
+    crumb: 'EC2 › Auto Scaling 组',
+    title: 'Auto Scaling 组',
+    sub: '机器挂了自动补，流量涨了自动加。这一层决定架构能不能自愈。',
+    html: `
+      <div class="bar"><button class="btn pri" data-id="create-asg">创建 Auto Scaling 组</button></div>
+      <table>
+        <tr><th>名称</th><th>期望容量</th><th>最小</th><th>最大</th></tr>
+        <tr><td>—</td><td>0</td><td>0</td><td>0</td></tr>
+      </table>`
+  }),
+
+  asgwiz: () => ({
+    crumb: 'EC2 › Auto Scaling 组 › 创建',
+    title: '创建 Auto Scaling 组',
+    sub: '启动模板、子网、目标组三样对齐，伸缩组才能真正接管流量。',
+    html: `
+      <div class="field">
+        <label>启动模板</label>
+        <div class="desc">模板里已经带了 AMI、实例类型和用户数据</div>
+        <select data-id="f-lt"><option value="">请选择</option><option value="lt-web">lt-web（含 httpd 启动脚本）</option><option value="lt-empty">lt-empty（空模板）</option></select>
+      </div>
+      <div class="field">
+        <label>VPC 子网</label>
+        <div class="desc">必须选两个不同可用区的公有子网</div>
+        <select data-id="f-subnets"><option value="">请选择</option><option value="two-az">公有子网 A + 公有子网 B（两个可用区）</option><option value="one">仅公有子网 A</option></select>
+      </div>
+      <div class="field">
+        <label>负载均衡 › 目标组</label>
+        <select data-id="f-tg"><option value="">请选择</option><option value="tg-web">tg-web</option><option value="none">不挂载</option></select>
+      </div>
+      <div class="field">
+        <label>组容量 › 期望容量</label>
+        <div class="desc">练习时设 2，别设 10，每一台都在花钱</div>
+        <select data-id="f-desired"><option value="">请选择</option><option value="1">1</option><option value="2">2</option><option value="10">10</option></select>
+      </div>
+      <div class="field">
+        <label>扩缩容策略</label>
+        <select data-id="f-policy"><option value="">请选择</option><option value="cpu">目标跟踪：平均 CPU 60%</option><option value="none">无策略</option></select>
+      </div>
+      <div class="bar">
+        <button class="btn" data-id="cancel-asg">取消</button>
+        <button class="btn pri" data-id="create-asg-go">创建 Auto Scaling 组</button>
+      </div>`
+  }),
+
+  tg: () => ({
+    crumb: 'EC2 › 目标组',
+    title: '目标组',
+    sub: '负载均衡把流量转给谁，由目标组决定。健康检查不过的实例会被摘掉。',
+    html: `
+      <div class="bar">
+        <button class="btn pri" data-id="create-tg">创建目标组</button>
+        <button class="btn" data-id="back-ec2">返回实例</button>
+      </div>
+      <table>
+        <tr><th>名称</th><th>协议:端口</th><th>已注册目标</th><th>状态</th></tr>
+        <tr><td>—</td><td>HTTP:80</td><td>0</td><td>—</td></tr>
+      </table>`
+  }),
+
+  tgwiz: () => ({
+    crumb: 'EC2 › 目标组 › 创建',
+    title: '创建目标组',
+    sub: '健康检查路径写错，是目标组全 unhealthy 的第一大原因。',
+    html: `
+      <div class="field">
+        <label>目标组名称</label>
+        <input data-id="f-tgname" placeholder="例如 tg-web">
+      </div>
+      <div class="field">
+        <label>协议与端口</label>
+        <div class="desc">后端 httpd 监听 80</div>
+        <select data-id="f-tgport"><option value="">请选择</option><option value="80">HTTP : 80</option><option value="443">HTTPS : 443</option><option value="8080">HTTP : 8080</option></select>
+      </div>
+      <div class="field">
+        <label>健康检查路径</label>
+        <div class="desc">必须是后端真实存在的路径</div>
+        <input data-id="f-tghealth" placeholder="例如 /index.html">
+      </div>
+      <div class="field">
+        <label>注册目标</label>
+        <select data-id="f-tgtargets"><option value="">请选择</option><option value="two">两台实例（两个可用区）</option><option value="one">仅一台</option></select>
+      </div>
+      <div class="bar">
+        <button class="btn" data-id="cancel-tg">取消</button>
+        <button class="btn pri" data-id="create-tg-go">创建目标组</button>
+      </div>`
+  }),
+
+  s3: () => ({
+    crumb: 'S3 › 存储桶',
+    title: '存储桶',
+    sub: '对象存储。日志归档、静态资源、备份都放这里。',
+    html: `<div class="bar"><button class="btn pri" data-id="create-bucket">创建存储桶</button></div>
+      <table><tr><th>名称</th><th>区域</th><th>创建日期</th></tr><tr><td>—</td><td>us-east-1</td><td>—</td></tr></table>`
+  })
+};
+
+/* ============ 流程定义 ============ */
+const FLOWS = {
+  vpc: { name:'流程一 · 创建 VPC 与网络', steps:[
+    {view:'vpc', target:'create-vpc', hint:'点击右上角蓝色按钮「创建 VPC」', tip:'不要用「操作」下拉里的选项，那条路径要一层层手建子网和网关，慢一倍。'},
+    {view:'vpcwiz', target:'f-name', type:'input', expect:'lab-vpc', hint:'名称标签填 lab-vpc', tip:'赛题里名称随手写也行，但自己回头找不到资源，调试会多花十分钟。'},
+    {view:'vpcwiz', target:'f-cidr', type:'input', expect:'10.0.0.0/16', hint:'IPv4 CIDR 填 10.0.0.0/16', tip:'/16 能切 256 个 /24 子网，够用又好算。写 /24 后面就不够分了。'},
+    {view:'vpcwiz', target:'f-az', type:'select', expect:'2', hint:'可用区数量选 2', tip:'单可用区在「高可用」评分项里是硬伤，直接丢分。'},
+    {view:'vpcwiz', target:'f-pub', type:'select', expect:'2', hint:'公有子网选 2', tip:'两个可用区各一个公有子网，负载均衡才有地方挂。'},
+    {view:'vpcwiz', target:'f-priv', type:'select', expect:'2', hint:'私有子网选 2', tip:'数据库放私有子网，这是「安全」评分项的送分点。'},
+    {view:'vpcwiz', target:'f-nat', type:'select', expect:'1', hint:'NAT 网关选「每个可用区 1 个」', tip:'注意：NAT 网关按小时计费，练完必须删，否则账单一直涨。'},
+    {view:'vpcwiz', target:'submit-vpc', hint:'点击底部「创建 VPC」', tip:'提交后大约 1–2 分钟资源才建完，别急着刷新。'},
+    {view:'vpc', target:'actions', hint:'回到列表，点「操作」下拉查看可用项', tip:'确认四个子网、一个 IGW、两个 NAT、三张路由表都在。'},
+    {view:'s3', target:'create-bucket', hint:'最后一步：去 S3 建一个桶，练习资源命名', tip:'桶名全球唯一，只能用小写字母、数字和连字符。'}
+  ]},
+
+  ec2: { name:'流程二 · 启动 EC2 实例', steps:[
+    {view:'ec2', target:'launch-instance', hint:'点击右上角「启动实例」', tip:''},
+    {view:'ec2wiz', target:'f-ec2name', type:'input', expect:'web-server', hint:'名称填 web-server', tip:''},
+    {view:'ec2wiz', target:'f-ami', type:'select', expect:'al2023', hint:'AMI 选 Amazon Linux 2023', tip:'赛题的 Server 二进制只能在 Amazon Linux 上跑，选错直接无法启动。'},
+    {view:'ec2wiz', target:'f-type', type:'select', expect:'t3.micro', hint:'实例类型选 t3.micro', tip:'开 m5.large 一小时就是几块钱，练习阶段完全没必要。'},
+    {view:'ec2wiz', target:'f-key', type:'select', expect:'lab-key', hint:'新建密钥对 lab-key', tip:'pem 文件下载后立刻改名保存，关掉页面就没有第二次机会。'},
+    {view:'ec2wiz', target:'f-sg', type:'select', expect:'web', hint:'新建安全组，允许 HTTP 与 SSH', tip:'只放 443 会导致 curl 80 端口超时，这是最常见的「打不开」原因。'},
+    {view:'ec2wiz', target:'f-ud', type:'select', expect:'yes', hint:'用户数据里粘贴启动脚本', tip:'脚本第一行必须是 #!/bin/bash，否则不会执行。'},
+    {view:'ec2wiz', target:'launch-go', hint:'点击「启动实例」', tip:'启动后等 30 秒再用浏览器访问，服务还没起来就刷新会误判成故障。'}
+  ]},
+
+  asg: { name:'流程三 · 配置 Auto Scaling', steps:[
+    {view:'ec2', target:'tab-asg', hint:'切到「Auto Scaling 组」标签页', tip:''},
+    {view:'asg', target:'create-asg', hint:'点击「创建 Auto Scaling 组」', tip:''},
+    {view:'asgwiz', target:'f-lt', type:'select', expect:'lt-web', hint:'启动模板选 lt-web', tip:'模板决定了每台新机器长什么样，用户数据必须写在模板里。'},
+    {view:'asgwiz', target:'f-subnets', type:'select', expect:'two-az', hint:'子网选两个可用区', tip:'只选一个可用区，伸缩组就失去了容灾意义。'},
+    {view:'asgwiz', target:'f-tg', type:'select', expect:'tg-web', hint:'目标组挂 tg-web', tip:'不挂目标组，新机器起来了也不进负载均衡，等于白扩。'},
+    {view:'asgwiz', target:'f-desired', type:'select', expect:'2', hint:'期望容量填 2', tip:'期望 10 台意味着十份账单，练习用 2 就够验证。'},
+    {view:'asgwiz', target:'f-policy', type:'select', expect:'cpu', hint:'扩缩容策略选「平均 CPU 60%」', tip:'没有策略的伸缩组只是固定台数，压测时不会自己加机器。'},
+    {view:'asgwiz', target:'create-asg-go', hint:'点击「创建 Auto Scaling 组」', tip:'创建完把一台实例手动终止，看它是否自动补回来——这才叫验证。'}
+  ]},
+
+  alb: { name:'流程四 · 目标组与健康检查', steps:[
+    {view:'ec2', target:'tab-tg', hint:'切到「目标组」标签页', tip:''},
+    {view:'tg', target:'create-tg', hint:'点击「创建目标组」', tip:''},
+    {view:'tgwiz', target:'f-tgname', type:'input', expect:'tg-web', hint:'目标组名称填 tg-web', tip:''},
+    {view:'tgwiz', target:'f-tgport', type:'select', expect:'80', hint:'协议端口选 HTTP : 80', tip:'后端 httpd 监听 80，写 443 会全部 unhealthy。'},
+    {view:'tgwiz', target:'f-tghealth', type:'input', expect:'/index.html', hint:'健康检查路径填 /index.html', tip:'这条写错，是「目标组一直 unhealthy」最常见的原因，先查这里再查安全组。'},
+    {view:'tgwiz', target:'f-tgtargets', type:'select', expect:'two', hint:'注册两台实例（两个可用区）', tip:'只注册一台，负载均衡就没有意义了。'},
+    {view:'tgwiz', target:'create-tg-go', hint:'点击「创建目标组」', tip:'建完等 1–2 分钟，状态从 initial 变 healthy 才算成功。'}
+  ]}
+};
+
+/* ============ 渲染 ============ */
+function renderNav(){
+  const items = [
+    ['计算','ec2','EC2'],['计算','','Lambda'],['容器','','ECS'],
+    ['存储','s3','S3'],['数据库','','RDS'],['数据库','','DynamoDB'],
+    ['网络','vpc','VPC'],['网络','','CloudFront'],
+    ['管理','','CloudWatch'],['管理','','IAM']
+  ];
+  $('#nav').innerHTML = '<div class="grp">服务</div>' + items.map(([g,id,label])=>
+    `<a href="javascript:void 0" data-id="nav-${id||label}" class="${S.view===id?'on':''}">${label}${id?'':' <span style="color:#b0b8c1;font-size:11px">·</span>'}</a>`
+  ).join('');
+}
+
+function render(){
+  const v = VIEWS[S.view]();
+  $('#main').innerHTML = `
+    <div class="crumb">${v.crumb}</div>
+    <h1>${v.title}</h1>
+    <div class="sub">${v.sub}</div>
+    ${v.html}`;
+  renderNav();
+  renderTask();
+  if(S.hintOn) markTarget();
+}
+
+function renderTask(){
+  if(S.free || !S.flow){
+    $('#task').innerHTML = `
+      <div class="ttl">训练面板</div>
+      <div class="flowname">自由浏览</div>
+      <div class="prog">不计分，随便点，熟悉路径就行</div>
+      <div class="hintbox"><b>建议</b>先把三条流程各做一遍，再回来自由浏览对照。</div>
+      <button class="btn" data-id="back-home">返回选择流程</button>`;
+    return;
+  }
+  const f = FLOWS[S.flow];
+  const steps = f.steps.map((s,i)=>{
+    const cls = i < S.step ? 'done' : (i === S.step ? 'cur' : '');
+    return `<li class="${cls}">${s.hint}</li>`;
+  }).join('');
+  const cur = f.steps[S.step];
+  $('#task').innerHTML = `
+    <div class="ttl">训练面板</div>
+    <div class="flowname">${f.name}</div>
+    <div class="prog">第 ${S.step+1} / ${f.steps.length} 步　错误 ${S.wrong} 次</div>
+    <div class="hintbox"><b>现在做</b>${cur.hint}</div>
+    ${cur.tip?`<div class="tipbox">${cur.tip}</div>`:''}
+    <ol class="steps">${steps}</ol>
+    <div style="margin-top:14px"><button class="btn" data-id="back-home">放弃，重新选</button></div>`;
+}
+
+function markTarget(){
+  document.querySelectorAll('.target').forEach(e=>e.classList.remove('target'));
+  const cur = S.flow && FLOWS[S.flow].steps[S.step];
+  if(!cur) return;
+  const el = document.querySelector(`[data-id="${cur.target}"]`);
+  if(el) el.classList.add('target');
+}
+
+/* ============ 交互 ============ */
+document.addEventListener('click', e => {
+  const nav = e.target.closest('nav a');
+  if(nav){
+    const id = nav.dataset.id.replace('nav-','');
+    S.view = VIEWS[id] ? id : 'home';
+    render();
+    return;
+  }
+  const el = e.target.closest('[data-id]');
+  if(!el) return;
+  const id = el.dataset.id;
+
+  if(id === 'back-home'){ S.flow=null; S.free=false; S.step=0; S.view='home'; render(); return; }
+  if(id === 'start-vpc' || id === 'start-ec2' || id === 'start-asg' || id === 'start-alb'){
+    startFlow(id.replace('start-','')); return;
+  }
+  if(id === 'start-free'){ S.free=true; S.flow=null; S.view='ec2'; render(); return; }
+
+  if(S.free || !S.flow) { return; }
+
+  const f = FLOWS[S.flow];
+  const cur = f.steps[S.step];
+  if(!cur) return;
+
+  /* 表单类步骤：值要正确 */
+  if(el.tagName === 'INPUT' || el.tagName === 'SELECT') return; // 用 change 处理
+
+  if(id === cur.target){
+    S.step++;
+    if(S.step >= f.steps.length) return finish();
+    S.view = f.steps[S.step].view;
+    render();
+    toast('✓ 正确', 'ok');
+  } else {
+    S.wrong++; S.score = Math.max(0, S.score - 5); updateStats();
+    toast('✗ 点错了，这里不是当前步骤要做的操作', 'bad');
+  }
+});
+
+document.addEventListener('change', e => {
+  const el = e.target.closest('[data-id]');
+  if(!el || !S.flow || S.free) return;
+  const cur = FLOWS[S.flow].steps[S.step];
+  if(!cur || cur.target !== el.dataset.id) return;
+  const val = el.value;
+  if(val === cur.expect){
+    S.step++;
+    if(S.step >= FLOWS[S.flow].steps.length){ render(); return finish(); }
+    S.view = FLOWS[S.flow].steps[S.step].view;
+    render();
+    toast('✓ 正确', 'ok');
+  } else if(val){
+    S.wrong++; S.score = Math.max(0, S.score - 5); updateStats();
+    toast('✗ 这个值不对，再想想赛题的要求', 'bad');
+  }
+});
+
+function startFlow(key){
+  S.flow = key; S.step = 0; S.score = 100; S.wrong = 0;
+  S.view = FLOWS[key].steps[0].view;
+  S.t0 = Date.now();
+  clearInterval(S.timer);
+  S.timer = setInterval(updateStats, 1000);
+  updateStats(); render();
+}
+
+function finish(){
+  clearInterval(S.timer);
+  const sec = Math.floor((Date.now()-S.t0)/1000);
+  const m = String(Math.floor(sec/60)).padStart(2,'0'), s = String(sec%60).padStart(2,'0');
+  const grade = S.score>=90?'可以比赛了':S.score>=70?'基本熟练，再来一遍':'还不熟，重做';
+  $('#main').innerHTML = `
+    <div class="done-card">
+      <h2>${FLOWS[S.flow].name} · 完成</h2>
+      <div class="big">${m}:${s}</div>
+      <p style="color:#5f6b7a;margin:6px 0 14px">用时　得分 ${S.score}　错误 ${S.wrong} 次</p>
+      <p style="font-size:15px;font-weight:600;margin-bottom:18px">${grade}</p>
+      <button class="btn pri" data-id="restart">再做一遍</button>
+      <button class="btn" data-id="back-home">选别的流程</button>
+    </div>`;
+  $('#task').innerHTML = '<div class="ttl">训练面板</div><div class="hintbox"><b>下一步</b>换一条流程，或者进真环境用 aws cli 复现一遍。</div>';
+}
+document.addEventListener('click', e=>{
+  const el = e.target.closest('[data-id]');
+  if(el && el.dataset.id === 'restart'){ startFlow(S.flow); }
+});
+
+function updateStats(){
+  $('#score').textContent = S.score;
+  if(S.t0){
+    const sec = Math.floor((Date.now()-S.t0)/1000);
+    $('#timer').textContent = String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+  }
+}
+
+$('#btn-hint').addEventListener('click', e=>{
+  S.hintOn = !S.hintOn;
+  e.target.textContent = S.hintOn ? '关闭提示' : '显示提示';
+  if(S.hintOn) markTarget(); else document.querySelectorAll('.target').forEach(x=>x.classList.remove('target'));
+  if(S.hintOn){ S.score = Math.max(0, S.score-2); updateStats(); }
+});
+$('#btn-help').addEventListener('click', ()=> $('#modal').classList.add('on'));
+
+render();
+</script>
+</body>
+</html>

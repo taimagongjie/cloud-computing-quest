@@ -1,0 +1,92 @@
+﻿Normal | IT网络系统管理项目
+Heading 1 | WSC2019_TP39_ModuleB_Action
+Normal | 第 46 届世界技能大赛 
+Normal | 山东省选拔赛样题
+Normal | WSC2019
+Heading 2 | 1 WINDOWS ENVIRONMENTS
+Heading 2 | 1.1简介
+Normal | 比赛有一个固定的开始和结束的时间。你必须自行决定合理分配你的时间。
+Normal | 请认真阅读以下指引！当比赛结束，离开时请不要关机！
+Normal | 如果没有详细说明，请使用“Skills39”作为默认密码。设置电源配置，以便所有计
+Normal | 算机在通电的情况下，永不进入睡眠。
+Normal | 请详细阅读附件的网络拓扑图，为所有计算机修改默认防火墙以便允许ICMP流
+Normal | 量。
+Normal | 你作为一个技术工程师，被指派去构建WorldSkills2019.com 的网络。你必须在规定的
+Normal | 时间内完成要求的任务，并进行充分的测试，确保设备和应用正常运行。
+Normal | 除了CD-ROM/HDD驱动器，请不要修改VMware的配置以及虚拟机本身的硬件设置。
+Normal | 物理机 (HOST)
+Normal | 文件夹路径
+Normal | 虚拟机:：		C:\VMs (Host)
+Normal | ISO 镜像：		C:\ISO (Host)
+Normal | 软件：		C:\TOOLS (Host)
+Heading 2 | 2 WORK TASK
+Normal | 2.1	TASK ONE（SETUP W-GW SERVER）
+Normal | W-GW TASK
+List Paragraph | 该服务器已进行预安装(Windows Server 2019 with GUI)
+List Paragraph | 请根据文档末尾处的拓扑图配置服务器
+List Paragraph | 请不要把该服务器加入到任何域，请把该服务器留在工作组
+Normal | INTERNET ROUTING TASK
+Normal | 在W-GW机器上安装和配置路由服务
+List Paragraph | 启动路由功能，为当前实验环境提供通讯
+Normal | INTERNET DNS SERVICE TASK
+Normal | 在W-GW机器上安装及配置DNS服务
+List Paragraph | 创建正向区域,添加必要的域名解析记录
+Normal | REMOTE APP SERVICE TASK
+Normal | 在W-GW上安装及配置Remote App服务
+List Paragraph | 域用户可以通过https://WSC2019-RDS.WorldSkills2019.org/RDWeb进行访问，并能使用记事本和画图，证书由W-SRV进行签发
+Normal | 2.2	TASK TWO（SETUP WorldSkills2019.com DOMAIN）
+Normal | W-DC上的工作任务
+Normal | 在W-DC上配置以下服务与设置
+List Paragraph | 为WorldSkills2019.com安装和配置活动目录域服务
+List Paragraph | 在域控制器内创建以下全局用户组和用户
+Normal | DNS TASK
+Normal | 在W-DC上安装及配置DNS服务
+List Paragraph | 为WorldSkills2019.com这个域创建相关的主机记录
+Normal | SECURITY POLICY SERVICE TASK
+Normal | 在W-DC上根据以下要求配置相应的安全策略
+List Paragraph | WSC-IT组是信息中心部门人员，请将该用户组配置为拥有Administrators权限
+List Paragraph | 限制所有的用户的用户名密码最低为8位，且必须符合密码复杂性要求
+List Paragraph | 限制WSC-GUEST用户使用注册表、控制面板、CMD命令行工具；
+Normal | WEB PRINT SERVICE TASK
+Normal | 在W-DC上安装及配置打印服务
+List Paragraph | 添加一台虚拟打印机，名称为“WSC-Print” 
+List Paragraph | 客户端们都能够通过访问“ http//print.worldskills2019.com/printers”查看打印机，证书由W-SRV进行签署颁发
+Normal | FILE SERVICE TASK
+Normal | 在W-DC添加3块5G的磁盘并创建RAID-5阵列且格式化挂载到D盘
+List Paragraph | 配置用户共享（\\worldskills2019.com\WSC2019\Share）
+List Paragraph | 该共享允许所有域用户进行访问并且拥有读写权限
+列出段落1 | W-FILE上的工作任务
+列出段落1 | DISK TASK
+Normal | 在W-FILE上安装并配置磁盘
+List Paragraph | 新增1块10G的SCSI硬盘，且格式化为D盘。
+Normal | FTP SERVICE TASK
+Normal | 在W-FILE上创建一个FTP网站
+List Paragraph | 创建一个FTP网站，站点根目录为D:\Files，所有域用户能进行访问，不支持匿名访问
+Normal | W-SRV上的工作任务
+Normal | DHCP SERVICE TASK
+Normal | 在W-SRV机器上安装及配置DHCP服务
+List Paragraph | 创建一个名为“WSC-CLIENT”的DHCP作用域，地址范围192.168.0.10-192.168.0.50
+List Paragraph | Option3:192.168.0.254，Option6：192.168.0.1
+Normal | CERTIFICATE SERVICE TASK
+Normal | 在W-SRV上安装及配置证书服务
+List Paragraph | 该服务器配置为证书颁发机构
+List Paragraph | 支持WEB方式的证书注册
+List Paragraph | 配置证书自动注册
+Heading 2 | 3 CLIENT TASK
+Normal | W-CLT CLIENT 工作任务
+List Paragraph | 客户端已进行预安装(Windows 10)
+List Paragraph | 把计算机加入WorldSkills2019.com 域
+List Paragraph | 请根据文档末尾处的图表配置客户端
+List Paragraph | 使用该客户端进行测试题目中所需任务
+Normal | R-CLT CLIENT 工作任务
+List Paragraph | 该客户端已进行预安装(Windows 10)
+List Paragraph | 把计算机保留在WORGGROUP工作组
+List Paragraph | 请根据文档末尾处的图表配置客户端
+List Paragraph | 使用该客户端进行测试题目中所需任务
+Heading 2 | Network Topology
+Group || User || Password || Other requirements
+WSC2019-IT || it001—it020 || Skills39 || 允许在域控制器登陆
+WSC2019-SALES || Sale001—sale010 || Skills39 || 使用Kerberos DES 加密
+WSC2019-GUEST || GUEST01-GUEST05 || Skills39 || 密码永不过期
+DFS共享 || 本地共享 || 本地目录
+\\worldskills2019.com\WSC2019\Share || \\W-DC\share$ || D:\Shares

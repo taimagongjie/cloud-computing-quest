@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>云计算赛项 · 理论刷题台（含答案 · 勿外发）</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#f2f3f3;color:#16191f;font-family:"Amazon Ember","Segoe UI","Microsoft YaHei",Arial,sans-serif;min-height:100vh}
+  header{background:#232f3e;border-bottom:4px solid #ff9900;padding:16px 28px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  header h1{font-size:20px;color:#fff}
+  .tag{font-size:12px;background:#37475a;color:#ff9900;border:1px solid #ff9900;border-radius:4px;padding:2px 8px;font-weight:600}
+  main{max-width:900px;margin:0 auto;padding:20px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+  .card{background:#fff;border:1px solid #eaeded;border-radius:8px;padding:18px;cursor:pointer;transition:.15s;box-shadow:0 1px 3px rgba(22,25,31,.08)}
+  .card:hover{border-color:#ff9900;transform:translateY(-2px)}
+  .card h3{color:#16191f;font-size:16px;margin-bottom:8px;font-weight:700}
+  .card p{font-size:13px;color:#545b64;line-height:1.6}
+  .card .meta{margin-top:10px;font-size:12px;color:#1d8102;font-weight:600}
+  .stat{background:#fff;border:1px solid #eaeded;border-radius:8px;padding:12px 18px;margin-bottom:16px;font-size:13px;color:#545b64;display:flex;gap:22px;flex-wrap:wrap;box-shadow:0 1px 3px rgba(22,25,31,.08)}
+  .stat b{color:#16191f}
+  .qbox{background:#fff;border:1px solid #eaeded;border-radius:8px;padding:22px;box-shadow:0 1px 3px rgba(22,25,31,.08)}
+  .qbox .qn{color:#e88a00;font-weight:700;margin-bottom:10px;font-size:15px}
+  .qbox .qtext{font-size:16px;line-height:1.8;margin-bottom:16px;white-space:pre-wrap}
+  .opt{background:#f9fafb;border:1px solid #eaeded;border-radius:6px;padding:11px 14px;margin:8px 0;cursor:pointer;font-size:14.5px;line-height:1.6;transition:.1s;display:flex;gap:10px}
+  .opt:hover{border-color:#0073bb;background:#f7fafa}
+  .opt.sel{border-color:#0073bb;background:#e8f4fd;box-shadow:0 0 0 1px #0073bb}
+  .opt.right{border-color:#1d8102;background:#f0fbf0}
+  .opt.wrong{border-color:#d13212;background:#fdf3f3}
+  .opt .letter{color:#e88a00;font-weight:700;flex:none}
+  .btn{background:#fff;border:1px solid #6c7778;color:#16191f;border-radius:4px;padding:9px 20px;font-size:14px;cursor:pointer;margin:6px 6px 0 0;font-weight:600}
+  .btn:hover{border-color:#0073bb;color:#0073bb}
+  .btn.primary{background:#ff9900;border-color:#ff9900;color:#16191f}
+  .btn.primary:hover{background:#e88a00;border-color:#e88a00;color:#16191f}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+  .timer{font-size:18px;font-weight:700;color:#b35c00;font-variant-numeric:tabular-nums}
+  .timer.low{color:#d13212}
+  .nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+  .nav button{width:34px;height:34px;border-radius:4px;border:1px solid #eaeded;background:#fff;color:#545b64;cursor:pointer;font-size:13px}
+  .nav button.done{background:#f0fbf0;border-color:#1d8102;color:#1d8102}
+  .nav button.cur{border-color:#ff9900;color:#b35c00;font-weight:700;box-shadow:0 0 0 1px #ff9900}
+  .explain{margin-top:14px;background:#f0fbf0;border:1px solid #1d8102;border-radius:6px;padding:12px 16px;font-size:13.5px;line-height:1.7;color:#1d5a2a;display:none;white-space:pre-wrap}
+  .explain.show{display:block}
+  .explain.bad{background:#fdf3f3;border-color:#d13212;color:#8c2020}
+  .result{text-align:center;padding:30px 10px}
+  .result .big{font-size:56px;font-weight:800;color:#1d8102}
+  .result .big.bad{color:#d13212}
+  .result .sub{color:#545b64;margin-top:10px;line-height:2}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .filters button{background:#fff;border:1px solid #eaeded;color:#545b64;border-radius:20px;padding:6px 16px;cursor:pointer;font-size:13px}
+  .filters button.on{background:#ff9900;color:#16191f;border-color:#ff9900;font-weight:700}
+  .hidden{display:none}
+  .footnote{color:#8c9196;font-size:12px;margin-top:26px;line-height:1.8}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎓 云计算赛项 · 理论刷题台</h1>
+  <span class="tag">含答案 · 严禁外发</span>
+  <span class="tag" id="bankInfo"></span>
+</header>
+<main>
+  <div class="stat" id="homeStat"></div>
+
+  <!-- ============ HOME ============ -->
+  <div id="home">
+    <div class="cards">
+      <div class="card" onclick="startPractice('all')"><h3>📖 官方题库 · 全部刷题</h3><p>226 题全刷。即时判对错、显示解析，错题自动进错题本。</p><div class="meta">单选154 + 多选34 + 判断38</div></div>
+      <div class="card" onclick="startPractice('单选题')"><h3>✏️ 只刷单选题</h3><p>154 题，每题 0.8 分。比赛理论主力题型。</p><div class="meta">即时反馈 · 乱序</div></div>
+      <div class="card" onclick="startPractice('多选题')"><h3>✅ 只刷多选题</h3><p>34 题，每题 2 分，多选漏选都不得分（全对才算对）。</p><div class="meta">即时反馈 · 乱序</div></div>
+      <div class="card" onclick="startPractice('判断题')"><h3>⚖️ 只刷判断题</h3><p>38 题，每题 0.6 分。容易轻敌，别丢这里的分。</p><div class="meta">即时反馈 · 乱序</div></div>
+      <div class="card" onclick="startMock('bank')"><h3>⏱ 官方题库 · 模拟考</h3><p>随机抽 20 题（16 单选 + 2 多选 + 2 判断），按官方分值计分，40 分钟倒计时。</p><div class="meta">交卷后出成绩单 + 逐题解析</div></div>
+      <div class="card" onclick="startMock('A')"><h3>📝 A 卷理论 · 模拟考</h3><p>练习卷 20 题，每题 2 分，40 分钟倒计时。配实操 A 卷使用。</p><div class="meta">赛制完全一致</div></div>
+      <div class="card" onclick="startMock('B')"><h3>🔒 B 卷理论 · 模拟考</h3><p>正式比赛卷 20 题。考前最后一测，测完看解析。</p><div class="meta">答案位置与 A 卷全部不同</div></div>
+      <div class="card" onclick="startWrong()"><h3>🎯 错题重练</h3><p>只刷你答错过的题（自动记录）。考前把错题本清空 = 稳了。</p><div class="meta" id="wrongCount"></div></div>
+    </div>
+    <p class="footnote">
+      · 官方题库自动转换自竞赛《题库.xls》（226 题有效题，已剔除 2 道异常题）。个别官方答案与通用教材表述略有出入，<b>比赛以官方答案为准</b>。<br>
+      · 错题记录保存在本机浏览器（localStorage），换电脑不带走。<br>
+      · 数据文件 questions.js 必须和本网页放在同一文件夹。
+    </p>
+  </div>
+
+  <!-- ============ QUIZ ============ -->
+  <div id="quiz" class="hidden">
+    <div class="bar">
+      <div><b id="quizTitle" style="color:#ff9900"></b>　<span id="quizPos" style="color:#9aa7b8;font-size:13px"></span></div>
+      <div class="timer" id="timer">--:--</div>
+      <div>
+        <button class="btn" onclick="endQuiz(true)">结束/交卷</button>
+        <button class="btn" onclick="quitQuiz()">退出不保存</button>
+      </div>
+    </div>
+    <div class="qbox">
+      <div class="qn" id="qType"></div>
+      <div class="qtext" id="qText"></div>
+      <div id="optList"></div>
+      <div class="explain" id="explain"></div>
+      <div style="margin-top:14px">
+        <button class="btn primary hidden" id="btnConfirm" onclick="confirmAnswer()">确认答案</button>
+        <button class="btn" id="btnPrev" onclick="move(-1)">← 上一题</button>
+        <button class="btn primary" id="btnNext" onclick="move(1)">下一题 →</button>
+      </div>
+      <div class="nav" id="navGrid"></div>
+    </div>
+  </div>
+
+  <!-- ============ RESULT ============ -->
+  <div id="result" class="hidden"></div>
+</main>
+
+<script src="questions.js"></script>
+<script>
+/* ================= 官方 A/B 卷理论题（与正式试卷同源 · 含解析） ================= */
+const PAPER_QUESTIONS = {
+A: [
+ {q:"云计算五种基本特征中，不包括以下哪项？",o:["按需自助服务","广泛的网络接入","资源池化","设备必须专用"],a:[4],e:"D（设备必须专用）。云计算五大基本特征（NIST 定义）：按需自助服务、广泛的网络接入、资源池化、快速弹性、可计量服务。\"设备必须专用\"与资源共享相反。"},
+ {q:"下列哪项属于 IaaS（基础设施即服务）的典型应用？",o:["使用在线 Office 编辑文档","租赁云服务器部署自己的系统","使用云盘存照片","使用 Gmail 收发邮件"],a:[2],e:"B（租赁云服务器部署系统）。IaaS = 提供基础设施（计算/存储/网络），用户自己装系统部署应用；在线 Office、邮箱、云盘相册都是 SaaS。"},
+ {q:"私有云的主要特点是？",o:["面向公众开放","必须付费才能用","仅供单一组织内部使用","无法虚拟化"],a:[3],e:"C（仅供单一组织内部使用）。私有云为单一组织专属，不面向公众；是否付费、能否虚拟化都不是定义特征。"},
+ {q:"虚拟化技术的主要作用是？",o:["提升音质","加密邮件","增大屏幕","一台物理机运行多台虚拟机"],a:[4],e:"D（一台物理机运行多台虚拟机）。虚拟化通过 Hypervisor 把一台物理机抽象成多台逻辑虚拟机，其余选项与虚拟化无关。"},
+ {q:"Linux 中超级管理员账户名是？",o:["admin","root","guest","user"],a:[2],e:"B（root）。Linux 超级管理员用户名是 root（UID=0）；admin/guest/user 不是 Linux 默认管理员。"},
+ {q:"FTP 服务的主要用途是？",o:["收发邮件","文件上传下载","播放视频","编译程序"],a:[2],e:"B（文件上传下载）。FTP = File Transfer Protocol，文件传输协议；收发邮件是 SMTP/POP3/IMAP。"},
+ {q:"在 Linux 中，查看系统 IP 地址配置的命令是？",o:["ip addr","ping 127.0.0.1","ls /var/www","ps aux"],a:[1],e:"A（ip addr）。现代 Linux（CentOS 7 等）标准命令是 ip addr；ping 测连通性，ls 看文件，ps 看进程。"},
+ {q:"Linux 中给文件添加可执行权限的命令是？",o:["chown +x 文件名","chmod +x 文件名","chgrp +x 文件名","umask +x 文件名"],a:[2],e:"B（chmod +x 文件名）。chmod 改权限；chown 改属主；chgrp 改属组；umask 设默认权限掩码，都不能加执行权限。"},
+ {q:"网站服务器默认的 HTTP 端口号是？",o:["80","443","22","3306"],a:[1],e:"A（80）。HTTP=80，HTTPS=443，SSH=22，MySQL=3306。"},
+ {q:"Proxmox VE（PVE）基于哪两项虚拟化技术？",o:["KVM 和 LXC","VMware 和 Hyper-V","Docker 和 K8s","Xen 和 ESXi"],a:[1],e:"A（KVM 和 LXC）。PVE 基于 Debian，用 KVM 做完全虚拟化、LXC 做容器虚拟化。"},
+ {q:"IP 地址 10.0.1.0/24 的网段中，可用的主机 IP 数量是？",o:["253","256","254","255"],a:[3],e:"C（254）。/24 网段共 256 个地址，减去网络地址（主机位全0）和广播地址（主机位全1），可用 254 个。"},
+ {q:"RAID5 阵列至少需要几块硬盘？",o:["1","2","3","4"],a:[3],e:"C（3）。RAID5 至少 3 块盘（分布式奇偶校验，允许坏 1 块）；RAID1（镜像）最少 2 块。"},
+ {q:"Linux 中把时区设置为上海的命令是？",o:["date -z Asia/Shanghai","timedatectl set-timezone Asia/Shanghai","tzconfig 上海","time set +8"],a:[2],e:"B（timedatectl set-timezone Asia/Shanghai）。CentOS 7 标准做法；date 无 -z 选项。"},
+ {q:"验证本机网页服务是否返回 HTTP 200 的命令是？",o:["ping 127.0.0.1","ls /var/www","ps aux","curl -I http://127.0.0.1/"],a:[4],e:"D（curl -I http://127.0.0.1/）。curl -I 只取响应头，能看到 HTTP/1.1 200 OK；ping 只测网络通。"},
+ {q:"静态 IP 地址在服务器重启后会？",o:["改变","保持不变","随机变化","变成 0.0.0.0"],a:[2],e:"B（保持不变）。静态 IP 手工写在配置文件里，重启不变；会变的是 DHCP 动态获取的 IP。"},
+ {q:"在 PVE 中开启 Qemu Guest Agent（客户机代理）的主要作用是？",o:["增大虚拟机磁盘","加快 CPU 速度","让宿主机与虚拟机协同（获取 IP、安全关机等）","帮助安装操作系统"],a:[3],e:"C（宿主机与虚拟机协同）。Qemu Guest Agent 让 PVE 获取虚拟机内 IP、安全关机等；不改磁盘、CPU，也不装系统。"},
+ {q:"云计算按部署模式分类，不包括？",o:["公有云","私有云","混合云","局域网云"],a:[4],e:"D（局域网云）。云计算部署模式：公有云、私有云、混合云（有的教材加社区云）；\"局域网云\"不是标准分类。"},
+ {q:"Docker 中用于编排（管理）多容器应用的工具是？",o:["Dockerfile","Docker Compose","docker build","docker run"],a:[2],e:"B（Docker Compose）。Compose 用 YAML 定义并编排多个容器；Dockerfile 是构建镜像的脚本。"},
+ {q:"Linux 中查看当前运行进程的命令是？",o:["ls","cd","mkdir","ps"],a:[4],e:"D（ps）。ps 查看进程快照（ps aux），top 动态看；ls/cd/mkdir 是文件操作。"},
+ {q:"默认网关的作用是？",o:["跨网段（访问其他网段/外网）转发数据","给电脑分配 IP","解析域名","存储文件"],a:[1],e:"A（跨网段转发数据）。网关是不同网段之间转发数据的出口；分配 IP 是 DHCP，解析域名是 DNS。"}
+],
+B: [
+ {q:"云计算五种基本特征中，不包括以下哪项？",o:["快速弹性","可计量服务","固定配置","资源池化"],a:[3],e:"C（固定配置）。五大特征：按需自助服务、广泛网络接入、资源池化、快速弹性、可计量服务。\"固定配置\"与弹性相反。"},
+ {q:"下列哪项属于 IaaS（基础设施即服务）的典型应用？",o:["租用云主机自行安装系统","在线文档协作","云相册","邮箱服务"],a:[1],e:"A（租用云主机自行安装系统）。IaaS 给基础设施；在线文档/相册/邮箱是 SaaS。"},
+ {q:"私有云的主要特点是？",o:["多租户共享","专供一个组织内部使用","完全免费","无资源池"],a:[2],e:"B（专供一个组织内部使用）。私有云定义；多租户共享是公有云特征。"},
+ {q:"虚拟化技术的主要作用是？",o:["加快网速","把单台服务器虚拟成多台","增加内存条","压缩视频"],a:[2],e:"B（把单台服务器虚拟成多台）。虚拟化 = Hypervisor 在一台物理机上跑多台虚拟机。"},
+ {q:"Linux 中超级管理员账户 root 的 UID 是？",o:["0","1","1000","500"],a:[1],e:"A（0）。root 的 UID 固定为 0，UID=0 即超级用户权限；普通用户从 1000 起。"},
+ {q:"FTP 服务默认使用的（控制）端口是？",o:["21","80","22","3306"],a:[1],e:"A（21）。FTP 控制端口 21（数据端口 20 / 动态端口）；22 是 SSH。"},
+ {q:"在 Linux 中，显示文件详细权限信息的命令是？",o:["ls -a","ls -l","cd","pwd"],a:[2],e:"B（ls -l）。ls -l 显示详细列表（含 rwx 权限位）；ls -a 显示隐藏文件。"},
+ {q:"Linux 中把文件权限设为 600（仅属主可读写）的命令是？",o:["chmod 777 文件","chown 600 文件","chmod 600 文件","umask 600"],a:[3],e:"C（chmod 600 文件）。600 = 属主 rw-、组和其他无权限；chown 改属主不能设权限；umask 只影响新建文件的默认权限。"},
+ {q:"HTTPS 协议默认的端口号是？",o:["80","443","8080","21"],a:[2],e:"B（443）。HTTPS = HTTP over TLS，默认 443；80 是 HTTP。"},
+ {q:"PVE 的 Web 管理界面默认端口是？",o:["80","8006","8080","443"],a:[2],e:"B（8006）。PVE Web 管理端口固定 8006，且走 HTTPS。"},
+ {q:"IP 地址 192.168.5.0/24 的网络号（网络地址）是？",o:["192.168.5.1","192.168.5.0","192.168.0.0","192.168.5.255"],a:[2],e:"B（192.168.5.0）。网络号 = 主机位全 0；192.168.5.255 是广播地址，192.168.5.1 是第一个可用主机地址。"},
+ {q:"RAID1 阵列至少需要几块硬盘？",o:["2","1","3","4"],a:[1],e:"A（2）。RAID1 = 两块盘镜像，最少 2 块；RAID5 才是最少 3 块。"},
+ {q:"Linux 中查看当前时区的命令是？",o:["date -z","timezone","tz","timedatectl"],a:[4],e:"D（timedatectl）。直接执行 timedatectl 显示当前时区/时间/NTP 状态。"},
+ {q:"查看本机监听端口（如 80）的命令是？",o:["ls -l","top","ss -ltn","df -h"],a:[3],e:"C（ss -ltn）。ss 看监听端口（l=listening，t=tcp，n=数字端口）；ls/top/df 都不看端口。"},
+ {q:"DHCP 自动获取的 IP 在租约到期后可能？",o:["改变","永久不变","变成 127.0.0.1","消失"],a:[1],e:"A（改变）。DHCP 租约到期续租可能拿到不同 IP；静态 IP 才不变。"},
+ {q:"配置本地 yum 源时，repo 文件的 baseurl 应指向？",o:["网站首页","挂载目录（如 file:///mnt/cdrom）","日志目录","用户主目录"],a:[2],e:"B（挂载目录）。本地源 baseurl 指向 DVD 挂载点，如 baseurl=file:///mnt/cdrom。"},
+ {q:"云计算按部署模式分类，不包括？",o:["公有云","单机云","私有云","混合云"],a:[2],e:"B（单机云）。部署模式 = 公有/私有/混合（+社区云）；\"单机云\"不是标准分类。"},
+ {q:"Docker 中用于构建镜像的文件是？",o:["Dockerfile","docker-compose.yml",".env","Makefile"],a:[1],e:"A（Dockerfile）。Dockerfile 是镜像构建脚本；docker-compose.yml 是多容器编排描述。"},
+ {q:"Linux 中查看 systemd 服务日志的命令是？",o:["cp","mv","journalctl","ls"],a:[3],e:"C（journalctl）。systemd 体系统一用 journalctl 查服务日志（如 journalctl -u httpd）。"},
+ {q:"DNS 服务器的作用是？",o:["分配 IP 地址","加密数据","跨网段转发","解析域名"],a:[4],e:"D（解析域名）。DNS 把域名翻译成 IP；分配 IP 是 DHCP，跨网段转发是网关/路由。"}
+]
+};
+
+/* ================= 引擎 ================= */
+var official = (typeof OFFICIAL_BANK !== "undefined") ? OFFICIAL_BANK : [];
+var state = {mode:"", list:[], cur:0, answers:{}, practice:false, timer:null, left:0, done:false};
+var $ = function(id){ return document.getElementById(id); };
+
+function shuffle(arr){ for(var i=arr.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=arr[i];arr[i]=arr[j];arr[j]=t;} return arr; }
+function fmt(s){ var m=Math.floor(s/60), ss=s%60; return (m<10?"0":"")+m+":"+(ss<10?"0":"")+ss; }
+function getWrong(){ try{ return JSON.parse(localStorage.getItem("exam_wrong")||"{}"); }catch(e){ return {}; } }
+function setWrong(k,v){ var w=getWrong(); if(v) w[k]=1; else delete w[k]; localStorage.setItem("exam_wrong", JSON.stringify(w)); updateStat(); }
+function qKey(q){ return (q.src||"bank")+"#"+q.id; }
+function updateStat(){
+  var w=getWrong(); var n=Object.keys(w).length;
+  $("homeStat").innerHTML = "<span>官方题库 <b>"+official.length+"</b> 题</span><span>自编 A/B 卷 <b>40</b> 题</span><span>错题本 <b>"+n+"</b> 题</span>";
+  $("wrongCount").textContent = n>0 ? ("当前 "+n+" 道错题") : "错题本是空的，太棒了";
+  $("bankInfo").textContent = "题库 " + official.length + " 题";
+}
+function letter(i){ return "ABCD".charAt(i); }
+
+/* ---------- 模式入口 ---------- */
+function startPractice(ftype){
+  var list = official.filter(function(q){ return ftype==="all" || q.type===ftype; });
+  list = shuffle(list).map(function(q){ q.src="bank"; return q; });
+  beginQuiz(list, "官方题库 · 刷题" + (ftype==="all"?"":("("+ftype+")")), true, 0);
+}
+function startMock(kind){
+  var list, title, secs;
+  if(kind==="bank"){
+    var singles = shuffle(official.filter(function(q){return q.type==="单选题";})).slice(0,16);
+    var multis = shuffle(official.filter(function(q){return q.type==="多选题";})).slice(0,2);
+    var judges = shuffle(official.filter(function(q){return q.type==="判断题";})).slice(0,2);
+    list = singles.concat(multis).concat(judges); shuffle(list);
+    title="官方题库 · 模拟考（16单选+2多选+2判断）"; secs=40*60;
+  } else {
+    list = shuffle(PAPER_QUESTIONS[kind].map(function(q,i){ return {id:i+1, src:"paper"+kind, type:"单选题", q:q.q, options:q.o, answer:q.a, explain:q.e}; }));
+    title=(kind==="A"?"A 卷（练习卷）":"B 卷（正式比赛卷）")+" · 理论模拟考"; secs=40*60;
+  }
+  beginQuiz(list, title, false, secs);
+}
+function startWrong(){
+  var w=getWrong(); var keys=Object.keys(w);
+  if(keys.length===0){ alert("错题本是空的！先去刷题吧。"); return; }
+  var all = official.map(function(q){q.src="bank";return q;})
+    .concat(PAPER_QUESTIONS.A.map(function(q,i){return {id:i+1,src:"paperA",type:"单选题",q:q.q,options:q.o,answer:q.a,explain:q.e};}))
+    .concat(PAPER_QUESTIONS.B.map(function(q,i){return {id:i+1,src:"paperB",type:"单选题",q:q.q,options:q.o,answer:q.a,explain:q.e};}));
+  var list = all.filter(function(q){ return w[qKey(q)]; });
+  beginQuiz(shuffle(list), "错题重练（"+list.length+" 题）", true, 0);
+}
+
+/* ---------- 答题核心 ---------- */
+function beginQuiz(list, title, practice, secs){
+  if(!list.length){ alert("没有题目"); return; }
+  state={mode:title,list:list,cur:0,answers:{},practice:practice,timer:null,left:secs,done:false};
+  $("home").classList.add("hidden"); $("result").classList.add("hidden"); $("quiz").classList.remove("hidden");
+  $("quizTitle").textContent=title;
+  if(secs>0){ $("timer").style.display=""; state.timer=setInterval(tick,1000); tick(); } else { $("timer").style.display="none"; }
+  buildNav(); render();
+}
+function tick(){
+  state.left--;
+  var t=$("timer"); t.textContent=fmt(Math.max(0,state.left));
+  t.className="timer"+(state.left<300?" low":"");
+  if(state.left<=0){ clearInterval(state.timer); alert("时间到，自动交卷"); endQuiz(true); }
+}
+function buildNav(){
+  var g=$("navGrid"); g.innerHTML="";
+  state.list.forEach(function(q,i){ var b=document.createElement("button"); b.textContent=i+1; b.onclick=function(){ state.cur=i; render(); }; g.appendChild(b); });
+}
+function render(){
+  var q=state.list[state.cur]; var my=state.answers[qKey(q)];
+  $("quizPos").textContent="第 "+(state.cur+1)+" / "+state.list.length+" 题";
+  $("qType").textContent="【"+q.type+"】"+(state.practice?" 练习模式":" 模考模式（答完点交卷才计分）");
+  $("qText").textContent=q.q;
+  var box=$("optList"); box.innerHTML="";
+  q.options.forEach(function(opt,i){
+    var d=document.createElement("div"); d.className="opt";
+    var letterSpan=document.createElement("span"); letterSpan.className="letter"; letterSpan.textContent=letter(i);
+    var txt=document.createElement("span"); txt.textContent=opt;
+    d.appendChild(letterSpan); d.appendChild(txt);
+    if(state.practice && q._revealed){
+      if(q.answer.indexOf(i+1)>=0) d.classList.add("right");
+      else if(my && my.indexOf(i+1)>=0) d.classList.add("wrong");
+    } else if(my && my.indexOf(i+1)>=0) d.classList.add("sel");
+    d.onclick=function(){ pick(q,i,d); };
+    box.appendChild(d);
+  });
+  var ex=$("explain");
+  if(state.practice && q._revealed){
+    var ok=multiEq(q.answer, my||[]);
+    ex.className="explain show"+(ok?"":" bad");
+    ex.textContent=(ok?"✔ 答对了！ ":"✘ 答错了。正确答案："+ansText(q)+"\n")+("解析："+(q.explain||defaultExplain(q)));
+  } else { ex.className="explain"; ex.textContent=""; }
+  $("btnPrev").disabled=state.cur===0;
+  $("btnNext").textContent=state.cur===state.list.length-1?"交卷 ✔":"下一题 →";
+  $("btnConfirm").classList.toggle("hidden", !state.practice || q._revealed || q.type!=="多选题");
+  var nav=$("navGrid").children;
+  for(var i=0;i<nav.length;i++){ nav[i].className=(i===state.cur?"cur":"")+((state.answers[qKey(state.list[i])])?" done":""); }
+}
+function defaultExplain(q){ return "正确答案："+ansText(q); }
+function ansText(q){ return q.answer.map(function(a){return letter(a-1)+"."+q.options[a-1];}).join("　"); }
+function multiEq(a,b){ if(!a||!b||a.length!==b.length) return false; var x=a.slice().sort(), y=b.slice().sort(); for(var i=0;i<x.length;i++) if(x[i]!==y[i]) return false; return true; }
+function pick(q,i,el){
+  if(state.practice && q._revealed) return;
+  var k=qKey(q), my=state.answers[k]||[];
+  if(q.type==="多选题"){ var p=my.indexOf(i+1); if(p>=0) my.splice(p,1); else my.push(i+1); }
+  else { my=[i+1]; }
+  state.answers[k]=my;
+  if(state.practice && q.type!=="多选题"){ reveal(q); return; }
+  if(state.practice && q.type==="多选题"){ /* 多选：点确认再判 */ }
+  render();
+}
+function confirmAnswer(){ var q=state.list[state.cur]; reveal(q); }
+function reveal(q){
+  q._revealed=true;
+  var my=state.answers[qKey(q)]||[];
+  var ok=multiEq(q.answer, my);
+  setWrong(qKey(q), !ok);
+  render();
+}
+function move(d){
+  if(d>0 && state.cur===state.list.length-1){ endQuiz(true); return; }
+  state.cur=Math.min(Math.max(0,state.cur+d), state.list.length-1); render();
+}
+function quitQuiz(){ if(state.timer) clearInterval(state.timer); if(confirm("确定退出？本次进度不保存。")){ showHome(); } }
+function endQuiz(submit){
+  if(!submit) return quitQuiz();
+  var unanswered=0; state.list.forEach(function(q){ if(!state.answers[qKey(q)]) unanswered++; });
+  if(unanswered>0 && !confirm("还有 "+unanswered+" 题没做，确定交卷？")) return;
+  if(state.timer) clearInterval(state.timer);
+  state.done=true;
+  /* 记录模考错题 */
+  if(!state.practice){
+    state.list.forEach(function(q){
+      var ok=multiEq(q.answer, state.answers[qKey(q)]||[]);
+      setWrong(qKey(q), !ok);
+      q._revealed=true;
+    });
+  }
+  /* 计分 */
+  var got=0, max=0, right=0;
+  state.list.forEach(function(q){
+    var pts = q.src==="bank" ? (q.type==="多选题"?2:(q.type==="判断题"?0.6:0.8)) : 2;
+    max+=pts;
+    if(multiEq(q.answer, state.answers[qKey(q)]||[])){ got+=pts; right++; }
+  });
+  var pct=max? Math.round(got/max*100):0;
+  var pass=pct>=60;
+  var html='<div class="result"><div class="big '+(pass?"":"bad")+'">'+pct+' 分</div>'
+    +'<div class="sub">答对 <b>'+right+'</b> / '+state.list.length+' 题　　得分 <b>'+got.toFixed(1)+' / '+max.toFixed(1)+'</b>'
+    +'<br>'+(pass?"✔ 过了（60 分及格线）":"✘ 没过 60 分线，看下面的解析再练一遍")
+    +'<br><br><button class="btn primary" onclick="reviewResult()">逐题回看（含解析）</button> '
+    +'<button class="btn" onclick="showHome()">回主页</button> '
+    +'<button class="btn" onclick="retrySame()">再考一次</button></div></div>';
+  $("quiz").classList.add("hidden"); var r=$("result"); r.classList.remove("hidden"); r.innerHTML=html;
+  window._lastResultHtml=html;
+}
+function reviewResult(){
+  var r=$("result"); r.classList.remove("hidden"); $("quiz").classList.add("hidden");
+  var html='<div class="bar"><b style="color:#ff9900">逐题回看</b><button class="btn" onclick="endQuizShow()">返回成绩单</button></div>';
+  state.list.forEach(function(q,i){
+    var my=state.answers[qKey(q)]||[]; var ok=multiEq(q.answer,my);
+    html+='<div class="qbox" style="margin-bottom:14px"><div class="qn">第'+(i+1)+'题 【'+q.type+'】 '+(ok?'<span style="color:#7ee787">✔</span>':'<span style="color:#e5534b">✘</span>')+'</div>'
+      +'<div class="qtext">'+q.q+'</div>'
+      +'<div style="font-size:14px;line-height:1.9">你的答案：'+(my.length?my.map(function(a){return letter(a-1)+"."+q.options[a-1];}).join("；"):"<i>没答</i>")+'</div>'
+      +'<div style="font-size:14px;line-height:1.9;color:#7ee787">正确答案：'+ansText(q)+'</div>'
+      +'<div style="font-size:13px;color:#9aa7b8;margin-top:6px;line-height:1.7">解析：'+(q.explain||"")+'</div></div>';
+  });
+  r.innerHTML=html;
+}
+function endQuizShow(){ var r=$("result"); r.innerHTML=window._lastResultHtml; }
+function retrySame(){ var t=state.mode; var p=state.practice; var list=state.list.map(function(q){ delete q._revealed; return q; }); beginQuiz(shuffle(list), t, p, state.mode.indexOf("模")>=0?40*60:0); }
+function showHome(){ $("quiz").classList.add("hidden"); $("result").classList.add("hidden"); $("result").innerHTML=""; $("home").classList.remove("hidden"); updateStat(); }
+updateStat();
+</script>
+</body>
+</html>

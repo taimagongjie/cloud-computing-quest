@@ -1,0 +1,98 @@
+name: local-cloud
+
+services:
+  # AWS API 本地模拟：S3 / SQS / DynamoDB / Lambda / IAM / CloudFormation
+  localstack:
+    image: localstack/localstack:3.8
+    container_name: lc-localstack
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=s3,sqs,sns,dynamodb,lambda,iam,cloudformation,sts,secretsmanager,ssm,apigateway,logs,events
+      - DEBUG=0
+      - PERSISTENCE=1
+      - AWS_DEFAULT_REGION=us-east-1
+    volumes:
+      - ./data/localstack:/var/lib/localstack
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+
+  # 对象存储由 localstack 的 S3 承担；如需独立 S3 兼容服务可自行加 minio
+
+  # 关系型数据库，对应 RDS 的替代
+  mysql:
+    image: mysql:8.0
+    container_name: lc-mysql
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=root123
+      - MYSQL_DATABASE=test
+    volumes:
+      - ./data/mysql:/var/lib/mysql
+    restart: unless-stopped
+
+  # 缓存，对应 ElastiCache 的替代
+  redis:
+    image: redis:7-alpine
+    container_name: lc-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./data/redis:/data
+    restart: unless-stopped
+
+  # 两台后端，验证负载均衡与故障转移
+  web1:
+    image: httpd:2.4-alpine
+    container_name: lc-web1
+    ports:
+      - "8081:80"
+    volumes:
+      - ./web1:/usr/local/apache2/htdocs:ro
+    restart: unless-stopped
+
+  web2:
+    image: httpd:2.4-alpine
+    container_name: lc-web2
+    ports:
+      - "8083:80"
+    volumes:
+      - ./web2:/usr/local/apache2/htdocs:ro
+    restart: unless-stopped
+
+  # 七层反向代理，对应云上的 ALB
+  nginx:
+    image: nginx:alpine
+    container_name: lc-nginx
+    ports:
+      - "18080:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - web1
+      - web2
+    restart: unless-stopped
+
+  # 监控与可视化，对应 CloudWatch 的替代
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: lc-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./data/prometheus:/prometheus
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: lc-grafana
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - ./data/grafana:/var/lib/grafana
+    restart: unless-stopped

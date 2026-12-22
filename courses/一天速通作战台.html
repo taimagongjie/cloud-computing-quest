@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一天速通 · 赛场精通 · 作战台</title>
+<style>
+:root{--bg:#0f1115;--s:#171a21;--s2:#1e222b;--b:#2a2f3a;--t:#e8e5de;--m:#8b93a1;--a:#e8a33d;--a2:#4fb0a5;--warn:#d9604f;--ok:#5fb87a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.75 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 80px}
+header{padding:8px 0 22px;border-bottom:1px solid var(--b)}
+.eyebrow{font-size:12px;letter-spacing:.14em;color:var(--a);text-transform:uppercase}
+h1{font:700 34px/1.25 "Noto Serif SC","Songti SC",serif;margin:8px 0 6px}
+.lead{color:var(--m);margin:0 0 18px}
+.lead b{color:var(--t)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.stat{background:var(--s);border:1px solid var(--b);border-radius:10px;padding:10px 14px;min-width:120px}
+.stat b{display:block;font-size:20px;color:var(--a)}
+.stat span{font-size:12px;color:var(--m)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0 10px}
+.controls label{color:var(--m);font-size:13px;display:flex;gap:8px;align-items:center}
+input[type=time]{background:var(--s2);border:1px solid var(--b);color:var(--t);border-radius:8px;padding:6px 10px;font:inherit}
+button{background:var(--s2);border:1px solid var(--b);color:var(--t);border-radius:8px;padding:7px 13px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--a);color:var(--a)}
+button.primary{background:var(--a);color:#16110a;border-color:var(--a);font-weight:700}
+.progress{height:8px;background:var(--s2);border-radius:99px;overflow:hidden;margin:12px 0 6px}
+.progress > div{height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--a2));transition:width .3s}
+.progressText{font-size:13px;color:var(--m)}
+.now{font-size:14px;color:var(--a);margin:8px 0 0;min-height:22px}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:0;background:var(--bg);padding:12px 0;z-index:5;border-bottom:1px solid var(--b)}
+nav.tabs button{border-radius:99px;padding:7px 14px;font-size:14px}
+nav.tabs button.active{background:var(--a);color:#16110a;border-color:var(--a);font-weight:700}
+.tab{display:none;padding-top:22px}
+.tab.active{display:block}
+h2{font-size:19px;color:var(--a);margin:26px 0 10px}
+h3{font-size:16px;margin:18px 0 8px}
+p{margin:8px 0}
+.muted{color:var(--m);font-size:13px}
+.block{display:flex;gap:14px;align-items:flex-start;background:var(--s);border:1px solid var(--b);border-left:4px solid var(--b);border-radius:10px;padding:13px 16px;margin:9px 0;transition:.2s}
+.block.current{border-left-color:var(--a);background:color-mix(in srgb,var(--a) 7%,var(--s));box-shadow:0 0 0 1px color-mix(in srgb,var(--a) 30%,transparent)}
+.block.done{opacity:.55}
+.block .check{flex:0 0 auto;padding-top:3px}
+.block input[type=checkbox]{width:18px;height:18px;accent-color:var(--a);cursor:pointer}
+.block .time{flex:0 0 66px;font:700 15px/1.4 Consolas,monospace;color:var(--a2)}
+.block .time small{display:block;font:400 12px/1.4 "PingFang SC",sans-serif;color:var(--m)}
+.block .body{flex:1;min-width:0}
+.block .title{font-weight:700}
+.block .desc{color:var(--m);font-size:13px}
+.block .pass{font-size:12px;color:var(--a2);margin-top:3px}
+.badge{display:inline-block;font-size:11px;font-weight:400;color:var(--a);border:1px solid color-mix(in srgb,var(--a) 40%,var(--b));border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.station{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:18px 20px;margin:16px 0}
+.station h3{margin:0 0 4px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.station h3 em{font-style:normal;color:var(--a);font:700 13px/1 Consolas,monospace;background:var(--s2);border:1px solid var(--b);border-radius:6px;padding:4px 7px}
+.station h3 small{font-weight:400;color:var(--m);font-size:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}}
+.box{background:var(--s2);border:1px solid var(--b);border-radius:8px;padding:12px 14px}
+.box b{color:var(--a2);font-size:13px}
+.box ul{margin:6px 0 0;padding-left:18px}
+.box li{font-size:13px;color:var(--m);margin:3px 0}
+details{margin-top:12px;border-top:1px dashed var(--b);padding-top:10px}
+summary{cursor:pointer;color:var(--a);font-size:14px}
+pre{background:#0b0d11;border:1px solid var(--b);border-radius:8px;padding:12px 14px;overflow:auto;font:12.5px/1.65 Consolas,"Cascadia Code",monospace;color:#d8d3c8;margin:10px 0}
+code{font-family:Consolas,monospace;color:var(--a2);background:var(--s2);padding:1px 5px;border-radius:4px;font-size:13px}
+.copy{float:right;font-size:12px;padding:4px 10px;margin-top:8px}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px}
+th,td{border:1px solid var(--b);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--s2);color:var(--a);font-weight:600}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--s) 55%,transparent)}
+.checklist{list-style:none;padding:0;margin:10px 0}
+.checklist li{display:flex;gap:10px;align-items:flex-start;background:var(--s);border:1px solid var(--b);border-radius:8px;padding:9px 12px;margin:6px 0}
+.checklist input{width:17px;height:17px;accent-color:var(--a);margin-top:4px;flex:0 0 auto}
+.checklist .txt{flex:1;font-size:14px}
+.checklist .txt small{display:block;color:var(--m);font-size:12px}
+.calc{display:flex;gap:18px;flex-wrap:wrap;align-items:center;background:var(--s);border:1px solid var(--b);border-radius:10px;padding:14px 18px;margin:14px 0}
+.calc label{font-size:13px;color:var(--m);display:flex;gap:8px;align-items:center}
+.calc input[type=range]{width:150px;accent-color:var(--a)}
+.calc .total{font:700 30px/1 Consolas,monospace;color:var(--a);margin-left:auto}
+.calc .total small{display:block;font:400 12px/1.4 "PingFang SC",sans-serif;color:var(--m)}
+.warn{border-left:4px solid var(--warn);background:color-mix(in srgb,var(--warn) 9%,transparent);border-radius:8px;padding:12px 16px;margin:14px 0}
+.warn b{color:var(--warn)}
+.ok{color:var(--ok)}
+footer{margin-top:50px;padding-top:18px;border-top:1px solid var(--b);color:var(--m);font-size:12px}
+@media print{
+  :root{--bg:#fff;--s:#fff;--s2:#f4f4f4;--b:#bbb;--t:#111;--m:#444;--a:#a06000;--a2:#006b60}
+  body{background:#fff;color:#111;font-size:12px}
+  .controls,nav.tabs,button,.copy{display:none!important}
+  .tab{display:block!important;page-break-inside:avoid}
+  .block{break-inside:avoid}
+  .wrap{max-width:none;padding:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">第三届山东省职业技能大赛 · 云计算项目</div>
+  <h1>一天速通 · 赛场精通</h1>
+  <p class="lead"><b>100 = 面板 60（排名分）+ 架构 40（绝对分）</b> ｜ 6 小时 ｜ 今天目标 <b>70</b> 分</p>
+  <div class="stats">
+    <div class="stat"><b>60 + 40</b><span>面板 + 架构</span></div>
+    <div class="stat"><b>6 h</b><span>8:30–14:30</span></div>
+    <div class="stat"><b>30</b><span>中位名次固定分</span></div>
+    <div class="stat"><b>13:40</b><span>停手做交付</span></div>
+  </div>
+  <div class="controls">
+    <label>开始时间 <input type="time" id="startTime" value="08:00"></label>
+    <button class="primary" id="startNowBtn">现在开始</button>
+    <button id="locateBtn">定位现在</button>
+    <button id="resetBtn">清空打卡</button>
+    <button id="printBtn">打印</button>
+  </div>
+  <div class="progress"><div id="bar"></div></div>
+  <div class="progressText" id="progressText">0 / 17 完成 · 0%</div>
+  <p class="now" id="nowText"></p>
+</header>
+
+<nav class="tabs">
+  <button class="active" data-tab="plan">今日时间表</button>
+  <button data-tab="stations">五站卡</button>
+  <button data-tab="arch">架构 40</button>
+  <button data-tab="faults">排障 6 树</button>
+  <button data-tab="exam">考场 6 小时</button>
+</nav>
+
+<main>
+
+<section class="tab active" id="tab-plan">
+  <h2>今天 12 小时怎么排</h2>
+  <p class="muted">T+0 是你坐下开始的那一刻。勾选会保存在本机浏览器里；关掉页面再打开还在。</p>
+  <div id="timeline"></div>
+  <div class="warn">
+    <b>分流闸门（T+2:00）：</b>站 1 盲打 ≤20′ 且 100 → 走 A 线全量推进；没做到 → 走 B 线，砍掉模拟卷和控制台训练器，把时间全砸在站 1–3 的重复上。B 线目标 55–60 分，别硬跑模拟卷。
+  </div>
+</section>
+
+<section class="tab" id="tab-stations">
+  <h2>五站动作卡</h2>
+  <p class="muted">练习场入口：<code>awslab\进入AWS练习场.bat</code>。每站固定流程：照抄 → 判分 100 → reset → 合上任务书盲打 → 判分 100。</p>
+
+  <div class="station">
+    <h3><em>01</em> VPC 网络 <small>75′ · 盲打 20′ 内 100</small></h3>
+    <div class="grid2">
+      <div class="box"><b>考场动作</b><ul>
+        <li>VPC → Create VPC：<code>10.10.0.0/16</code>，Name <code>app-vpc</code></li>
+        <li>Subnets ×4：公有 10.10.1.0/24、10.10.2.0/24；私有 10.10.11.0/24、10.10.12.0/24</li>
+        <li>IGW 建 <code>app-igw</code> 并 Attach</li>
+        <li>路由表 <code>app-rt-public</code>：<code>0.0.0.0/0 → igw</code>，关联两个公有子网</li>
+        <li>SG <code>app-sg-web</code>：入站 80 / 443</li>
+      </ul></div>
+      <div class="box"><b>判分看什么</b><ul>
+        <li>VPC 网段 + 命名</li>
+        <li>4 个子网 CIDR 全对</li>
+        <li>公有子网跨 2 个 AZ</li>
+        <li>IGW 已附加、路由已加、已关联</li>
+        <li>SG 放行 80 和 443</li>
+      </ul></div>
+    </div>
+    <p class="muted"><b>三个坑：</b>标签漏打/名字拼错；两个公有子网同 AZ；IGW 没 Attach / 路由表没 Associate；SG 没带 <code>--vpc-id</code> 建到默认 VPC。</p>
+    <details><summary>展开命令骨架</summary><button class="copy" data-copy="cmd-vpc">复制命令</button>
+<pre id="cmd-vpc">aws ec2 create-vpc --cidr-block 10.10.0.0/16 --tag-specifications 'ResourceType=vpc,Tags=[{Key=Name,Value=app-vpc}]'
+aws ec2 create-internet-gateway --tag-specifications 'ResourceType=internet-gateway,Tags=[{Key=Name,Value=app-igw}]'
+aws ec2 attach-internet-gateway --internet-gateway-id &lt;IGW&gt; --vpc-id &lt;VPC&gt;
+aws ec2 create-subnet --vpc-id &lt;VPC&gt; --cidr-block 10.10.1.0/24 --availability-zone us-east-1a --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=app-public-1}]'
+# 10.10.2.0/24 us-east-1b app-public-2；10.10.11.0/24 app-private-1；10.10.12.0/24 app-private-2
+aws ec2 create-route-table --vpc-id &lt;VPC&gt; --tag-specifications 'ResourceType=route-table,Tags=[{Key=Name,Value=app-rt-public}]'
+aws ec2 create-route --route-table-id &lt;RT&gt; --destination-cidr-block 0.0.0.0/0 --gateway-id &lt;IGW&gt;
+aws ec2 associate-route-table --route-table-id &lt;RT&gt; --subnet-id &lt;PUB1&gt;
+aws ec2 associate-route-table --route-table-id &lt;RT&gt; --subnet-id &lt;PUB2&gt;
+aws ec2 create-security-group --group-name app-sg-web --description 'web' --vpc-id &lt;VPC&gt;
+aws ec2 authorize-security-group-ingress --group-id &lt;SG&gt; --protocol tcp --port 80 --cidr 0.0.0.0/0
+aws ec2 authorize-security-group-ingress --group-id &lt;SG&gt; --protocol tcp --port 443 --cidr 0.0.0.0/0</pre>
+    </details>
+  </div>
+
+  <div class="station">
+    <h3><em>02</em> EC2 主机 <small>50′ · 100</small></h3>
+    <div class="grid2">
+      <div class="box"><b>考场动作</b><ul>
+        <li>Key pairs 建 <code>app-key</code>，下载 .pem</li>
+        <li>Launch instance：Amazon Linux 2023、t3.micro、app-sg-web、公有子网 1</li>
+        <li>User data 粘开机脚本</li>
+        <li>Name <code>app-web-1</code>；公有子网 2 再起一台 <code>app-web-2</code></li>
+      </ul></div>
+      <div class="box"><b>判分看什么</b><ul>
+        <li>两台实例、跨 2 AZ</li>
+        <li>都有 Name 标签</li>
+        <li>密钥对在、能登录</li>
+        <li>User-Data 里有开机脚本</li>
+      </ul></div>
+    </div>
+    <p class="muted"><b>三个坑：</b>密钥只建不下载；实例起在同一子网；忘打标签；User-Data 里服务没设开机自启。</p>
+    <details><summary>展开命令骨架</summary><button class="copy" data-copy="cmd-ec2">复制命令</button>
+<pre id="cmd-ec2">aws ec2 create-key-pair --key-name app-key --query 'KeyMaterial' --output text > app-key.pem
+aws ec2 run-instances --image-id ami-xxxxxxxx --instance-type t3.micro --key-name app-key `
+  --security-group-ids &lt;SG&gt; --subnet-id &lt;PUB1&gt; --user-data "fileb://./userdata-web.sh" `
+  --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=app-web-1}]'
+# 第二台换 --subnet-id &lt;PUB2&gt;，标签 app-web-2</pre>
+    </details>
+  </div>
+
+  <div class="station">
+    <h3><em>03</em> S3 + EFS <small>40′ · 100</small></h3>
+    <div class="grid2">
+      <div class="box"><b>考场动作</b><ul>
+        <li>S3 建桶 <code>app-data</code>（加后缀保全球唯一）</li>
+        <li>开 Versioning，标签 <code>Name=app-data, Env=lab</code>，传 index.html</li>
+        <li>EFS 建 <code>app-efs</code>，挂两个私有子网</li>
+        <li>EFS 安全组放 NFS 2049</li>
+      </ul></div>
+      <div class="box"><b>判分看什么</b><ul>
+        <li>桶存在、版本控制开、两个标签、有对象</li>
+        <li>EFS 存在、挂载点在私有子网、有 SG、两个标签</li>
+      </ul></div>
+    </div>
+    <p class="muted"><b>三个坑：</b>桶名全球唯一；<code>Env=lab</code> 漏打；EFS 挂载点建在公有子网。</p>
+    <details><summary>展开命令骨架</summary><button class="copy" data-copy="cmd-storage">复制命令</button>
+<pre id="cmd-storage">aws s3 mb s3://app-data
+aws s3api put-bucket-versioning --bucket app-data --versioning-configuration Status=Enabled
+aws s3api put-bucket-tagging --bucket app-data --tagging 'TagSet=[{Key=Name,Value=app-data},{Key=Env,Value=lab}]'
+aws efs create-file-system --creation-token app-efs --tags '[{"Key":"Name","Value":"app-efs"},{"Key":"Env","Value":"lab"}]'
+aws efs create-mount-target --file-system-id &lt;FS&gt; --subnet-id &lt;PRIV1&gt; --security-groups &lt;SG&gt;</pre>
+    </details>
+  </div>
+
+  <div class="station">
+    <h3><em>04</em> ELB + ASG <small>80′ · 最硬，100</small></h3>
+    <div class="grid2">
+      <div class="box"><b>考场动作</b><ul>
+        <li>Target group <code>app-tg-web</code>：HTTP:80，健康检查 <code>/</code></li>
+        <li>注册两台实例；ALB <code>app-alb</code>：internet-facing，挂两个公有子网</li>
+        <li>Listener 80 默认转发到目标组</li>
+        <li>启动模板 <code>app-lt-web</code>：AMI、t3.micro、app-key、app-sg-web</li>
+        <li>ASG <code>app-asg-web</code>：两个子网，min 2 / max 4 / desired 2，挂目标组</li>
+        <li>Target tracking：CPU 60%</li>
+      </ul></div>
+      <div class="box"><b>判分看什么</b><ul>
+        <li>目标组 HTTP/80 在 VPC 内</li>
+        <li>注册 ≥2 台真实实例</li>
+        <li>ALB internet-facing / application</li>
+        <li>挂 2 个公有子网、监听器 80 转发</li>
+        <li>ASG 2/4/2、跨 2 子网、挂目标组</li>
+      </ul></div>
+    </div>
+    <p class="muted"><b>三个坑：</b>健康检查路径写错；实例 SG 没放行 ALB 的 SG；ASG 只选一个子网；目标组端口和后端端口不一致。练习场判分用「启动配置」，考场控制台默认「启动模板」，参数一样，别慌。</p>
+    <details><summary>展开命令骨架</summary><button class="copy" data-copy="cmd-elb">复制命令</button>
+<pre id="cmd-elb">aws elbv2 create-target-group --name app-tg-web --protocol HTTP --port 80 --vpc-id &lt;VPC&gt; --health-check-path /
+aws elbv2 register-targets --target-group-arn &lt;TG&gt; --targets "Id=&lt;I1&gt;,Port=80" "Id=&lt;I2&gt;,Port=80"
+aws elbv2 create-load-balancer --name app-alb --scheme internet-facing --type application --subnets &lt;PUB1&gt; &lt;PUB2&gt; --security-groups &lt;SG&gt;
+aws elbv2 create-listener --load-balancer-arn &lt;ALB&gt; --protocol HTTP --port 80 --default-actions "Type=forward,TargetGroupArn=&lt;TG&gt;"
+aws autoscaling create-launch-configuration --launch-configuration-name app-lc-web --image-id ami-xxxxxxxx --instance-type t3.micro --key-name app-key --security-groups &lt;SG&gt;
+aws autoscaling create-auto-scaling-group --auto-scaling-group-name app-asg-web --launch-configuration-name app-lc-web --min-size 2 --max-size 4 --desired-capacity 2 --vpc-zone-identifier "&lt;PUB1&gt;,&lt;PUB2&gt;" --target-group-arns &lt;TG&gt;</pre>
+    </details>
+  </div>
+
+  <div class="station">
+    <h3><em>05</em> RDS 数据库 <small>40′ · 100 + 表建出来</small></h3>
+    <div class="grid2">
+      <div class="box"><b>考场动作</b><ul>
+        <li>RDS → MySQL → db.t3.micro、20GB、admin + 密码</li>
+        <li>私有子网组；SG 只放应用层 3306</li>
+        <li>标签 <code>Name=app-db, Env=lab</code></li>
+        <li>从 EC2 用 mysql 客户端连上去执行初始化 SQL</li>
+      </ul></div>
+      <div class="box"><b>判分看什么</b><ul>
+        <li>引擎 MySQL、规格 db.t3.micro、20GB</li>
+        <li>主账号 admin、两个标签、端口 3306</li>
+        <li><code>test.RdsKillsTest</code> 表真的存在</li>
+      </ul></div>
+    </div>
+    <p class="muted"><b>三个坑：</b>开 Public access；3306 放 0.0.0.0/0；表名大小写写错；在本机装 MySQL 代替 RDS（一分不得）。</p>
+    <details><summary>展开命令骨架</summary><button class="copy" data-copy="cmd-rds">复制命令</button>
+<pre id="cmd-rds">aws rds create-db-instance --db-instance-identifier app-db --engine mysql --db-instance-class db.t3.micro `
+  --allocated-storage 20 --master-username admin --master-user-password 'LabPassw0rd!' `
+  --tags '[{"Key":"Name","Value":"app-db"},{"Key":"Env","Value":"lab"}]'
+
+# 建完连上去执行：
+create database test;
+use test;
+create table RdsKillsTest(id varchar(255), value varchar(255));</pre>
+    </details>
+  </div>
+</section>
+
+<section class="tab" id="tab-arch">
+  <h2>架构分 40 交付清单</h2>
+  <p class="muted">官方样例只给了 5 条（9 分）。其余按同样判法：达到行业标准 = 满分，没做 = 0。做完逐条打勾。</p>
+  <div class="progress"><div id="archBar"></div></div>
+  <div class="progressText" id="archText">0 / 16 条达成</div>
+  <ul class="checklist" id="archList">
+    <li><input type="checkbox" data-key="arch-1"><div class="txt">VPC 跨 2 AZ，公有/私有子网各 2，CIDR 不重叠<small>证据：拓扑图 + 子网列表</small></div></li>
+    <li><input type="checkbox" data-key="arch-2"><div class="txt">IGW 已附加，公有路由 0.0.0.0/0，子网关联正确<small>证据：路由表截图</small></div></li>
+    <li><input type="checkbox" data-key="arch-3"><div class="txt">私有子网按题意走 NAT 或隔离<small>证据：NAT / 路由</small></div></li>
+    <li><input type="checkbox" data-key="arch-4"><div class="txt">安全组最小权限：Web 80/443，SSH 仅管理网段，DB 3306 仅应用 SG<small>证据：SG 规则</small></div></li>
+    <li><input type="checkbox" data-key="arch-5"><div class="txt"><b>所有资源 Name 标签</b>，命名统一 &lt;项目&gt;-&lt;类型&gt;-&lt;序号&gt;<small>证据：标签普查</small></div></li>
+    <li><input type="checkbox" data-key="arch-6"><div class="txt">EC2 跨 2 AZ，User Data 自动化，密钥可用<small>证据：实例列表</small></div></li>
+    <li><input type="checkbox" data-key="arch-7"><div class="txt">Server 二进制 + 配置文件部署，systemd 开机自启<small>证据：systemctl status</small></div></li>
+    <li><input type="checkbox" data-key="arch-8"><div class="txt">ALB 挂 2 个公有子网，监听 80，目标组健康<small>证据：目标组 healthy</small></div></li>
+    <li><input type="checkbox" data-key="arch-9"><div class="txt">ASG 跨 2 子网，min/max/desired 合理，挂目标组，有伸缩策略<small>证据：ASG 详情</small></div></li>
+    <li><input type="checkbox" data-key="arch-10"><div class="txt">RDS MySQL 私有子网，初始化 test.RdsKillsTest<small>证据：SHOW TABLES</small></div></li>
+    <li><input type="checkbox" data-key="arch-11"><div class="txt">EFS 挂日志目录，多机共享<small>证据：两台机器同一文件</small></div></li>
+    <li><input type="checkbox" data-key="arch-12"><div class="txt">CloudWatch 告警：CPU / 状态检查<small>证据：告警列表</small></div></li>
+    <li><input type="checkbox" data-key="arch-13"><div class="txt"><b>拓扑图 + 三行说明</b>（用了什么 / 为什么 / 怎么验证）<small>证据：交付文档</small></div></li>
+    <li><input type="checkbox" data-key="arch-14"><div class="txt">压测记录：200/503 比例、扩容前后对比<small>证据：截图 / 命令输出</small></div></li>
+    <li><input type="checkbox" data-key="arch-15"><div class="txt">清理临时资源，保留题目要求<small>证据：资源列表</small></div></li>
+    <li><input type="checkbox" data-key="arch-16"><div class="txt">退出登录，不关机<small>证据：交卷前</small></div></li>
+  </ul>
+
+  <h3>三行说明模板</h3>
+  <button class="copy" data-copy="threeLines">复制模板</button>
+<pre id="threeLines">用了什么：VPC(2AZ/4子网) + ALB + ASG(2-4) + EC2(Server) + RDS(MySQL) + EFS(日志)
+为什么：ELB 分摊 5 并发限制，ASG 按 CPU 扩容，RDS 托管数据，EFS 集中日志，双 AZ 防单点
+怎么验证：ALB 域名 200；ab -n 200 -c 20 观察 503→扩容→200；RDS 有 RdsKillsTest 表；两台 EC2 看到同一日志</pre>
+
+  <h3>目标计算器</h3>
+  <div class="calc">
+    <label>架构分 <input type="range" id="archScore" min="0" max="40" value="35"><span id="archScoreVal">35</span></label>
+    <label>面板分 <input type="range" id="panelScore" min="0" max="60" value="35"><span id="panelScoreVal">35</span></label>
+    <div class="total" id="totalScore">70<small>保底 60 · 目标 70 · 冲刺 80</small></div>
+  </div>
+</section>
+
+<section class="tab" id="tab-faults">
+  <h2>排障 6 树 + 加餐 4 条</h2>
+  <p class="muted">铁律：先看指标/日志，不先猜；一次只改一处，改完立刻复测；卡住超过 8 分钟就跳过。</p>
+  <table>
+    <tr><th>现象</th><th>第一反应</th><th>常见真因</th><th>修复</th></tr>
+    <tr><td>浏览器超时</td><td>SG → 路由 → 公网 IP</td><td>SG 没放 80 / 路由没指 IGW / 实例没公网 IP</td><td>补规则 / 路由 / EIP</td></tr>
+    <tr><td>Connection refused</td><td>服务活着吗</td><td>httpd 没起 / 只听 127.0.0.1</td><td>systemctl restart；改 bind</td></tr>
+    <tr><td>502 Bad Gateway</td><td>后端健康检查</td><td>TG 端口错 / 路径错 / SG 没放行 ALB</td><td>改 TG / 放行 SG</td></tr>
+    <tr><td>503 Service Unavailable</td><td>有没有健康后端</td><td>实例全不健康 / ASG 容量 0</td><td>修健康检查 / 调 desired</td></tr>
+    <tr><td>504 Gateway Timeout</td><td>后端处理慢</td><td>应用卡住 / 连库超时</td><td>看应用日志 / 查 RDS</td></tr>
+    <tr><td>能 ping 通但网页打不开</td><td>端口 / 协议层</td><td>NACL 拦了高位端口</td><td>放行 1024–65535</td></tr>
+    <tr><td>私有子网装不了包</td><td>出口</td><td>没 NAT / NAT 路由缺失</td><td>建 NAT + 路由</td></tr>
+    <tr><td>ASG 扩不起来</td><td>启动模板 + 配额</td><td>AMI 错 / 子网错 / 配额不足</td><td>修模板 / 提配额</td></tr>
+    <tr><td>RDS 连不上</td><td>子网组 + SG</td><td>不在同 VPC / SG 没放 3306</td><td>修子网组 / SG</td></tr>
+    <tr><td>S3 403</td><td>策略 / 公有访问块</td><td>桶策略错 / Block Public Access 开着</td><td>改策略 / 关块</td></tr>
+  </table>
+  <div class="warn"><b>白纸默写标准：</b>合上表，能按顺序说出“现象 → 第一反应 → 三个常见真因 → 一条修复命令”。</div>
+</section>
+
+<section class="tab" id="tab-exam">
+  <h2>考场 6 小时脚本（8:30–14:30）</h2>
+  <p class="muted">勾选可以用于全真模拟；状态存在本机。</p>
+  <div id="examList"></div>
+  <div class="warn"><b>13:40 必须停手做交付：</b>标签普查 + 拓扑图 + 三行说明。这 30 分钟决定架构分里最便宜的那一截。</div>
+</section>
+
+</main>
+
+<footer>
+  依据：第三届山东省职业技能大赛云计算项目技术工作文件（2026-12）· 本地 awslab 实测 · 2026-12-16 定制。
+  详细文字版：<code>70_一天速通精通·定制作战书.md</code>；考前一页纸：<code>AWS考场速查卡.md</code>。
+</footer>
+
+</div>
+
+<script>
+const blocks = [
+  {t:'0:00', min:20,  title:'定盘', desc:'读分数真相，写目标卡，开练习场', pass:'纸上写出 60+40、命名规范、CIDR'},
+  {t:'0:20', min:25,  title:'看满分', desc:'跑参考解法-01 + 判分 + 看资源', pass:'知道“满分长什么样”'},
+  {t:'0:45', min:75,  title:'站 1 · VPC', desc:'照抄 → 100 → reset → 盲打', pass:'盲打 20′ 内 100'},
+  {t:'2:00', min:10,  title:'休息', desc:'离开屏幕，别刷手机', pass:'—'},
+  {t:'2:10', min:50,  title:'站 2 · EC2', desc:'密钥 / 双 AZ / 标签 / User-Data', pass:'100'},
+  {t:'3:00', min:40,  title:'站 3 · S3 + EFS', desc:'版本控制 / 标签 / 挂载点', pass:'100'},
+  {t:'3:40', min:80,  title:'站 4 · ELB + ASG', desc:'目标组 / 健康检查 / 跨 2 子网', pass:'100 + 能讲健康检查'},
+  {t:'5:00', min:40,  title:'站 5 · RDS', desc:'建库建表 / 标签 / 3306', pass:'100 + RdsKillsTest'},
+  {t:'5:40', min:30,  title:'午饭', desc:'脑子过排障树', pass:'—'},
+  {t:'6:10', min:110, title:'模拟卷 01', desc:'限时盲做，不看任何文档', pass:'≥400/500（冲刺 450）'},
+  {t:'8:00', min:40,  title:'归因', desc:'只修 FAIL，不重刷整卷', pass:'FAIL 全转 PASS'},
+  {t:'8:40', min:40,  title:'控制台训练器', desc:'四条流程点一遍', pass:'不看提示点完'},
+  {t:'9:20', min:40,  title:'排障专项', desc:'6 棵树 + 破坏-修复', pass:'白纸默写 6 条'},
+  {t:'10:00', min:40, title:'晚饭', desc:'休息，别学新东西', pass:'—'},
+  {t:'10:40', min:50, title:'考场脚本', desc:'6 小时时间轴 + 架构交付清单', pass:'能背出时间轴'},
+  {t:'11:30', min:40, title:'二轮盲打', desc:'VPC + ELB/ASG 各一遍', pass:'两项都 100'},
+  {t:'12:10', min:20, title:'自评', desc:'写 3 个洞，睡觉', pass:'表填完'}
+];
+
+const examBlocks = [
+  ['8:30–8:45','通读全卷，纸上画拓扑、定 CIDR，三档标记'],
+  ['8:45–9:30','VPC / 4 子网跨 2 AZ / IGW / NAT / 路由 / SG'],
+  ['9:30–10:15','EC2、传 Server + 配置、起服务、开机自启'],
+  ['10:15–10:45','RDS 建库建表、放通 3306、Server 连上'],
+  ['10:45–11:20','ALB + 目标组 + 健康检查'],
+  ['11:20–11:40','EFS 挂日志'],
+  ['11:40–12:10','午餐（脑子过排障树）'],
+  ['12:10–12:50','启动模板 + ASG 跨 2 子网 + 伸缩策略 + 压测'],
+  ['12:50–13:40','排障：逐条修、逐条复测'],
+  ['13:40–14:10','停手做架构分：标签普查 + 拓扑图 + 三行说明'],
+  ['14:10–14:30','全链路复验、退出登录、不关机']
+];
+
+const $ = s => document.querySelector(s);
+const store = k => 'yts_' + k;
+
+function renderTimeline(){
+  const box = $('#timeline');
+  box.innerHTML = blocks.map((b,i)=>`
+    <div class="block" data-index="${i}">
+      <label class="check"><input type="checkbox" data-key="plan-${i}"></label>
+      <div class="time">T+${b.t}<small>${b.min}′</small></div>
+      <div class="body">
+        <div class="title">${b.title}</div>
+        <div class="desc">${b.desc}</div>
+        <div class="pass">过线：${b.pass}</div>
+      </div>
+    </div>`).join('');
+}
+
+function renderExam(){
+  const box = $('#examList');
+  box.innerHTML = examBlocks.map(([time,task],i)=>`
+    <div class="block" data-exam="${i}">
+      <label class="check"><input type="checkbox" data-key="exam-${i}"></label>
+      <div class="time">${time.split('–')[0]}<small>${time.split('–')[1]}</small></div>
+      <div class="body"><div class="title">${task}</div></div>
+    </div>`).join('');
+}
+
+function bindChecks(){
+  document.querySelectorAll('input[type=checkbox][data-key]').forEach(cb=>{
+    cb.checked = localStorage.getItem(store(cb.dataset.key)) === '1';
+    cb.addEventListener('change', ()=>{
+      localStorage.setItem(store(cb.dataset.key), cb.checked ? '1' : '0');
+      cb.closest('.block')?.classList.toggle('done', cb.checked);
+      updateProgress(); updateArch();
+    });
+    cb.closest('.block')?.classList.toggle('done', cb.checked);
+  });
+}
+
+function updateProgress(){
+  const boxes = [...document.querySelectorAll('#timeline input')];
+  const done = boxes.filter(c=>c.checked).length;
+  const pct = boxes.length ? Math.round(done/boxes.length*100) : 0;
+  $('#bar').style.width = pct + '%';
+  $('#progressText').textContent = `${done} / ${boxes.length} 完成 · ${pct}%`;
+}
+
+function updateArch(){
+  const boxes = [...document.querySelectorAll('[data-key^="arch-"]')];
+  const done = boxes.filter(c=>c.checked).length;
+  $('#archText').textContent = `${done} / ${boxes.length} 条达成`;
+  $('#archBar').style.width = (boxes.length ? Math.round(done/boxes.length*100) : 0) + '%';
+}
+
+function parseTime(v){
+  const [h,m] = (v || '08:00').split(':').map(Number);
+  return h*60 + m;
+}
+
+function tick(){
+  const start = parseTime($('#startTime').value);
+  const now = new Date();
+  const nowMin = now.getHours()*60 + now.getMinutes();
+  const elapsed = nowMin - start;
+  let cum = 0, current = -1;
+  blocks.forEach((b,i)=>{
+    if (elapsed >= cum && elapsed < cum + b.min) current = i;
+    cum += b.min;
+  });
+  document.querySelectorAll('#timeline .block').forEach((el,i)=>{
+    el.classList.toggle('current', i === current);
+  });
+  if (current >= 0){
+    let before = 0;
+    for (let i=0;i<current;i++) before += blocks[i].min;
+    const remain = before + blocks[current].min - elapsed;
+    $('#nowText').textContent = `现在应做：${blocks[current].title} · 还剩 ${remain} 分钟`;
+  } else if (elapsed < 0){
+    $('#nowText').textContent = `还没开始 · 距开始 ${-elapsed} 分钟`;
+  } else {
+    $('#nowText').textContent = '今天的 12 小时已经跑完 · 去睡觉';
+  }
+}
+
+function copyText(text, btn){
+  const done = ()=>{ const old = btn.textContent; btn.textContent = '已复制'; setTimeout(()=>btn.textContent = old, 1500); };
+  if (navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(text).then(done).catch(()=>fallback());
+  } else { fallback(); }
+  function fallback(){
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch(e) { btn.textContent = '复制失败'; }
+    document.body.removeChild(ta);
+  }
+}
+
+renderTimeline();
+renderExam();
+bindChecks();
+updateProgress();
+updateArch();
+tick();
+setInterval(tick, 30000);
+
+const savedStart = localStorage.getItem('yts_start');
+if (savedStart) $('#startTime').value = savedStart;
+
+$('#startTime').addEventListener('change', ()=>{
+  localStorage.setItem('yts_start', $('#startTime').value);
+  tick();
+});
+$('#startNowBtn').addEventListener('click', ()=>{
+  const d = new Date();
+  const v = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  $('#startTime').value = v;
+  localStorage.setItem('yts_start', v);
+  tick();
+  document.querySelector('#timeline .block')?.scrollIntoView({behavior:'smooth', block:'center'});
+});
+$('#locateBtn').addEventListener('click', ()=>{
+  tick();
+  document.querySelector('#timeline .block.current')?.scrollIntoView({behavior:'smooth', block:'center'});
+});
+$('#printBtn').addEventListener('click', ()=>window.print());
+$('#resetBtn').addEventListener('click', ()=>{
+  if (!confirm('清空所有打卡？')) return;
+  Object.keys(localStorage).filter(k=>k.startsWith('yts_')).forEach(k=>localStorage.removeItem(k));
+  document.querySelectorAll('input[type=checkbox][data-key]').forEach(cb=>{
+    cb.checked = false; cb.closest('.block')?.classList.remove('done');
+  });
+  $('#startTime').value = '08:00';
+  updateProgress(); updateArch(); tick();
+});
+
+document.querySelectorAll('.tabs button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+});
+
+document.querySelectorAll('[data-copy]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const el = document.getElementById(btn.dataset.copy);
+    if (el) copyText(el.innerText, btn);
+  });
+});
+
+const archScore = $('#archScore'), panelScore = $('#panelScore');
+function updateTotal(){
+  const a = +archScore.value, p = +panelScore.value;
+  $('#archScoreVal').textContent = a;
+  $('#panelScoreVal').textContent = p;
+  const total = a + p;
+  const color = total >= 80 ? 'var(--ok)' : total >= 70 ? 'var(--a)' : total >= 60 ? 'var(--a2)' : 'var(--warn)';
+  $('#totalScore').innerHTML = `${total}<small style="color:${color}">保底 60 · 目标 70 · 冲刺 80</small>`;
+}
+archScore.addEventListener('input', updateTotal);
+panelScore.addEventListener('input', updateTotal);
+updateTotal();
+</script>
+</body>
+</html>

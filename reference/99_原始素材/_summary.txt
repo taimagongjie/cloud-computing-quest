@@ -1,0 +1,82 @@
+﻿? | WSC2019 云计算赛项样题汇总与备赛分析
+? | 第46届世界技能大赛山东省选拔赛 · 四份附件整理
+? | 依据：54.云计算.pdf 及 WSC2019_TP39_ModuleA/B/C_Action_DEMO.docx
+? | 整理日期：2026年12月1日
+? | 目录
+toc 1 | 一、先说结论	1
+toc 1 | 二、四份材料的定位与用途	1
+toc 1 | 三、云计算样题精读	1
+toc 1 | 四、IT 网络系统管理三模块速览	1
+toc 1 | 五、与本地训练环境的配合	1
+toc 1 | 六、优先级建议	1
+Heading 1 | 一、先说结论
+? | 这四份附件并不属于同一套题。《54.云计算.pdf》是第46届世界技能大赛山东省选拔赛“云计算”项目的正式样题，方向与 AWS 公有云迁移直接相关；另外三份 WSC2019_TP39_ModuleA/B/C 是同届选拔赛“IT 网络系统管理”项目（TP39）的 Linux、Windows、网络三个模块样题。
+? | 对你正在准备的云计算赛项而言：云计算样题是核心材料；三份 TP39 样题是底层系统/网络能力的补充参考，不是云计算赛题。据此安排的阅读优先级应是：云计算 PDF 精读并实操，三个模块按需查阅。
+Heading 1 | 二、四份材料的定位与用途
+? | 表 1 四份材料的定位
+? | 注意：三份模块文档的标题均写明“IT 网络系统管理项目”，网络拓扑、地址表、命令体系全为传统机房环境，与 AWS 控制台操作不通用。把它们当作云计算备考主线会偏离方向。
+Heading 1 | 三、云计算样题精读
+Heading 2 | （一）比赛框架
+? | 比赛时长 6 小时，选手自行分配时间；离开时退出登录账号，不关闭电脑。
+? | 指定工具：Google Chrome（Firefox 备用）、WinSCP、Notepad++、PuTTY 或 Xshell、PuTTYGen。
+? | 背景：A 公司要将本地服务迁移至 AWS，需要快速部署基础设施并完善架构，实现高可用与可扩展。
+Heading 2 | （二）三项主任务
+? | 按要求创建 VPC，满足高可用、可扩展。
+? | 部署 Server 文件到 EC2，修改配置文件以启动 Server。
+? | 按需部署 ELB 与 Auto Scaling。
+Heading 2 | （三）技术细节与得分点
+? | 表 2 云计算样题技术细节
+Heading 2 | （四）固定下载与 User-Data
+? | Server 程序下载地址为 https://cstorfs.s3.cn-northwest-1.amazonaws.com.cn/skills/server ，配置文件下载地址为 https://cstorfs.s3.cn-northwest-1.amazonaws.com.cn/skills/conf.toml 。
+? | 样题给出的 User-Data 片段逻辑：延迟 30 秒，安装 wget 与 memcached，启动 memcached，下载 server 与 conf.toml 到 /root，赋予执行权限，然后运行 server。
+Heading 2 | （五）备赛动作清单
+? | 在 AWS 控制台练习 VPC 设计：可用区分布、公有/私有子网、路由表、Internet Gateway、安全组。
+? | 练习 EC2 启动流程，重点练 User-Data 注入与实例启动后的服务验证。
+? | 练习 ELB 与 Auto Scaling 的配置联动，并用多请求验证 200/503 行为。
+? | 练习 Memcached 与 EFS 的接入方式，作为加分项准备。
+? | 每次练习按“高可用、可扩展、安全性、松散耦合”四项自查架构。
+Heading 1 | 四、IT 网络系统管理三模块速览
+Heading 2 | （一）Module A：Linux 服务
+? | 六台角色机：CLIENT、ROUTER、APP1、APP2、DATA1、DATA2；默认密码 Skills39。
+? | ROUTER：路由转发、SSH 仅允许 client、NTP、bind 正反解析 worldskills2019.com（www、time 记录）。
+? | APP1：NFS 自动挂载到 /htdocs/www、SSL 静态站点、PHP 版本页、vsftpd（ftpuser 可上传下载并禁锢家目录）。
+? | APP2：Postfix、Samba 共享 /share/public（zhangsan/lisi/wangwu，上传文件归属 zhangsan，普通用户不可删除）。
+? | DATA1：10G 硬盘、ext4、逻辑分区、挂 /share、NFS 仅允许 app 访问。
+? | DATA2：SSH 仅允许 route 免密登录，client 通过 route 跳板管理。
+? | 地址规划：router 三网卡 192.168.1.1 / 172.16.1.1 / 10.10.10.1；client DHCP；data1 172.16.1.100；data2 172.16.1.200；app1 10.10.10.100；app2 10.10.10.200。
+Heading 2 | （二）Module B：Windows 服务
+? | 角色：W-GW、W-DC、W-FILE、W-SRV、W-CLT、R-CLT；默认密码 Skills39；电源永不睡眠；防火墙允许 ICMP。
+? | W-GW：路由、DNS、RemoteApp（RDWeb 地址 https://WSC2019-RDS.WorldSkills2019.org/RDWeb ，记事本与画图，证书由 W-SRV 签发）。
+? | W-DC：AD 域 WorldSkills2019.com；WSC2019-IT（it001–it020，允许域控登录）、WSC2019-SALES（Sale001–Sale010，Kerberos DES）、WSC2019-GUEST（GUEST01–GUEST05，密码永不过期）；密码复杂度至少 8 位；WSC-IT 赋予 Administrators；GUEST 禁用注册表/控制面板/CMD；虚拟打印机 WSC-Print；3 块 5G 盘做 RAID-5 挂 D 盘；DFS 共享 \\worldskills2019.com\WSC2019\Share 。
+? | W-FILE：新增 10G SCSI 盘为 D 盘；FTP 站点根目录 D:\Files，域用户可访问，禁止匿名。
+? | W-SRV：DHCP 作用域 WSC-CLIENT（192.168.0.10–192.168.0.50，Option3 192.168.0.254，Option6 192.168.0.1）；证书颁发机构、Web 注册、自动注册。
+Heading 2 | （三）Module C：路由交换与防火墙
+? | 总部：RIP v2、默认路由、HSRP（VLAN10 虚拟地址 192.168.10.254 主 HQSW1；VLAN20 虚拟地址 192.168.20.254 主 HQSW2）、DHCP 192.168.20.10–100、Trunk、SW1/SW2 链路聚合、端口安全、Server0 Web 首页、HQRT NAT。
+? | 分支：ISP 模拟互联网；ASA Outside 安全等级 0、Inside 100、默认路由、ACL 放行 ping/http/https 其余拒绝；SW3 VLAN100、端口安全、接入端口立即转发；PC2/PC3 可访问总部 Web。
+? | 备份：Server0 作 TFTP 服务器，总部设备配置备份命名 XX-config。
+? | 关键地址：HQRT S0/1/0 219.146.30.1/30；ISP S0/1/0 219.146.30.2/30；FW1 Outside 1.1.1.2/30、Inside 172.16.1.1/24；Server0 192.168.10.100/24。
+Heading 1 | 五、与本地训练环境的配合
+? | 你现有的 SkillExam 环境是 CentOS 7 比赛机加网页考试系统、PVE 模拟器和 B 卷故障排查，和这四份 2019 样题的平台不同。建议的用法是：
+? | 云计算 PDF 作为“考点对照表”，用来检查自己的 AWS 知识覆盖，不要指望在 SkillExam 里直接练 AWS。
+? | Module A 的 Linux 服务（DNS、NFS、SSL 站点、SSH 跳板）与 SkillExam 的 CentOS 故障排查在技能层面相通，可作为底层能力补充。
+? | Module B/C 只在遇到 Windows 域服务或网络基础概念疑问时查阅，不投入整块时间。
+? | 四份材料共同强调的操作纪律：比赛结束不关机、默认密码统一、严格按地址表配置、逐项测试验证，这些习惯可直接迁移到日常训练。
+Heading 1 | 六、优先级建议
+? | 表 3 备赛优先级
+? | 以上整理仅依据四份附件原文，未引入附件之外的赛题或评分标准。
+材料 || 赛事/项目 || 平台 || 对云计算赛项的价值
+54.云计算.pdf || 第46届世赛山东省选拔赛·云计算 || AWS 公有云 || 直接对应；题型、服务组合、评分方向的主要参考
+ModuleA Action || 同届选拔赛·IT 网络系统管理 || Debian Linux || 补充 Linux 服务与网络基础，非云计算考题
+ModuleB Action || 同届选拔赛·IT 网络系统管理 || Windows Server 2019 / Windows 10 || 补充 AD、DNS、DHCP、证书等基础概念，非云计算考题
+ModuleC Action || 同届选拔赛·IT 网络系统管理 || Cisco 路由器/交换机/ASA || 补充路由交换与防火墙基础，非云计算考题
+考点 || 样题给定条件 || 可推断的评分意图
+Server 并发 || 最多同时处理 5 个 HTTP 请求；正常返回 200 || 配置需匹配并发上限
+队列与 503 || 请求超过 5 个进入队列，积压超限时返回 503 || 验证过载行为是否符合预期
+Memcached || 命中缓存可获额外得分 || 缓存层是加分项，不是必选项
+EFS || 可用集中式文件系统管理 log || 日志集中化属于架构加分项
+架构原则 || 高可用、可扩展、安全性、松散耦合 || 评分按架构维度综合判断
+优先级 || 内容 || 理由
+高 || 云计算 PDF 的任务与架构要求 || 与云计算赛项直接对应
+中 || Module A 的 Linux 服务清单 || 与现有 CentOS 训练底子相通
+低 || Module B、Module C || 属 IT 网络系统管理项目，非云计算考题
+一句话：把 54.云计算.pdf 当作正式样题反复推演；其余三份只在补基础时翻。

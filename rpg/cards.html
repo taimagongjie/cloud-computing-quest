@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>记忆卡片 · 间隔重复训练</title>
+<style>
+:root{--bg:#0b0e14;--s:#141a24;--s2:#1b2330;--b:#2a3444;--t:#e7ebf2;--m:#8b96a8;--a:#ff9900;--a2:#4da3ff;--g:#3fb950;--r:#f85149;--y:#d29922}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.7 "PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:24px 18px 80px}
+h1{font:800 26px "Noto Serif SC",serif;margin:0;color:var(--a)}
+.sub{color:var(--m);font-size:13px;margin:4px 0 18px}
+.hud{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.hud div{background:var(--s);border:1px solid var(--b);border-radius:9px;padding:7px 13px;font-size:13px}
+.hud b{color:var(--a)}
+.card{background:linear-gradient(135deg,var(--s),var(--s2));border:1px solid var(--b);border-radius:16px;padding:28px 24px;min-height:200px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.card .front{font-size:19px;font-weight:700}
+.card .back{margin-top:16px;color:var(--a2);font-size:15px;display:none;white-space:pre-wrap}
+.card .back.show{display:block}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+button{border:0;border-radius:9px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:14px}
+#show{background:var(--a);color:#16110a}
+.r1{background:var(--r);color:#fff}
+.r2{background:var(--y);color:#16110a}
+.r3{background:var(--g);color:#fff}
+.alt{background:var(--s2);color:var(--t);border:1px solid var(--b)}
+.prog{height:8px;background:var(--s2);border-radius:99px;overflow:hidden;margin:10px 0}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--a),var(--g));width:0;transition:.3s}
+.msg{color:var(--m);font-size:13px;min-height:22px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🧠 记忆卡片 · 间隔重复</h1>
+<p class="sub">检索练习 + 间隔复习（证据最强的两种学习法）。忘记→明天再见；一般→1 天后；简单→间隔翻倍。</p>
+
+<div class="hud">
+  <div>今日待复习 <b id="due">0</b></div>
+  <div>卡片总数 <b id="total">0</b></div>
+  <div>已复习 <b id="reviewed">0</b></div>
+  <div>连击 <b id="streak">0</b></div>
+</div>
+<div class="prog"><i id="bar"></i></div>
+
+<div class="card">
+  <div class="front" id="front">准备开始…</div>
+  <div class="back" id="back"></div>
+</div>
+
+<div class="btns">
+  <button id="show" onclick="reveal()">👀 显示答案</button>
+  <button class="r1" style="display:none" id="b1" onclick="grade(1)">😵 忘记</button>
+  <button class="r2" style="display:none" id="b2" onclick="grade(2)">🤔 一般</button>
+  <button class="r3" style="display:none" id="b3" onclick="grade(3)">😎 简单</button>
+  <button class="alt" onclick="resetAll()">重置全部</button>
+</div>
+<div class="msg" id="msg"></div>
+</div>
+
+<script>
+const DECK=[
+ ["VPC 是什么？","虚拟私有云：你专属的隔离网络，可自定义 IP 范围（CIDR），里面放子网、路由表、网关。"],
+ ["公有子网 vs 私有子网？","公有子网的路由表指向 IGW（可直连公网）；私有子网没有公网路由，出网要走 NAT。"],
+ ["IGW 和 NAT 的区别？","IGW 让公有子网双向进出公网；NAT 让私有子网单向出网（不能被动入站）。"],
+ ["安全组 vs 网络 ACL？","安全组：有状态、作用于实例、只允许规则；NACL：无状态、作用于子网、允许+拒绝规则。"],
+ ["EC2 的 User Data 是什么？","实例首次启动时执行的脚本（如装软件、起服务），常用于自动部署 Server。"],
+ ["AMI 是什么？","机器镜像模板：启动 EC2 时用它的操作系统和预装内容。可自制。"],
+ ["ALB / Target Group / 健康检查？","ALB 分发流量到 Target Group；健康检查定期探测实例，不健康的会被摘除、ASG 可据此替换。"],
+ ["ASG 的作用和关键配置？","自动伸缩组：维持期望容量、跨多个 AZ、按指标（CPU/请求数）扩缩容、自动替换不健康实例。"],
+ ["启动模板（Launch Template）？","ASG 用它定义实例规格、AMI、User Data、安全组、密钥。"],
+ ["RDS MySQL 的作用？","托管关系型数据库：自动备份、多 AZ；赛题里 Server 连它去重请求，命中数据库有额外得分。"],
+ ["EFS 是什么？","弹性文件系统（NFS），可被多台 EC2 同时挂载，常用于集中日志。"],
+ ["S3 是什么？","对象存储：桶 + 对象，适合静态文件、备份、网站托管。"],
+ ["IAM Role vs 用户？","Role 给 AWS 资源（如 EC2）临时权限，避免硬编码密钥；用户是长期身份。最小权限原则。"],
+ ["CloudWatch 干什么？","收集指标、日志，设置告警，可驱动 ASG 扩缩容。"],
+ ["多可用区（Multi-AZ）的意义？","一个机房（AZ）故障时，另一个 AZ 继续提供服务，是「高可用」的基础。架构分硬点。"],
+ ["Server 5 并发 / 200 / 503？","Server 同时处理 5 个请求返回 200；超过排队，队列积压超过限度返回 503 → 说明要扩容。"],
+ ["CIDR 10.0.0.0/16 有多少地址？","2^(32-16)=65536 个地址（含网络与广播地址）。"],
+ ["/24 有几个可用主机？","2^8-2=254 个可用主机。"],
+ ["Well-Architected 五大支柱？","安全、可靠性、性能效率、成本优化、卓越运营。"],
+ ["故障排除固定流程？","现象 → 看监控/日志 → 定位层（网络/系统/服务/权限）→ 最小修复 → 验证恢复 200。"]
+];
+const KEY="cloud_cards_v1";
+let S={};
+try{const v=localStorage.getItem(KEY);if(v)S=JSON.parse(v)}catch(e){}
+if(!S.cards){S={cards:{},streak:0,reviewed:0}}
+const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+function addDays(n){const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function st(i){return S.cards[i]||{iv:0,due:0,ease:2.5}}
+let cur=-1,answers=[];
+function dueList(){
+  const t=today();
+  return DECK.map((c,i)=>i).filter(i=>st(i).due<=t);
+}
+function pick(){
+  const d=dueList();
+  document.getElementById("due").textContent=d.length;
+  document.getElementById("total").textContent=DECK.length;
+  document.getElementById("reviewed").textContent=S.reviewed;
+  document.getElementById("streak").textContent=S.streak;
+  const done=DECK.length-d.length;
+  document.getElementById("bar").style.width=(done/DECK.length*100)+"%";
+  if(!d.length){
+    document.getElementById("front").textContent="🎉 今天的卡片都复习完了！";
+    document.getElementById("back").textContent="明天再来，或者点「重置全部」从头练。";
+    document.getElementById("back").classList.add("show");
+    setBtns(false,false);return;
+  }
+  cur=d[Math.floor(Math.random()*d.length)];
+  document.getElementById("front").textContent="❓ "+DECK[cur][0];
+  document.getElementById("back").textContent=DECK[cur][1];
+  document.getElementById("back").classList.remove("show");
+  setBtns(true,false);
+}
+function setBtns(show,graded){
+  document.getElementById("show").style.display=show&&!graded?'':'none';
+  ["b1","b2","b3"].forEach(id=>document.getElementById(id).style.display=show&&graded?'':'none');
+  if(show&&graded)document.getElementById("show").style.display='none';
+}
+function reveal(){
+  document.getElementById("back").classList.add("show");
+  document.getElementById("show").style.display='none';
+  ["b1","b2","b3"].forEach(id=>document.getElementById(id).style.display='');
+}
+function grade(g){
+  const c=st(cur);
+  if(g===1){c.iv=0;c.due=today();S.streak=0}
+  else if(g===2){c.iv=1;c.due=addDays(1);S.streak++}
+  else{c.iv=Math.max(2,Math.round((c.iv||1)*c.ease));c.ease=Math.min(3, (c.ease||2.5)+0.1);c.due=addDays(c.iv);S.streak++}
+  S.cards[cur]=c;S.reviewed++;save();
+  document.getElementById("msg").textContent=g===1?'没关系，这张明天会再出现':('👍 下次复习：'+(c.iv>0?c.iv+' 天后':'明天'));
+  pick();
+}
+function resetAll(){
+  if(!confirm("清空所有卡片进度？"))return;
+  S={cards:{},streak:0,reviewed:0};save();pick();
+}
+pick();
+</script>
+</body>
+</html>
