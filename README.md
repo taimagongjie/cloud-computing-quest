@@ -17,7 +17,7 @@ GitHub Pages：https://taimagongjie.github.io/cloud-computing-quest/
 | ⚡ 理论题库 226 | 官方理论题库 226 题（单选 154 / 多选 34 / 判断 38）：顺序练习、随机练习、错题本、20 题模拟考试（20 分钟计时自动交卷） |
 | 🎮 情境闯关 60 | 原 60 题情境闯关页内嵌 |
 | 🏆 模拟考场 | PVE 模拟考场 / AWS 五站通关模拟器 / 离线仿真训练台 / 理论刷题台 / 满分操作手册 |
-| 🖥️ 真机实训 15 个环境 | **平台内嵌全真模拟环境工作台**：**官方样题任务书（12 项真机判分）** / **SUNGAME 比赛平台（官方同款界面）** / **AWS 管理控制台（us-east-1 官方风格）** / 网页真实终端 / Linux / Docker / SQL / Python / AWS CLI / 下载 / 全真赛场 / 手把手带学 / 学习中心 / 闯关门 / AI智学台，页面内直接切换操作 |
+| 🖥️ 真机实训 15 个环境 | **平台内嵌全真模拟环境工作台**：**官方样题任务书（12 项 · 真实开通 EC2/ALB/RDS/EFS 并判分）** / **SUNGAME 比赛平台（官方同款界面）** / **AWS 管理控制台（us-east-1 官方风格）** / 网页真实终端 / Linux / Docker / SQL / Python / AWS CLI / 下载 / 全真赛场 / 手把手带学 / 学习中心 / 闯关门 / AI智学台，页面内直接切换操作 |
 | 📖 资料库 · 速查 | 166 篇 Markdown 全文搜索 + 阅读器，**按赛项相关度筛选（核心 49 / 辅助 53 / 拓展 64）**，附命令速背手册与 **官方权威参考导航**（AWS GameDay / Skill Builder / AWS CLI / EC2 / VPC / IAM / Docker / MySQL 官方文档） |
 | 📄 试卷与报告 | 官方技术工作文件 PDF、A/B 卷题面与答案解析、3 份深度研究报告 |
 | 🤖 AI 智学台 | 本地 AI 陪学工具启动说明与入口 |\n| 🧩 源码中心 | trainer / rpg / wsc-lab / AI智学台 / 平台本体全部源码入口与目录结构 |
@@ -28,7 +28,7 @@ GitHub Pages：https://taimagongjie.github.io/cloud-computing-quest/
 
 **本地真实实训平台**：先确认已启动，再打开 http://localhost:8766/portal
 - 启动：双击 `我的文件\01_云计算\AWS_GAMEDAY_US_EAST_1\启动美国区赛场.bat`
-- 常用入口：`/contest` **官方样题任务书（12 项真机判分）**、`/sun` **SUNGAME 比赛平台（官方同款界面，提交网址真实判分）**、`/aws-console` **AWS 管理控制台（us-east-1 官方风格）**、`/terminal` 网页真实终端、`/linux /docker /sql /python /aws-cli /download` 六科判分、`/portal` 一体化门户、`/coach` 手把手带学（18 步）、`/study` 学习中心
+- 常用入口：`/contest` **官方样题任务书（12 项 · 真实开通服务器/负载均衡/数据库/文件系统并判分）**、`/sun` **SUNGAME 比赛平台（官方同款界面，提交网址真实判分）**、`/aws-console` **AWS 管理控制台（us-east-1 官方风格）**、`/terminal` 网页真实终端、`/linux /docker /sql /python /aws-cli /download` 六科判分、`/portal` 一体化门户、`/coach` 手把手带学（18 步）、`/study` 学习中心
 - 环境自愈：本地 AWS API（moto）掉线时，平台会自动拉起并重跑种子脚本恢复赛场架构
 - 本地训练账号（仅本机模拟）：SunGame 事件码 `test` / 用户 `user_1` / 密码 `GameDay@2026`；MySQL 库 `test`、`sql_lab`，账号 `gameday`，密码 `GameDay@2026`
 

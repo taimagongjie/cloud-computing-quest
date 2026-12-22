@@ -62,7 +62,7 @@ th{color:var(--muted);font-weight:600;font-size:12.5px}
 <div class="wrap">
 <section class="card">
   <h1>官方样题任务书 · 12 项（对应官方架构评分点）</h1>
-  <p class="muted">照着官方样题「A 公司迁移 AWS」把整套高可用架构亲手搭一遍：VPC 双可用区 → 分层安全组 → 私有 EC2 → 启动模板 → 目标组 → ALB → Auto Scaling → RDS → EFS。判分读取本地 AWS API（us-east-1）里的<b>真实资源状态</b>，不看命令历史。</p>
+  <p class="muted">照着官方样题「A 公司迁移 AWS」把整套高可用架构亲手搭一遍：VPC 双可用区 → 分层安全组 → 私有 EC2 → 启动模板 → 目标组 → ALB → Auto Scaling → RDS → EFS。判分同时读取本地 AWS API（us-east-1）里的<b>真实资源状态</b>和<b>真实运行状态</b>（服务器容器、nginx 负载均衡、MySQL、NFS），不看命令历史。</p>
   <div class="note"><b>命名规则（必看）：</b>所有资源统一用 <code>contest-</code> 前缀命名，例如 <code>contest-vpc</code>、<code>contest-public-1</code>、<code>contest-alb</code>。官方架构评分点之一就是「资源命名与标签」，判分也只认 <code>contest-</code> 开头的资源。</div>
   <div class="note"><b>命令在哪敲：</b>双击比赛文件夹里的 <b>启动AWS命令行.bat</b>（已配好账号、区域和本地端点），或用本平台「网页终端」切到 <b>AWS CLI</b> 标签。把命令里的 <code>vpc-你的ID</code>、<code>subnet-你的ID</code>、<code>sg-你的ID</code> 换成上一步输出里的真实 ID。</div>
   <div class="note"><b>不会做？</b>先点「显示／隐藏提示」看思路；实在卡住点「一键生成标准答案」，系统会用 AWS CLI 把整套架构建出来，然后你再逐条对照命令重做一遍（<b>看答案 → 删掉 → 自己重做</b>，这是最快的速成方式）。</div>
@@ -84,6 +84,14 @@ th{color:var(--muted);font-weight:600;font-size:12.5px}
 </section>
 
 <section class="card">
+  <h2>真实运行状态 <span class="muted" id="realTime" style="font-size:12px;font-weight:400"></span>
+    <span style="float:right"><button class="btn small" id="syncBtn">立即同步真实环境</button> <button class="btn small" id="realBtn">刷新状态</button></span>
+  </h2>
+  <p class="muted" style="margin:-4px 0 10px">你用 AWS CLI 建出来的资源会被<b>真正开通</b>：EC2 → 真实 Ubuntu systemd 服务器容器（跑比赛同款 Server）、ALB → 真实 nginx 负载均衡（<code>http://127.0.0.1:18086/</code>）、RDS → 真实 MySQL 8.0、EFS → 真实 NFSv4 并挂进你的服务器。判分同时检查 AWS 资源状态和这些真实组件是否真的能用。</p>
+  <div id="realBox" class="muted">正在读取真实环境状态…</div>
+</section>
+
+<section class="card">
   <h2>任务列表（按顺序做）</h2>
   <div id="tasks"></div>
 </section>
@@ -101,7 +109,7 @@ th{color:var(--muted);font-weight:600;font-size:12.5px}
       <tr><td>集中式日志（官方样题：可用 EFS 管理 log）</td><td>架构加分</td><td>任务 12（EFS + 两个可用区挂载目标）</td></tr>
     </tbody>
   </table>
-  <p class="muted" style="margin:12px 0 0">做完任务 9 后，把 ALB 的访问地址提交到 <a href="/sun">SUNGAME 比赛平台</a>，就能拿到面板分（满分 60）；架构分 40 由裁判按上表打分。比赛当天别忘了：交卷前设备保持运行、退出登录、不要关机。</p>
+  <p class="muted" style="margin:12px 0 0">做完任务 9 后，把你搭的真实 ALB 地址 <code>http://127.0.0.1:18086/</code> 提交到 <a href="/sun">SUNGAME 比赛平台</a>，平台会按<b>你搭的环境的真实运行状态</b>给面板分（满分 60）；架构分 40 由裁判按上表打分。比赛当天别忘了：交卷前设备保持运行、退出登录、不要关机。</p>
 </section>
 </div>
 
@@ -189,7 +197,37 @@ $('#download').onclick = () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
-load().then(check);
+async function loadReal(){
+  const box = $('#realBox');
+  try{
+    const st = await api('/api/contest/real');
+    $('#realTime').textContent = '（' + (st.time || '') + '）';
+    const rows = (st.containers || []).map(c => `<tr><td>${esc(c.tag || c.name)}</td><td><code>${esc(c.name)}</code></td><td>${esc(c.az)}</td><td>${c.http ? `<a href="http://127.0.0.1:${c.http}/health" target="_blank">127.0.0.1:${c.http}</a>` : '-'}</td><td>${c.healthy ? '<span class="pill ok">healthy</span>' : '<span class="pill bad">未就绪</span>'}</td><td>${esc(c.db || '-')}</td><td>${esc((c.metrics || {}).total ?? 0)} / 命中 ${esc((c.metrics || {}).cache_hit ?? 0)} / 503 ${esc((c.metrics || {}).status_503 ?? 0)}</td></tr>`).join('');
+    const alb = st.alb || {}, rds = st.rds || {}, efs = st.efs || {}, asg = st.asg || {}, m = st.metrics || {};
+    box.innerHTML = `
+      <div class="grid" style="margin-bottom:12px">
+        <div class="stat"><b>${st.containers ? st.containers.length : 0}</b><span>真实服务器（容器）</span></div>
+        <div class="stat"><b>${alb.code === 200 ? '200' : (alb.running ? alb.code : '未运行')}</b><span>真实 ALB 状态码 · 健康后端 ${alb.healthy_upstreams || 0}</span></div>
+        <div class="stat"><b>${rds.running ? (rds.table ? '已建表' : '缺表') : '未运行'}</b><span>真实 RDS（${esc(rds.endpoint || '')}）</span></div>
+        <div class="stat"><b>${efs.running ? efs.mounted + ' 台已挂载' : '未运行'}</b><span>真实 EFS（NFSv4）</span></div>
+      </div>
+      <div class="note"><b>ASG：</b>最小 ${asg.min} / 期望 ${asg.desired} / 最大 ${asg.max}，真实运行 ${asg.running} 台　·　<b>可用区：</b>${esc((st.azs || []).join(' / ') || '无')}　·　<b>累计请求：</b>${esc(m.total ?? 0)}，缓存命中 ${esc(m.cache_hit ?? 0)}，503 ${esc(m.status_503 ?? 0)}　·　<b>systemd：</b>${st.systemd ? 'active' : '未确认'}</div>
+      ${rows ? `<div class="table-wrap"><table class="aws" style="width:100%"><thead><tr><th>实例</th><th>容器</th><th>可用区</th><th>HTTP</th><th>健康</th><th>数据库</th><th>请求 / 命中 / 503</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p>还没有真实服务器：先在下面完成任务 6（两台私有 EC2）。</p>'}
+      <p class="muted" style="margin-top:10px">真实 ALB 地址：<code>http://127.0.0.1:18086/</code>（建好任务 9 后可用，可直接提交到 SUNGAME 拿面板分）；真实 RDS：<code>${esc(rds.endpoint || 'contest-rds:3306')}</code>（本机端口 ${esc(rds.host_port || 13306)}）。</p>`;
+  }catch(e){ box.innerHTML = '<span class="detail fail">读取真实环境失败：' + esc(e.message) + '</span>'; }
+}
+$('#realBtn').onclick = loadReal;
+$('#syncBtn').onclick = async () => {
+  const box = $('#realBox');
+  box.textContent = '正在把 AWS 资源同步成真实环境（创建 / 回收容器、负载均衡、数据库、文件系统），可能要几十秒…';
+  try{
+    const j = await api('/api/contest/sync', {});
+    if(j.actions && j.actions.length) alert('同步完成：\n' + j.actions.join('\n'));
+    await loadReal(); await check();
+  }catch(e){ box.innerHTML = '<span class="detail fail">同步失败：' + esc(e.message) + '</span>'; }
+};
+
+load().then(check).then(loadReal);
 </script>
 </body>
 </html>

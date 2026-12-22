@@ -22,6 +22,7 @@ import download_lab
 import term_lab
 import contest_lab
 import aws_boot
+import contest_real
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "runtime" / "data"
@@ -698,6 +699,20 @@ def auto_loop():
             print(f"auto scaling: {exc}", flush=True)
 
 
+def contest_sync_loop():
+    last_full = 0.0
+    while True:
+        time.sleep(15)
+        try:
+            has_containers = bool(contest_real._contest_containers())
+            if not has_containers and time.time() - last_full < 45:
+                continue
+            contest_real.sync()
+            last_full = time.time()
+        except Exception as exc:
+            print(f"contest sync: {exc}", flush=True)
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         sys.stdout.write("[%s] %s\n" % (self.log_date_time_string(), fmt % args))
@@ -784,6 +799,10 @@ class Handler(BaseHTTPRequestHandler):
             self.json_response({"tasks": aws_lab.task_list()})
         elif self.path == "/api/contest/tasks":
             self.json_response({"tasks": contest_lab.task_list()})
+        elif self.path == "/api/contest/real":
+            self.json_response(contest_real.status())
+        elif self.path == "/api/contest/panel":
+            self.json_response(contest_real.panel())
         elif self.path == "/api/download/tasks":
             self.json_response({"tasks": download_lab.task_list()})
         elif self.path == "/api/sun/url":
@@ -873,6 +892,8 @@ class Handler(BaseHTTPRequestHandler):
                     AWS_INV_CACHE["ts"] = 0.0
                     AWS_INV_CACHE["data"] = None
                 self.json_response({"ok": bool(ok), "inventory": aws_inventory(fresh=True)})
+            elif self.path == "/api/contest/sync":
+                self.json_response(contest_real.sync())
             elif self.path == "/api/contest/check":
                 self.json_response(contest_lab.check_all())
             elif self.path == "/api/contest/reset":
@@ -914,11 +935,20 @@ class Handler(BaseHTTPRequestHandler):
                 elif not sun_url_reachable(url):
                     self.json_response({"code": 400, "message": "平台访问不了这个网址：请确认 show 程序已经部署好、地址能打开（例如 http://127.0.0.1:18085/）", "data": None})
                 else:
-                    try:
-                        live = status()
-                        panel = live.get("scores", {}).get("panel", [])
-                    except Exception:
-                        panel = []
+                    note_text = "平台访问成功，按当前真实架构自动评分（满分 60）"
+                    if ":18086" in url:
+                        try:
+                            result = contest_real.panel()
+                            panel = result["items"]
+                            note_text = "平台访问成功，按你搭建的赛题环境真实运行状态评分（满分 60）"
+                        except Exception:
+                            panel = []
+                    else:
+                        try:
+                            live = status()
+                            panel = live.get("scores", {}).get("panel", [])
+                        except Exception:
+                            panel = []
                     items = [{"name": x.get("name"), "points": x.get("points"), "ok": bool(x.get("ok")), "evidence": x.get("evidence")} for x in panel]
                     score_val = sum(int(x["points"]) for x in items if x["ok"])
                     with SUN_LOCK:
@@ -926,7 +956,7 @@ class Handler(BaseHTTPRequestHandler):
                         now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                         state["urls"]["url"] = {"url": url, "created_at": now}
                         state["events"] = [e for e in state["events"] if e.get("url_type") != "url"]
-                        state["events"].append({"id": len(state["events"]) + 1, "url_type": "url", "url": url, "score": score_val, "created_at": now, "note": "平台访问成功，按当前真实架构自动评分（满分 60）", "items": items})
+                        state["events"].append({"id": len(state["events"]) + 1, "url_type": "url", "url": url, "score": score_val, "created_at": now, "note": note_text, "items": items})
                         sun_save(state)
                     self.json_response({"code": 200, "message": "success", "data": {"message": f"提交成功，平台评分 {score_val} / 60 分", "score": score_val, "items": items}})
             elif self.path == "/api/sun/aws_update":
@@ -1009,6 +1039,7 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     threading.Thread(target=health_monitor_loop, daemon=True).start()
     threading.Thread(target=auto_loop, daemon=True).start()
+    threading.Thread(target=contest_sync_loop, daemon=True).start()
     if not running_specs():
         reconcile()
     else:

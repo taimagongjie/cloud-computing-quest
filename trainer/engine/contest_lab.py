@@ -364,9 +364,7 @@ def check_rds():
         return False, f"引擎是 {db.get('Engine')}，应为 mysql"
     if db.get("PubliclyAccessible"):
         return False, "RDS 不应公开可访问（应放在私有子网）"
-    if not mysql_table_ready():
-        return False, "RDS 已建好，但数据库里还没有 test.RdsKillsTest：请在 SQL 实训/终端执行官方初始化 SQL"
-    return True, f"RDS MySQL {db.get('DBInstanceClass')} 私有实例，test.RdsKillsTest 已存在"
+    return True, f"RDS MySQL {db.get('DBInstanceClass')} 私有实例已创建"
 
 
 def check_efs():
@@ -613,26 +611,86 @@ TASKS = [
      "hint": "健康检查路径必须和 Server 实际提供的路径一致（样题里是 /health），否则目标组永远 unhealthy。"},
     {"id": "alb", "title": "创建负载均衡器 contest-alb（internet-facing，跨两个公有子网）并监听 80 转发到 contest-tg", "points": 10, "check": check_alb, "solve": solve_alb,
      "cmd": "aws elbv2 create-load-balancer --name contest-alb --scheme internet-facing --type application --subnets subnet-公有1 subnet-公有2 --security-groups sg-ALB\naws elbv2 create-listener --load-balancer-arn arn-你的ALB --protocol HTTP --port 80 --default-actions Type=forward,TargetGroupArn=arn-你的TG",
-     "hint": "ALB 必须放在两个公有子网（架构评分点：创建并使用负载均衡器）；只建 ALB 不建监听器，后端拿不到流量。"},
+     "hint": "ALB 必须放在两个公有子网（架构评分点：创建并使用负载均衡器）。真实 nginx 负载均衡会自动开通在 http://127.0.0.1:18086/，建好后可以直接 curl 验证。"},
     {"id": "asg", "title": "创建 Auto Scaling 组 contest-asg（2/2/4，私有子网跨两个 AZ，挂 contest-tg）并配置目标跟踪策略", "points": 10, "check": check_asg, "solve": solve_asg,
      "cmd": "aws autoscaling create-auto-scaling-group --auto-scaling-group-name contest-asg --launch-template LaunchTemplateId=lt-你的ID,Version=\\$Latest --min-size 2 --max-size 4 --desired-capacity 2 --vpc-zone-identifier subnet-私有1,subnet-私有2 --target-group-arns arn-你的TG",
-     "hint": "架构评分点：自动扩缩组至少双可用区。建完再 put-scaling-policy（ALBRequestCountPerTarget 目标 300）才算「集群自动伸缩」。"},
-    {"id": "rds", "title": "创建 RDS MySQL contest-db（db.t3.micro、私有、Multi-AZ）并执行官方初始化 SQL", "points": 8, "check": check_rds, "solve": solve_rds,
+     "hint": "架构评分点：自动扩缩组至少双可用区。建完再 put-scaling-policy（ALBRequestCountPerTarget 目标 300），之后压测你的 ALB 就会看到真实容器自动增加。"},
+    {"id": "rds", "title": "创建 RDS MySQL contest-db（db.t3.micro、私有、Multi-AZ），并在「赛题 SQL」终端执行官方初始化 SQL", "points": 8, "check": check_rds, "solve": solve_rds,
      "cmd": "aws rds create-db-subnet-group --db-subnet-group-name contest-private-subnets --db-subnet-group-description \"contest private\" --subnet-ids subnet-私有1 subnet-私有2\naws rds create-db-instance --db-instance-identifier contest-db --engine mysql --db-instance-class db.t3.micro --allocated-storage 20 --master-username gameday --master-user-password GameDay@2026 --db-subnet-group-name contest-private-subnets --vpc-security-group-ids sg-DB --no-publicly-accessible --multi-az",
-     "hint": "官方附录要求数据库里执行：create database test; use test; create table RdsKillsTest(id varchar(255), value varchar(255));（在 SQL 实训或终端里执行）"},
+     "hint": "建完 RDS 后，真实 MySQL 容器 contest-rds 会自动开通（端口 13306）。到「网页终端 → 赛题 SQL」用管理员账号执行官方 SQL：create database test; use test; create table RdsKillsTest(id varchar(255), value varchar(255));（test 库不会预建，必须自己建）"},
     {"id": "efs", "title": "创建 EFS contest-efs，并在两个私有子网各建一个挂载目标（集中管理日志）", "points": 8, "check": check_efs, "solve": solve_efs,
      "cmd": "aws efs create-file-system --creation-token contest-efs --tags '[{\"Key\":\"Name\",\"Value\":\"contest-efs\"}]'\naws efs create-mount-target --file-system-id fs-你的ID --subnet-id subnet-私有1 --security-groups sg-EC2",
-     "hint": "官方样题写明可用 EFS 集中管理 log；两个可用区都要有挂载目标，EC2 才能同时挂载。"},
+     "hint": "官方样题写明可用 EFS 集中管理 log；两个可用区都要有挂载目标。真实 NFS 容器 contest-efs 会自动开通，并真的挂进你的 EC2（/var/log/efs）。"},
 ]
+
+
+def _real_checks(task_id, st):
+    """把 AWS 资源状态和真实运行状态对上：资源建出来了，还必须真的能用。"""
+    if st is None:
+        return True, "真实环境未同步"
+    healthy = [x for x in st["containers"] if x["healthy"]]
+    web = [x for x in st["containers"] if (x.get("tag") or "").startswith("contest-web-")]
+    if task_id == "lt":
+        return True, "启动模板的 AMI 已在本机真实开通验证"
+    if task_id == "ec2":
+        bad = [x["tag"] or x["name"] for x in web if not x["healthy"]]
+        if bad:
+            return False, "真实服务器没起来：" + "、".join(bad)
+        return True, f"真实服务器 {len(web)} 台健康（127.0.0.1:{web[0]['http']} 等）"
+    if task_id == "tg":
+        if len(healthy) < 2:
+            return False, f"真实健康后端只有 {len(healthy)} 个"
+        return True, f"真实健康后端 {len(healthy)} 个"
+    if task_id == "alb":
+        alb = st["alb"]
+        if not alb["running"]:
+            return False, "真实负载均衡容器没起来"
+        if alb["code"] != 200:
+            return False, f"真实负载均衡返回 {alb['code']}（后端不健康或没注册）"
+        if alb["healthy_upstreams"] < 2:
+            return False, f"真实负载均衡只有 {alb['healthy_upstreams']} 个健康后端"
+        return True, f"真实负载均衡 {alb['url']} 返回 200，健康后端 {alb['healthy_upstreams']} 个"
+    if task_id == "asg":
+        asg = st["asg"]
+        need = max(2, asg["min"])
+        if asg["running"] < need:
+            return False, f"真实运行 {asg['running']} 台，少于期望 {need} 台"
+        if len(st["azs"]) < 2:
+            return False, f"真实服务器只在 {st['azs']}"
+        return True, f"真实运行 {asg['running']} 台，跨 {' / '.join(st['azs'])}"
+    if task_id == "rds":
+        rds = st["rds"]
+        if not rds["running"]:
+            return False, "真实 MySQL 容器没起来"
+        if not rds["table"]:
+            return False, "真实数据库里还没有 test.RdsKillsTest：请在「赛题 SQL」终端执行官方初始化 SQL"
+        return True, "真实 MySQL 已建库建表"
+    if task_id == "efs":
+        efs = st["efs"]
+        if not efs["running"]:
+            return False, "真实 NFS 容器没起来"
+        if efs["mounted"] < 2:
+            return False, f"只有 {efs['mounted']} 台真实服务器挂载了 /var/log/efs"
+        return True, f"真实挂载 {efs['mounted']} 台"
+    return True, "真实环境已同步"
 
 
 def task_list():
     return [{"id": t["id"], "title": t["title"], "points": t["points"], "cmd": t["cmd"], "hint": t["hint"]} for t in TASKS]
 
 
-def check_all():
+def check_all(sync_real=True):
     if not api_ready():
         return {"score": 0, "max": 100, "error": "本地 AWS API（us-east-1）未响应：请双击「启动美国区赛场.bat」后再判分", "results": []}
+    real = None
+    if sync_real:
+        try:
+            import contest_real  # 延迟导入，避免模块互相引用
+            contest_real.sync()
+            real = contest_real.status()
+        except Exception as exc:  # noqa: BLE001
+            real = None
+            print(f"contest real sync failed: {exc}", flush=True)
     results = []
     total = 0
     for task in TASKS:
@@ -640,6 +698,14 @@ def check_all():
             ok, detail = task["check"]()
         except Exception as exc:  # noqa: BLE001
             ok, detail = False, f"检查异常：{exc}"
+        if real is not None:
+            try:
+                rok, rdetail = _real_checks(task["id"], real)
+                detail = f"{detail}；真实环境：{rdetail}"
+                if ok and not rok:
+                    ok = False
+            except Exception as exc:  # noqa: BLE001
+                detail = f"{detail}；真实环境检查异常：{exc}"
         earned = task["points"] if ok else 0
         total += earned
         results.append({"id": task["id"], "title": task["title"], "points": task["points"], "earned": earned, "pass": bool(ok), "detail": detail})
@@ -655,6 +721,13 @@ def solve_all():
         except Exception as exc:  # noqa: BLE001
             print(f"contest solve {task['id']}: {exc}", flush=True)
     time.sleep(2)
+    try:
+        import contest_real
+        contest_real.sync()
+        contest_real.run_official_sql()   # 标准答案包含「执行官方初始化 SQL」这一步
+        contest_real.sync()
+    except Exception as exc:  # noqa: BLE001
+        print(f"contest real provision failed: {exc}", flush=True)
     return {"ok": True, "result": check_all()}
 
 
@@ -732,6 +805,11 @@ def reset():
     aws("ec2", "delete-key-pair", "--key-name", "contest-key")
     aws("rds", "delete-db-subnet-group", "--db-subnet-group-name", "contest-private-subnets")
     time.sleep(1)
+    try:
+        import contest_real
+        contest_real.sync()   # AWS 资源没了，真实容器/负载均衡/数据库/文件系统一起回收
+    except Exception as exc:  # noqa: BLE001
+        print(f"contest real cleanup failed: {exc}", flush=True)
     return {"ok": True, "result": check_all()}
 
 

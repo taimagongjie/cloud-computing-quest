@@ -46,6 +46,13 @@ def api_ready(timeout: float = 15.0) -> bool:
         return False
 
 
+def _win_path(path) -> str:
+    text = str(path)
+    if text.startswith("/mnt/") and len(text) > 6:
+        return text[5].upper() + ":" + text[6:].replace("/", "\\")
+    return text
+
+
 def _log(text: str) -> None:
     try:
         LOGS.mkdir(parents=True, exist_ok=True)
@@ -113,11 +120,13 @@ def ensure_moto(cooldown: float = 20.0, reseed: bool = True) -> bool:
     if api_ready():
         return True
     for exe in _candidates():
-        kwargs = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
-        if os.name != "nt":
-            kwargs["start_new_session"] = True
         for attempt in (1, 2):
             try:
+                LOGS.mkdir(parents=True, exist_ok=True)
+                log_fh = open(LOGS / "moto.log", "a", encoding="utf-8", errors="replace")
+                kwargs = {"stdout": log_fh, "stderr": subprocess.STDOUT}
+                if os.name != "nt":
+                    kwargs["start_new_session"] = True
                 subprocess.Popen([exe, "-m", "moto.server", "-H", HOST, "-p", str(PORT)], **kwargs)
             except Exception as exc:  # noqa: BLE001
                 _log(f"spawn attempt {attempt} failed {exe}: {exc}")

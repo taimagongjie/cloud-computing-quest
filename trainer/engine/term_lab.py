@@ -37,14 +37,33 @@ def exec_command(shell, command, timeout=30):
     elif shell == "sql":
         code, out = _run(["docker.exe", "exec", "gameday-rds", "mysql", "-ugameday", "-pGameDay@2026", "--default-character-set=utf8mb4", "-t", "sql_lab", "-e", command], timeout=timeout)
         out = "\n".join(line for line in out.splitlines() if "Using a password on the command line" not in line).strip()
+    elif shell == "sqlcontest":
+        try:
+            import subprocess as _sp
+            proc = _sp.run(["docker.exe", "exec", "-i", "-e", "MYSQL_PWD=GameDay@2026", "contest-rds", "mysql", "-ucontestadmin", "--default-character-set=utf8mb4", "-t"],
+                           input=command, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
+            code, out = proc.returncode, ((proc.stdout or "") + (proc.stderr or "")).strip()
+        except Exception as exc:
+            code, out = 1, f"赛题 RDS 还没开通（先在赛题任务书里创建 contest-db）：{exc}"
+        out = "\n".join(line for line in out.splitlines() if "Using a password on the command line" not in line).strip()
+    elif shell == "contest":
+        code, names = _run(["docker.exe", "ps", "--filter", "label=Project=contest", "--filter", "name=contest-ec2-", "--format", "{{.Names}}"], timeout=20)
+        target = names.splitlines()[0].strip() if code == 0 and names.strip() else ""
+        if not target:
+            code, out = 1, "还没有赛题服务器：请先在赛题任务书里创建 contest-web-* 实例"
+        else:
+            code, out = _run(["docker.exe", "exec", target, "sh", "-c", f"cd /opt/gameday 2>/dev/null; {command}"], timeout=timeout)
     elif shell == "python":
         code, out = _run(["python3", "-c", command], timeout=20, cwd=str(PY_DIR))
     elif shell == "aws":
         env = os.environ.copy()
         env.update({"AWS_ACCESS_KEY_ID": "test", "AWS_SECRET_ACCESS_KEY": "test", "AWS_DEFAULT_REGION": "us-east-1", "AWS_PAGER": "", "WSLENV": "AWS_ACCESS_KEY_ID:AWS_SECRET_ACCESS_KEY:AWS_DEFAULT_REGION:AWS_PAGER"})
         script = (
-            'aws() { if command -v aws.exe >/dev/null 2>&1; then aws.exe --endpoint-url http://127.0.0.1:5001 --region us-east-1 "$@"; '
-            'else "/mnt/c/Program Files/Amazon/AWSCLIV2/aws.exe" --endpoint-url http://127.0.0.1:5001 --region us-east-1 "$@"; fi; }; '
+            'aws() { local ep="--endpoint-url http://127.0.0.1:5001 --region us-east-1"; '
+            'if command -v aws.exe >/dev/null 2>&1; then aws.exe $ep "$@"; return; fi; '
+            'for p in /mnt/c/Users/*/AppData/Local/Programs/Amazon/AWSCLIV2/aws.exe "/mnt/c/Program Files/Amazon/AWSCLIV2/bin/aws.exe"; do '
+            'if [ -x "$p" ]; then "$p" $ep "$@"; return; fi; done; '
+            'echo "aws.exe not found: 请先安装 AWS CLI v2"; }; '
             f"{command}"
         )
         code, out = _run(["/bin/bash", "-c", script], timeout=timeout, env=env)

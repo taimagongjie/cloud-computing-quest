@@ -226,7 +226,7 @@ table.grid td.score{font-weight:700;color:#3d4352}
           </div>
           <div class="hint-row">
             <span>平台会真实访问该网址，并按当前云上架构自动判分（满分 60）</span>
-            <button type="button" id="fillAlb">填入本地真实 ALB 地址 http://127.0.0.1:18085/</button>
+            <span><button type="button" id="fillAlb">填入本地真实 ALB 地址 http://127.0.0.1:18085/</button>　<button type="button" id="fillContest">填入我搭的赛题 ALB http://127.0.0.1:18086/</button></span>
           </div>
           <div class="submitted-block">
             <div>已提交：</div>
@@ -402,6 +402,7 @@ async function refreshUrl(){
   }catch(e){}
 }
 $('#fillAlb').onclick = () => { $('#urlInput').value = 'http://127.0.0.1:18085/'; $('#urlInput').focus(); setFeedback(''); };
+$('#fillContest').onclick = () => { $('#urlInput').value = 'http://127.0.0.1:18086/'; $('#urlInput').focus(); setFeedback('已填入赛题 ALB：如果还没搭好，平台会访问失败，先去「赛题任务书」把 ALB 建出来'); };
 
 $('#urlForm').onsubmit = async ev => {
   ev.preventDefault();
